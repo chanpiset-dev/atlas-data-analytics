@@ -1,38 +1,34 @@
-// Every product keeps the same key in the chart, edit table and worked example.
-function chart(id,m){
- const percent=id.endsWith('ape'), valid=m[id]!==null
- const caption={
- error:'販売数（個）　灰は実績、色は予測',
- me:'誤差（個）　左は過大、右は過小',
- mae:'絶対誤差（個）　破線は平均',
- rmse:'正方形の辺は絶対誤差（個）、面積はその二乗（個²）',
- mape:'商品別の絶対誤差率（%）　各商品を等しく扱う',
- wape:'総実績に対する各商品の寄与（ポイント）'
- }[id]
- const values={error:m.e,me:m.e,mae:m.abs,rmse:m.abs,mape:m.rates,wape:m.contributions}[id]
- const max=Math.max(1,...(id==='error'?[...m.y,...m.f]:values.map(v=>Math.abs(v??0))))
- const pct=v=>100*v/max
- const rows=labels.map((label,i)=>{
-  const v=values[i],w=pct(Math.abs(v??0))
-  let mark='',value=fmt(v)
-  if(id==='error'){
-   mark=`<i class="actual" style="width:${pct(m.y[i])}%"></i><i style="width:${pct(m.f[i])}%"></i>`
-   value=m.y[i]+' − '+m.f[i]+' = '+signed(v)
-  }else if(id==='me'){
-   mark=`<i style="width:${w/2}%;margin-left:${v<0?50-w/2:50}%;background:${v<0?'#ffb194':'var(--c)'}"></i>`
-   value=signed(v)
-  }else if(id==='rmse'){
-   mark=`<i style="width:${w}%;height:${w}%"></i>`;value=v+'² = '+m.sq[i]
-  }else{
-   mark=`<i style="width:${w}%"></i>`
-   if(id==='mae')mark+=`<b style="left:${pct(m.mae)}%"></b>`
-  }
-  return `<button type="button" data-item="${i}" class="mark"><span>${label}</span><span class="meter">${mark}</span><span>${value}</span></button>`
+function chart(k,m,ref=null,floor=0){
+ const actualMax=extent(m,k)
+ const limit=Math.max(1,floor,actualMax,ref?extent(ref,k):0)
+ const pct=v=>100*v/limit
+ if(k.endsWith('ape')){
+  const render=(data,key)=>shares(data,key).map(({label,rate,weight,part},i)=>{
+   const weightText=weight===null?'—':key==='mape'?'1/3':data.y[i]+'/'+data.total
+   return `<tr data-item="${i}"><td><button>${label}</button></td><td>${rate===null?'—':fmt(rate)}</td><td>${weightText}</td><td>${part===null?'—':fmt(part)+'<i class="bar" style="width:'+pct(part)+'%"></i>'}</td></tr>`
+  }).join('')
+  const table=(data,key,show=true)=>`<table class="rates">${show?'<caption>'+key.toUpperCase()+'　'+display(data,key)+'</caption>':''}<thead><tr><th>商品<th>率 (%)<th>重み<th>寄与 (pt)</tr></thead><tbody>${render(data,key)}</tbody></table>`
+  const alt=k==='mape'?'wape':'mape'
+  return table(m,k,false)+(ref?'<small>変更前の寄与（同じ目盛り）</small>'+table(ref,k):'')+
+   '<details><summary>'+alt.toUpperCase()+' と比較</summary>'+table(m,alt)+'<small>'+reason(m,alt)+'</small></details>'+
+   '<small>率は絶対誤差率。寄与は丸める前に合計。棒の上限 '+fmt(limit)+' pt。</small>'+
+   (m.y.includes(0)?'<p>— は定義不可。WAPE の寄与は、総実績が正なら絶対誤差を総実績で割って100倍する。</p>':'')
+ }
+ const caption={error:'販売数（個）　灰は実績、色は予測',me:'誤差（個）　左は過大、右は過小',mae:'絶対誤差（個）　破線は平均',rmse:'辺は絶対誤差（個）、面積はその二乗（個²）'}[k]
+ function mark(data,i){
+  const n=data.e[i],w=pct(Math.abs(n))
+  if(k==='error')return `<i class="actual" style="width:${pct(data.y[i])}%"></i><i style="width:${pct(data.f[i])}%"></i>`
+  if(k==='me')return `<i style="width:${w/2}%;margin-left:${n<0?50-w/2:50}%;background:${n<0?'#ffac91':'var(--c)'}"></i>`
+  if(k==='mae')return `<i style="width:${w}%"></i><b style="left:${pct(data.mae)}%"></b>`
+  return `<i style="width:${w}%;height:${w}%"></i>`
+ }
+ const rows=labels.map((l,i)=>{
+  const val={error:m.y[i]+' − '+m.f[i]+' = '+signed(m.e[i]),me:signed(m.e[i]),mae:m.abs[i],rmse:m.abs[i]+'² = '+m.sq[i]}[k]
+  const old=ref?'<span class="meter old">'+mark(ref,i)+'</span>':''
+  return `<button data-item="${i}" class="mark"><span>${l}</span><span class="pair">${old}<span class="meter">${mark(m,i)}</span></span><span>${val}</span></button>`
  }).join('')
- const band=percent&&m.total&&m.y.every(Boolean)?`<div class="weights">${labels.map((l,i)=>`<span data-item="${i}" style="width:${id==='mape'?100/3:100*m.y[i]/m.total}%"></span>`).join('')}</div><small>重み（A・B・C 順）　${id==='mape'?'各 1/3':m.y.map(v=>v+'/'+m.total).join(' · ')}</small>`:''
- const scale=id==='rmse'?'最大の辺':id==='me'?'左右の端':'右端'
- const unit=percent?(id==='wape'?' pt':' %'):' 個'
- return `<figcaption>${caption}</figcaption><div class="plot ${id}">${rows}</div>${band}<small>${valid?scale+' '+(id==='me'?'±':'')+fmt(max)+unit+' · ':''}商品を選ぶと式と表が連動</small>`
+ const scale=k==='rmse'?'最大の辺 '+actualMax+' 個 · 枠 '+fmt(limit):k==='me'?'左右の端 ±'+fmt(limit):'右端 '+fmt(limit)
+ return '<figcaption>'+caption+'</figcaption><div class="plot '+k+'">'+rows+'</div><small>'+scale+' 個'+(ref?(k==='rmse'?'　白枠は変更前':'　薄い棒は変更前'):'')+'</small>'
 }
 function comparison(m){
  return [['個数（個）',['me','mae','rmse']],['割合（%）',['mape','wape']]].map(([unit,ids])=>{

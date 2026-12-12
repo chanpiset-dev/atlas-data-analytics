@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs')
 const {metrics,examples}=require('./metrics.js')
 const src=['metrics','catalog','charts','lesson'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')
-const {concepts,neighbors,pairs,chart,lesson,comparison,teaching}=vm.runInNewContext(src+'\n;({concepts,neighbors,pairs,chart,lesson,comparison,teaching})')
+const {concepts,neighbors,chart,lesson,comparison,questions,definition,proof,shares,allocation,extent}=vm.runInNewContext(src+'\n;({concepts,neighbors,chart,lesson,comparison,questions,definition,proof,shares,allocation,extent})',{katex:require('katex')})
 const close=(x,y)=>assert.ok(Math.abs(x-y)<1e-8, x+' vs '+y)
 const cases=Object.values(examples)
 for(let a=0;a<=50;a++)cases.push([[10,40,100],[a,30,100]])
@@ -30,40 +30,42 @@ for(const [y,f] of cases){
  }
  assert.doesNotMatch(comparison(m),/Infinity|NaN|undefined/)
  for(const {id} of concepts){
-  assert.ok(neighbors.get(id).some(([n])=>n.id===pairs[id]))
-  assert.ok(teaching[id][4][teaching[id][5]])
-  const plot=chart(id,m)
-  assert.equal((plot.match(/class="mark"/g)||[]).length,3)
-  for(let i=0;i<3;i++){
-   const html=lesson(m,id,i)
-   assert.doesNotMatch(plot+html,/NaN|Infinity|undefined|null|width:-/)
-   assert.equal(html.includes('定義できません'),m[id]===null)
-   assert.ok(html.includes('<math'))
+  assert.ok(neighbors.get(id).length)
+  assert.ok(questions[id][1][questions[id][2]])
+  const plot=chart(id,m),html=lesson(m,id)
+  assert.doesNotMatch(plot+html,/NaN|Infinity|undefined|\bnull\b|width:-|katex-error/)
+  assert.equal(html.includes('定義できません'),m[id]===null)
+  assert.ok(html.includes('<math'))
+  if(id.endsWith('ape')){
+   const parts=shares(m,id)
+   if(m[id]!==null)close(parts.reduce((s,r)=>s+r.part,0),m[id])
+   if(!y.includes(0))parts.forEach(r=>close(r.part,r.weight*r.rate))
+  }else{
+   const max=Math.max(1,extent(m,id))
+   const rows=plot.split('class="mark">').slice(1)
+   assert.equal(rows.length,3)
+   rows.forEach((r,i)=>{
+    const widths=[...r.split('</button>')[0].matchAll(/width:([\d.]+)%/g)]
+    if(id==='error'){
+     close(+widths[0][1]*max/100,y[i]);close(+widths[1][1]*max/100,f[i])
+    }else{
+     close(+widths[0][1]*max/(id==='me'?50:100),Math.abs(d[i]))
+     if(id==='rmse')close(+r.match(/height:([\d.]+)%/)[1],+widths[0][1])
+    }
+   })
   }
+ }
+}
+for(const {id} of concepts){
+ for(const s of [definition(id),proof(id)]){
+  assert.ok(s.includes('katex-html'))
+  assert.doesNotMatch(s,/katex-error|undefined|NaN/)
  }
 }
 for(const bad of [-1,1.5,NaN,10000])assert.throws(()=>metrics([bad,0,0],[0,0,0]))
-console.log(cases.length+' cases, '+cases.length*6+' charts, '+cases.length*18+' worked examples passed')
-for(const [y,f] of cases){
- const m=metrics(y,f)
- for(const {id} of concepts){
-  const plot=chart(id,m)
-  const rows=plot.split('class="mark">').slice(1).map(r=>r.split('</button>')[0])
-  const v={me:m.e,mae:m.abs,rmse:m.abs,mape:m.rates,wape:m.contributions}[id]
-  if(id==='error'){
-   const max=Math.max(1,...y,...f)
-   rows.forEach((r,i)=>{
-    const widths=[...r.matchAll(/width:([\d.]+)%/g)]
-    close(+widths[0][1]*max/100,y[i]);close(+widths[1][1]*max/100,f[i])
-   })
-  }else{
-   const max=Math.max(1,...v.map(x=>Math.abs(x??0)))
-   rows.forEach((r,i)=>{
-    const width=Number(r.match(/width:([\d.]+)%/)[1])
-    close(width*max/(id==='me'?50:100),Math.abs(v[i]??0))
-    if(id==='rmse')close(+r.match(/height:([\d.]+)%/)[1],width)
-   })
-  }
- }
+assert.match(chart('rmse',metrics(...examples['完全予測']),null,40),/最大の辺 0 個/)
+for(let t=0;t<=10;t++){
+ const m=metrics(...allocation(t))
+ close(m.mae,10);close(m.rmse,Math.sqrt(100+2*t*t))
 }
-console.log('Product mark scales verified across all cases')
+console.log(cases.length+' cases, '+cases.length*6+' charts and worked examples, 11 allocation settings passed')

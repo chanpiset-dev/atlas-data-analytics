@@ -3,32 +3,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Atlas of Data Analytics</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="katex.min.css"><link rel="stylesheet" href="style.css">
+<body><canvas aria-hidden="true"></canvas><div id="world">
 <header><div class="brand"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor"><circle cx="20" cy="20" r="14"/><ellipse cx="20" cy="20" rx="21" ry="6" transform="rotate(-40 20 20)"/><path fill="currentColor" d="M20 10l2 8 7 2-7 2-2 8-2-8-7-2 7-2Z"/></svg>Atlas of Data Analytics</div>
 <input type="search" id="search" aria-label="概念を検索" placeholder="検索　例：大外れ、割合、MAE"></header>
-<main><section id="map"><canvas aria-hidden="true"></canvas>
-<div class="row"><div><div class="meta">01　/　FORECASTING</div><h1>予測のずれを測る</h1></div>
+<main id="map">
+<div class="row"><div><div class="meta">FORECASTING</div><h1>予測のずれを測る</h1></div>
 <nav><button id="graph">地図</button><button id="questions">問いから</button></nav></div>
 <div id="sky"></div><div class="list" id="list"></div>
-<footer><span style="color:#66e8d3">● 方向</span><span style="color:#ffca80">● 大きさ</span><span style="color:#bea5ff">● 割合</span><span>太線は選択中の関係</span></footer>
-</section>
-<article id="panel"><div class="row"><div class="meta" id="code"></div><a href="#map" id="back"><small>地図へ ↑</small></a></div>
-<h2 id="title" tabindex="-1"></h2><p id="desc"></p>
+<footer><span>定義</span><span>導出</span><span>不等式</span><span>実務比較</span></footer>
+</main></div>
+<article id="panel" aria-labelledby="title" hidden>
+<div class="dock"><div class="row"><h2 id="title"></h2><button id="close" aria-label="詳細を閉じる">×</button></div>
+<nav id="tabs" aria-label="詳細の切替"><button data-tab="lab">実験</button><button data-tab="definition">定義</button><button data-tab="worked">計算</button><button data-tab="proof">証明</button><button data-tab="use">実務</button><button data-tab="quiz">問題</button></nav></div>
+<div id="scroll"><div id="lab"><h3 id="question"></h3><p id="desc"></p></div>
+<div id="worked" hidden></div><div id="experiment">
 <div class="box">
-<div class="row"><div><small id="name"></small><br><strong id="value" aria-live="polite"></strong></div><a id="compare"></a></div>
+<div class="row"><div><small id="name"></small><br><strong id="value" aria-live="polite"></strong></div><select id="axis" aria-label="グラフの尺度"><option value="fixed">共通尺度</option><option value="auto">自動調整</option></select></div>
 <figure id="chart"></figure>
-<label>A の予測<input type="range" min="0" max="50" value="20"><output></output></label>
-<div class="presets"><select id="example" aria-label="実験条件"></select><button id="scale">全て ×10</button><button id="reset">↺ 初期値</button></div>
+<div id="delta"></div><label id="move">A の予測<input type="range" min="0" max="50" value="20"><output></output></label>
+<label id="spread" hidden>誤差の集中度<input type="range" min="0" max="10" value="0"><output></output></label><div class="presets"><select id="example" aria-label="実験条件"></select><button id="scale">全て ×10</button><button id="reset">↺ 初期値</button></div>
 <small id="message" role="status"></small>
 </div>
 <p id="note"></p>
-<table><caption>ある週の販売数（架空・個）　実績と予測を編集</caption><thead><tr><th>商品<th>実績<th>予測<th>誤差</tr></thead><tbody></tbody></table>
-<div id="steps"></div>
-<details id="definition"><summary>定義と計算をたどる</summary><div class="symbols"><button title="商品の番号">i</button><button title="商品の総数">n</button><button title="実績">yᵢ</button><button title="予測">ŷᵢ</button><button title="実績から予測を引いた誤差">eᵢ</button><button title="指定した範囲の値を合計する">Σ</button></div><small id="hint" role="status">記号を選ぶと意味を表示</small><div id="formula"></div></details>
-<details><summary>5指標を比較する</summary><div id="all"></div></details>
-<details><summary>数学的性質と証明</summary><div id="proof"></div></details>
-<details><summary>使い分けと限界</summary><p id="use"></p></details>
-<details><summary>理解を試す</summary><div id="quiz"></div></details>
-<div class="meta">RELATED　/　概念のつながり</div><div id="links"></div>
-</article></main>
-<script src="metrics.js"></script><script src="catalog.js"></script><script src="charts.js"></script><script src="lesson.js"></script><script src="atlas.js"></script></html>
+<details id="edit"><summary>データを編集</summary><table><caption>ある週の販売数（架空・個）　実績と予測を編集</caption><thead><tr><th>商品<th>実績<th>予測<th>誤差</tr></thead><tbody></tbody></table>
+</details>
+<details id="compareAll"><summary>5指標を比較</summary><div id="all"></div></details>
+</div>
+<div id="definition" hidden></div><div id="proof" hidden></div><div id="use" hidden></div><div id="quiz" hidden></div>
+<div id="links"></div></div></article>
+<script src="katex.min.js"></script><script src="metrics.js"></script><script src="catalog.js"></script><script src="charts.js"></script><script src="lesson.js"></script><script src="atlas.js"></script></html>

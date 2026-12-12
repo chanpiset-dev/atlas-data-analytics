@@ -20,3 +20,19 @@ function display(m,id){
  return v===null?'定義不可':(id==='me'||id==='error'?signed(v):fmt(v))+(id.endsWith('ape')?' %':' 個')
 }
 if(typeof module!=='undefined')module.exports={metrics,examples,display}
+// Redistribute a total absolute error of 30 without changing actual sales.
+function allocation(t){return [[40,40,40],[30+t,30+t,30-2*t]]}
+examples['誤差を配分']=allocation(0)
+examples['同じ実績']=[[40,40,40],[20,30,40]]
+function shares(m,k){
+ const map=k==='mape'
+ return labels.map((label,i)=>({
+  label,rate:m.rates[i],weight:map?1/3:m.total?m.y[i]/m.total:null,
+  part:map?(m.mape===null?null:m.rates[i]/3):m.contributions[i]
+ }))
+}
+function extent(m,k){
+ if(k==='error')return Math.max(...m.y,...m.f)
+ if(k.endsWith('ape'))return Math.max(...['mape','wape'].flatMap(key=>shares(m,key).map(r=>r.part??0)))
+ return Math.max(...m.abs)
+}

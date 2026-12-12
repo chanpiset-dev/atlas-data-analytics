@@ -1,0 +1,1 @@
+{"name":"analytics-atlas","private":true,"scripts":{"test":"node test.cjs","build":"node build.cjs"},"dependencies":{"katex":"0.16.22"}}
