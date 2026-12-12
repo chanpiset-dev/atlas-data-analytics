@@ -1,0 +1,76 @@
+.eq {
+  overflow-x: auto;
+  padding: 12px 3px;
+  text-align: center;
+  color: #eef6ff;
+  line-height: 1.8;
+  font-size: 17px;
+}
+.eq .katex-display {
+  margin: 0;
+  text-align: center;
+  min-width: max-content;
+}
+.eq .katex-display > .katex {
+  white-space: nowrap;
+}
+#definition .card .eq {
+  color: var(--c);
+}
+.calc {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 9px;
+  border-radius: 8px;
+}
+.calc .eq {
+  flex: 1;
+  font-size: 15px;
+}
+.action,
+#quiz button {
+  color: var(--c);
+  margin: 10px 6px 5px 0;
+}
+#use li {
+  margin: 10px 0;
+}
+#worked:before {
+  content: '具体計算';
+  font-size: 19px;
+  font-weight: bold;
+  display: block;
+  margin-top: 18px;
+}
+#worked .eq {
+  margin: 0;
+}
+#worked .calc {
+  margin-block: 3px;
+}
+#worked .calc .eq {
+  padding-block: 9px;
+}
+.symbol {
+  position: relative;
+  font-size: 1em;
+  padding: 0 2px;
+  border-bottom: 1px dotted #8aa5c1;
+}
+.symbol:is(:focus, :hover):after {
+  content: attr(data-gloss);
+  position: absolute;
+  bottom: 105%;
+  left: 0;
+  width: max-content;
+  max-width: 128px;
+  font: 13px/1.5 system-ui;
+  background: #cfebff;
+  color: #0e1a28;
+  border-radius: 7px;
+  padding: 5px 8px;
+  z-index: 3;
+  transform: translateX(var(--offset, 0));
+}

@@ -1,0 +1,140 @@
+#sky {
+  position: relative;
+  flex: 1;
+  width: min(100%, 1250px);
+  margin: 0 auto;
+  --size: clamp(62px, 9vh, 100px);
+}
+#sky > svg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.edge {
+  stroke: #7991b4;
+  stroke-width: 1.35;
+  opacity: 0.77;
+  vector-effect: non-scaling-stroke;
+}
+.t1 {
+  stroke: #8fdacc;
+  stroke-width: 2.8;
+}
+.t2 {
+  stroke-dasharray: 7 5;
+}
+.t3 {
+  stroke-dasharray: 2 6;
+  stroke-linecap: round;
+}
+.edge.active {
+  stroke: var(--active);
+  opacity: 1;
+  stroke-width: 2.6;
+}
+.node {
+  display: grid;
+  justify-items: center;
+  position: absolute;
+  transform: translate(-50%, calc(var(--size) * -0.5));
+  white-space: nowrap;
+  border-radius: 10px;
+}
+.node:hover {
+  background: none;
+}
+.orb {
+  width: var(--size);
+  height: var(--size);
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  color: var(--c);
+  display: grid;
+  place-items: center;
+  background: radial-gradient(
+    circle at 32% 18%,
+    color-mix(in srgb, currentColor 30%, #091426),
+    #091426 84%
+  );
+  box-shadow: 0 0 40px color-mix(in srgb, currentColor 23%, transparent);
+  margin-bottom: 11px;
+  position: relative;
+}
+.orb:after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border: 1px dashed currentColor;
+  opacity: 0.34;
+  border-radius: 50%;
+}
+.orb svg {
+  width: 58%;
+}
+.node:is(:hover, :focus-visible, [aria-current]) .orb {
+  background: radial-gradient(circle at 36% 20%, #fff, currentColor 60%, #5079a6);
+}
+.node:is(:hover, :focus-visible, [aria-current]) svg {
+  color: #0c2036;
+}
+.node b,
+.node small {
+  background: #0b1629e8;
+  border-radius: 5px;
+  padding: 0 6px;
+}
+.node b {
+  color: var(--c);
+  font-size: 18px;
+  letter-spacing: 0.05em;
+}
+.node small {
+  font-size: 14px;
+}
+footer {
+  justify-content: center;
+  gap: 26px;
+  font-size: 13px;
+  margin-top: 15px;
+}
+footer span:before {
+  content: '';
+  display: inline-block;
+  width: 28px;
+  border-top: 1px solid;
+  margin: 0 7px 4px 0;
+}
+footer span:nth-child(2):before {
+  border-top: 3px solid #8fdacc;
+}
+footer span:nth-child(3):before {
+  border-top: 2px dashed;
+}
+footer span:nth-child(4):before {
+  border-top: 2px dotted;
+}
+.list {
+  width: min(710px, 100%);
+  margin: 24px auto;
+}
+.list a {
+  display: flex;
+  gap: 12px;
+  padding: 18px 4px;
+  border-bottom: 1px solid var(--line);
+}
+.list b {
+  color: var(--c);
+  min-width: 65px;
+}
+.brand {
+  justify-content: flex-start;
+}
+.node {
+  width: max-content;
+}
+.node small {
+  max-width: none;
+  white-space: nowrap;
+}

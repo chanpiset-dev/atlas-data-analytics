@@ -1,0 +1,164 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  --dim: #aabdd5;
+  --line: #30415a;
+  --mint: #71ead9;
+  --c: var(--mint);
+}
+body {
+  margin: 0;
+  background: #070f20;
+  color: #eff5ff;
+  font:
+    15px/1.65 system-ui,
+    sans-serif;
+}
+[hidden] {
+  display: none !important;
+}
+canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at 20% 38%, #0c3446aa, transparent 49%),
+    radial-gradient(ellipse at 80% 68%, #292152aa, transparent 52%);
+}
+#world {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+header,
+.row,
+nav,
+.brand,
+footer,
+label,
+.presets,
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+header {
+  padding: 18px 4%;
+  border-bottom: 1px solid #35486170;
+}
+.brand {
+  font:
+    24px Georgia,
+    serif;
+  white-space: nowrap;
+}
+.brand svg {
+  width: 36px;
+  color: var(--mint);
+}
+input,
+button,
+select,
+a {
+  font: inherit;
+  color: inherit;
+  min-width: 0;
+}
+button,
+a,
+select,
+summary {
+  cursor: pointer;
+}
+a,
+button {
+  text-decoration: none;
+  border: 0;
+  background: none;
+}
+button:hover,
+a:hover,
+summary:hover {
+  color: white;
+  background: #20334e;
+}
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid #ffcf88;
+  outline-offset: 2px;
+}
+input,
+select,
+.action,
+#quiz button,
+.presets button {
+  border: 1px solid var(--line);
+  background: #0c182c;
+  border-radius: 9px;
+  padding: 8px 11px;
+}
+#search {
+  width: min(300px, 42%);
+  border-radius: 30px;
+  padding-left: 18px;
+}
+::placeholder,
+small,
+figcaption,
+caption,
+footer,
+summary,
+th {
+  color: var(--dim);
+}
+main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 3vh 5vw;
+  min-height: 620px;
+}
+.meta {
+  font: 12px monospace;
+  letter-spacing: 2px;
+  color: var(--mint);
+}
+h1,
+h2,
+h3,
+p,
+figure {
+  margin: 7px 0;
+}
+h1 {
+  font-size: clamp(22px, 2.2vw, 34px);
+  letter-spacing: 0.05em;
+  font-weight: 500;
+}
+nav {
+  font-size: 14px;
+  background: #0a1528;
+  border: 1px solid var(--line);
+  padding: 3px;
+  border-radius: 12px;
+  gap: 0;
+}
+nav button {
+  padding: 9px 15px;
+  border-radius: 9px;
+  white-space: nowrap;
+  color: var(--dim);
+}
+nav [aria-pressed='true'] {
+  color: white;
+  background: #263c56;
+}

@@ -1,1 +1,16 @@
-{"name":"analytics-atlas","private":true,"scripts":{"test":"node test.cjs","build":"node build.cjs"},"dependencies":{"katex":"0.16.22"}}
+{
+  "name": "analytics-atlas",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/unit/*.test.js tests/integration/*.test.js",
+    "build": "node scripts/build.js",
+    "test:browser": "python tests/browser/browser_test.py"
+  },
+  "dependencies": {
+    "katex": "0.16.22"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  },
+  "type": "module"
+}

@@ -8,7 +8,7 @@ with sync_playwright() as p:
   t.set_default_timeout(5000)
   errors=[]
   t.on('pageerror',lambda err:errors.append(str(err)))
-  url=Path('public/index.html').resolve().as_uri()
+  url=(Path(__file__).resolve().parents[2]/'public/index.html').as_uri()
   t.goto(url)
   def enter(k):
    t.click('#sky a[href="#'+k+'"]');t.wait_for_selector('#close')

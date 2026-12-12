@@ -1,0 +1,120 @@
+figure {
+  font-variant-numeric: tabular-nums;
+}
+figcaption,
+caption,
+th,
+small {
+  font-size: 13px;
+  text-align: left;
+  font-weight: 400;
+}
+.mark,
+.comp {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 20px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 6px;
+  text-align: right;
+  border-radius: 6px;
+  font-size: 14px;
+}
+.comp {
+  grid-template-columns: 58px 1fr 100px;
+}
+.meter {
+  display: block;
+  position: relative;
+  background: #213149;
+}
+.meter i,
+.bar {
+  display: block;
+  background: var(--c);
+  height: 10px;
+}
+.meter .actual {
+  background: #a6b4c9;
+  margin-bottom: 3px;
+}
+.me .meter:after,
+.comp .meter:after,
+.meter b {
+  content: '';
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  left: 50%;
+  border-left: 1px dashed white;
+}
+.rmse,
+.presets {
+  display: flex;
+  gap: 6px;
+}
+.rmse .mark {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  text-align: center;
+  padding: 6px 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.rmse .meter {
+  width: min(90%, 94px);
+  aspect-ratio: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: none;
+  border-bottom: 1px solid #526179;
+}
+.lit {
+  background: #223955;
+  box-shadow: inset 3px 0 var(--c);
+}
+.pair {
+  display: block;
+  position: relative;
+  width: 100%;
+}
+.old {
+  opacity: 0.42;
+  margin-bottom: 4px;
+}
+.rmse .meter {
+  margin: auto;
+  width: 100%;
+  box-sizing: border-box;
+  border: 0;
+}
+.rmse .pair {
+  width: min(94px, 94%);
+  aspect-ratio: 1;
+  background: #ffffff06;
+}
+.rmse .old {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 1;
+}
+.rmse .old i {
+  background: transparent;
+  outline: 1px dashed white;
+}
+.rmse .meter:not(.old) i {
+  background: color-mix(in srgb, var(--c) 75%, #071322);
+}
+.rates {
+  table-layout: fixed;
+}
+.rates td {
+  overflow-wrap: anywhere;
+}
+.rmse .old i[style*='width:0%;'] {
+  outline: none;
+}

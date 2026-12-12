@@ -1,0 +1,164 @@
+@media (max-width: 1020px) {
+  body.open {
+    --drawer: 100%;
+  }
+  .open #world {
+    width: 100%;
+  }
+  #panel {
+    border: 0;
+  }
+  #scroll,
+  .dock {
+    padding-inline: max(4%, calc((100vw - 660px) / 2));
+  }
+}
+@media (max-width: 670px) {
+  header {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 10px 5%;
+  }
+  .brand {
+    font-size: 20px;
+  }
+  .brand svg {
+    width: 27px;
+  }
+  #search {
+    width: 100%;
+    font-size: 16px;
+    padding-block: 7px;
+  }
+  main {
+    min-height: 540px;
+    padding: 16px 4% 24px;
+  }
+  .meta {
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+  h1 {
+    font-size: 19px;
+    letter-spacing: 0;
+  }
+  nav button {
+    padding: 8px;
+    font-size: 13px;
+  }
+  #sky {
+    --size: clamp(42px, 12vw, 60px);
+  }
+  .node b {
+    font-size: 14px;
+  }
+  .node small {
+    font-size: 11px;
+    padding: 0 2px;
+  }
+  footer {
+    gap: 10px;
+    font-size: 11px;
+  }
+  footer span:before {
+    width: 15px;
+    margin-right: 4px;
+  }
+  .dock {
+    padding-block: 9px;
+  }
+  #tabs {
+    margin-top: 6px;
+  }
+  #tabs button {
+    font-size: 13px;
+  }
+  h2 {
+    font-size: 18px;
+  }
+  h2 small {
+    font-size: 12px;
+  }
+  h3 {
+    font-size: 17px;
+  }
+  #scroll {
+    padding: 10px 4% 42px;
+    scrollbar-gutter: auto;
+  }
+  .box,
+  .card {
+    padding: 10px;
+  }
+  strong {
+    font-size: 26px;
+  }
+  .mark,
+  .rmse .mark {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .presets button,
+  .presets select {
+    font-size: 12px;
+    padding: 9px 4px;
+  }
+  .rates,
+  .rates th {
+    font-size: 11px;
+  }
+  .rates td,
+  .rates th {
+    padding: 6px 1px;
+  }
+  td input {
+    width: 61px;
+    padding: 7px 4px;
+    font-size: 16px;
+  }
+  .eq {
+    font-size: 15px;
+  }
+  .calc .eq {
+    font-size: 13px;
+  }
+  .comp {
+    grid-template-columns: 49px 1fr 85px;
+  }
+  #links a {
+    font-size: 13px;
+  }
+}
+@media (max-width: 360px) {
+  main > .row {
+    flex-wrap: wrap;
+  }
+  main {
+    min-height: 590px;
+  }
+  .node small {
+    text-align: center;
+  }
+  footer {
+    gap: 6px;
+  }
+  .rates {
+    font-size: 10px;
+  }
+}
+@media (max-width: 370px) {
+  .node small {
+    font-size: 10px;
+  }
+  .node b {
+    font-size: 13px;
+  }
+}
+@media (min-width: 1021px) and (max-width: 1150px) {
+  .open .node small {
+    font-size: 11px;
+  }
+  .open #sky {
+    --size: 56px;
+  }
+}

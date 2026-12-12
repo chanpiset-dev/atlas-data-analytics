@@ -1,0 +1,204 @@
+body.open {
+  --drawer: min(48vw, 660px);
+}
+.open #world {
+  width: calc(100% - var(--drawer));
+}
+.open main {
+  padding: 24px 3vw;
+}
+.open #sky {
+  --size: 66px;
+}
+.open .brand {
+  font-size: 19px;
+}
+.open .node small {
+  font-size: 12px;
+}
+#panel {
+  position: fixed;
+  right: 0;
+  top: 0;
+  height: 100dvh;
+  width: var(--drawer);
+  background: linear-gradient(140deg, #14243c, #0c1628 75%);
+  border-left: 1px solid var(--line);
+  box-shadow: -15px 0 48px #0002;
+  display: flex;
+  flex-direction: column;
+}
+.dock {
+  padding: 16px 5% 12px;
+  border-bottom: 1px solid var(--line);
+}
+h2 {
+  font-size: 21px;
+  line-height: 1.4;
+}
+h2 small {
+  font-size: 14px;
+  margin-left: 10px;
+  font-weight: 400;
+}
+#close {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font: 28px/1 system-ui;
+  flex-shrink: 0;
+}
+#tabs {
+  margin-top: 10px;
+}
+#tabs button {
+  flex: 1;
+  padding: 9px 0;
+}
+#tabs [aria-pressed='true'] {
+  color: var(--c);
+}
+#scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 14px 5% 50px;
+  scrollbar-gutter: stable;
+}
+h3 {
+  font-size: 19px;
+}
+h4 {
+  font-size: 16px;
+  color: var(--c);
+  margin: 22px 0 4px;
+}
+p {
+  color: #d2dff0;
+}
+#desc,
+#note,
+#message,
+#delta {
+  font-size: 14px;
+}
+.box,
+.card {
+  background: #091428;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  margin: 14px 0;
+}
+strong {
+  font: 32px Georgia;
+  color: var(--c);
+}
+#axis {
+  font-size: 13px;
+}
+label {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+  font-size: 14px;
+}
+input[type='range'] {
+  flex: 1;
+  accent-color: var(--c);
+  min-height: 34px;
+  padding: 0;
+}
+output {
+  color: var(--c);
+}
+.presets button,
+.presets select {
+  font-size: 13px;
+  padding: 9px 6px;
+}
+#example {
+  flex: 1;
+}
+#message {
+  color: #ffd58a;
+}
+#note {
+  margin: 12px 0;
+}
+#delta {
+  color: #b4c8e1;
+  padding: 5px 0;
+}
+details {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+summary {
+  padding: 5px 0;
+  font-size: 14px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+td,
+th {
+  padding: 6px 3px;
+  text-align: right;
+  border-bottom: 1px solid #ffffff14;
+}
+td:first-child,
+th:first-child {
+  text-align: left;
+}
+td button {
+  min-width: 32px;
+  height: 36px;
+}
+td input {
+  width: 84px;
+  text-align: right;
+  appearance: textfield;
+}
+td input:invalid {
+  border-color: #ffae94;
+}
+.rates {
+  font-size: 13px;
+}
+.rates td {
+  width: 22%;
+}
+.rates td:first-child {
+  width: 12%;
+}
+.bar {
+  height: 4px;
+  margin: 4px 0 0 auto;
+}
+#links {
+  margin-top: 22px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+#links a {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 14px;
+  padding: 11px 0;
+}
+#links b {
+  color: var(--c);
+  margin-left: auto;
+  white-space: nowrap;
+}
+#links small {
+  min-width: 54px;
+}
+#compareAll {
+  border-bottom: 1px solid var(--line);
+}

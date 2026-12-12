@@ -1,0 +1,35 @@
+# アプリケーションの構成
+
+[READMEの依存図](../README.md#依存関係) · [教材の追加手順](authoring-guide.md)
+
+## 入口と境界
+
+- src/main.js が地図、実験パネル、詳細、履歴管理を順に初期化する。各画面の状態は生成時の関数内で保持する。グローバル変数や複数の script の読み込み順に依存しない。
+- content/ は教材の本文とIDを持つ。DOM・KaTeX・地図座標を参照しない。比率のモデル比較は2概念で同じ事例を参照する。共通の証明は properties のIDで共有する。
+- src/core/registry.js は教材のIDを検査し、関係の両端に対して異なる説明を持つ隣接リストを作る。地図上の座標・色・アイコンは src/atlas/layout.js に置く。
+- src/mathematics/metrics.js は数値だけを扱う。metrics は実績と予測を受け取り、符号付き誤差、絶対値、二乗、比率、寄与、各集計値を返す。shares は重みと寄与を、sumRates はMAPEの未丸めの途中式を支える。
+- src/experiments/scenarios.js は初期例・配分・変換を扱う。入力とイベントは components/experiment.js が管理する。比較の基準値と描画上限を計算値から分離する。
+- src/components/lesson.js は定義、証明ブロック、応用、問題を描画する。worked.js は数値代入、formula.js はKaTeXと用語の表示を担う。グラフは src/visualizations/charts.js に集約する。
+
+## 操作の流れ
+
+1. 地図・検索・直接URLから概念IDを選ぶ。router が履歴を調整し、drawer が見出しと6タブを更新する。
+2. 入力はブラウザの制約と数値計算の境界で検査する。実験パネルは同じ計算結果を図、比較表、計算例に渡す。商品番号をキーに選択状態を同期する。
+3. 関連概念への移動では履歴を置換する。閉じると地図のスクロール位置とフォーカスを復元する。実験パネルは再生成せず、再読込まで値を保持する。
+
+## 変更前からの移動先
+
+| Phase 2.7 | 現在 |
+|---|---|
+| atlas.js | main、atlas、core/router、components/drawer・experiment |
+| catalog.js | content/concepts、content/relations、atlas/layout、core/registry |
+| lesson.js | content/concepts・properties・glossary と components/lesson・worked・formula |
+| metrics.js | mathematics/metrics、experiments/scenarios、core/format、visualizations の extent |
+| charts.js、style.css | visualizations/ と styles/ |
+| build.cjs、test.cjs、browser_test.py | scripts/build.js、tests/unit・integration・browser |
+
+## 配布と今後の制約
+
+ES Modulesをesbuildで1本にまとめる。ローカルのファイル直接起動と外部CDN不要の条件を維持するため。CSSは scripts/build.js の順で連結し、KaTeXのフォントとライセンスを相対パスで配置する。Vercelの出力は public/。自動デプロイは前提にしない。
+
+まだ固定の3商品と6ノードを前提とする。将来はIDを維持したまま分野別の索引と教材本文の遅延読込を検討する。全件の検索と画面に描く近傍を分ける判断は実測後に行う。
