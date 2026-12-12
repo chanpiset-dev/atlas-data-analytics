@@ -1,0 +1,117 @@
+import { byId, properties } from '../core/registry.js'
+import { kinds } from '../../content/glossary/kinds.js'
+import { proofNotation } from '../../content/glossary/symbols.js'
+import { eq, prose, sub, act, tex } from './formula.js'
+import { allocation, signedTrial } from '../experiments/scenarios.js'
+import { metrics, variance } from '../mathematics/metrics.js'
+import { fmt, signed } from '../core/format.js'
+
+const note = (p) => prose(proofNotation + (p.id === 'E1' ? '' : tex` @\sum_i@ は全商品の合計。`))
+const section = (s) =>
+  s.startsWith('=') ? eq(s.slice(1)) : s.startsWith(':') ? sub(s.slice(1)) : prose(s)
+const badge = (p) =>
+  `<button class="kind" aria-haspopup="dialog" data-kind="${p.id}">${kinds[p.type][0]} <span>${p.type}</span> <i>?</i></button>`
+function property(p, k, open) {
+  const { id, title, claim, type } = p
+  const source =
+    p.from && !byId.get(k).properties.includes(p.from)
+      ? `<a class="jump" href="#${[...byId.values()].find((c) => c.properties.includes(p.from)).id}/${p.from}">前提　${properties.get(p.from).title} ↗</a>`
+      : p.from
+        ? `<button class="jump" data-jump="${p.from}">前提　${properties.get(p.from).title} ↗</button>`
+        : ''
+  const preview = p.demo
+    ? `<div class="mini" data-demo="${p.demo}">
+ <div class="mini-top"><b>3商品の誤差</b><small>実績は各40個</small></div>
+ <div class="mini-plot"></div>
+ ${p.demo === 'spread' ? '<label>集中度<input type="range" min="0" max="10" value="10"><output></output></label>' : '<button class="flip" aria-pressed="false">Aの符号を反転</button>'}
+ <div class="mini-result" aria-live="polite"></div></div>`
+    : ''
+  const consequence = p.next ? `<div class="takeaway">${properties.get(p.next).claim}</div>` : ''
+  const links = (p.links || [])
+    .map(([href, label]) => `<a class="jump" href="#${href}">${label} ↗</a>`)
+    .join('')
+  return `<section class="property" id="prop-${id}">
+ <div class="prop-head">${badge(p)}${p.priority === '深' ? '<small>発展</small>' : ''}</div>
+ <h3><button class="prop-title" data-toggle="${id}" aria-controls="body-${id}" aria-expanded="${open}">${title}</button></h3>
+ <div id="body-${id}" ${open ? '' : 'hidden'}>
+ <div class="observation">${p.example}</div>
+ ${preview}
+ <p class="claim">${claim}</p>${consequence}
+ ${p.intuition ? prose(p.intuition) : ''}
+ ${p.notation ? note(p) : ''}${p.symbols ? prose(p.symbols) : ''}
+ ${p.formula ? eq(p.formula) : ''}
+ ${p.compare ? '<button class="jump" data-go="use">甲・乙の予測を比較する →</button>' : ''}
+ <div class="actions">${(p.tests || []).map((args) => act(...args)).join('')}</div>
+ <details class="derive"><summary aria-label="${kinds[type][2]}　${title}">${kinds[type][2]}</summary>
+ ${!p.notation && p.proof.some((s) => s.includes('@') || s.includes('\\sum')) ? note(p) : ''}
+ ${source}${p.proof.map(section).join('')}
+ ${p.next ? `<button class="jump" data-jump="${p.next}">続き　大小と等号の条件 →</button>` : ''}${links}</details></div></section>`
+}
+export function proof(k) {
+  const c = byId.get(k)
+  return (
+    `<div class="trail"><small>${c.key} の性質</small><button data-go="definition">定義を確認 ↗</button></div>` +
+    [c.lead, ...c.properties.filter((id) => id !== c.lead)]
+      .map((id) => property(properties.get(id), k, id === c.lead))
+      .join('')
+  )
+}
+function drawMini(el) {
+  const spread = el.dataset.demo === 'spread'
+  const input = el.querySelector('input')
+  const reverse = el.querySelector('.flip')?.getAttribute('aria-pressed') === 'true'
+  const m = metrics(...(spread ? allocation(+input.value) : signedTrial(reverse)))
+  if (input) el.querySelector('output').textContent = input.value + ' / 10'
+  el.querySelector('.mini-plot').innerHTML = m.e
+    .map(
+      (v, i) =>
+        `<div><b>${'ABC'[i]}</b><span class="track"><i style="left:${spread ? 0 : v < 0 ? 0 : 50}%;width:${spread ? (100 * v) / 30 : 50}%"></i><em style="left:${spread ? 100 / 3 : 50}%"></em></span><span>${spread ? v : signed(v)} 個</span></div>`,
+    )
+    .join('')
+  const a = variance(m.abs),
+    e = variance(m.e)
+  el.querySelector('.mini-result').innerHTML =
+    `<small>${spread ? '破線は平均10個　右端30個' : '中央が0個　両端は±10個'}</small>
+ <div class="measures">${['me', 'mae', 'rmse'].map((k) => `<span>${k.toUpperCase()} <b>${fmt(m[k])}</b> 個</span>`).join('')}</div>
+ <div class="finding">${spread ? (a ? '均等ならRMSEは10個。今はMAEより大きい。' : '全て10個で、MAEとRMSEが一致。') : reverse ? '大きさは同じ。向きが混ざり、MEだけが低下。' : '向きも大きさも同じ。3指標が一致。'}</div>
+ <small>${spread ? '絶対誤差の分散 ' + fmt(a) + ' 個²　（偏差の二乗和 ' + fmt(3 * a) + ' 個²）' : '分散　符号付き ' + fmt(e) + ' 個² ／ 絶対値 ' + fmt(a) + ' 個²'}</small>`
+}
+export function initProperties(root) {
+  root.querySelectorAll('.mini').forEach((el) => {
+    drawMini(el)
+    el.oninput = () => drawMini(el)
+    const flip = el.querySelector('.flip')
+    if (flip)
+      flip.onclick = () => {
+        flip.setAttribute('aria-pressed', String(flip.getAttribute('aria-pressed') !== 'true'))
+        drawMini(el)
+      }
+  })
+  root.onclick = (e) => {
+    const b = e.target.closest('button')
+    if (!b) return
+    if (b.dataset.toggle) toggleProperty(b, b.getAttribute('aria-expanded') !== 'true')
+    if (b.dataset.jump) revealProperty(b.dataset.jump)
+    if (b.dataset.kind) {
+      const p = properties.get(b.dataset.kind),
+        [name, meaning] = kinds[p.type]
+      const dialog = document.querySelector('#gloss')
+      dialog.querySelector('h3').textContent = name + '　' + p.type
+      dialog.querySelector('p').textContent = meaning
+      dialog.querySelector('small').textContent = 'この項目では「' + p.title + '」を扱います。'
+      dialog.querySelector('button').onclick = () => dialog.close()
+      dialog.showModal()
+    }
+  }
+}
+function toggleProperty(b, open) {
+  b.setAttribute('aria-expanded', String(open))
+  document.getElementById(b.getAttribute('aria-controls')).hidden = !open
+}
+export function revealProperty(id) {
+  const b = document.querySelector('[data-toggle="' + id + '"]')
+  if (!b) return
+  toggleProperty(b, true)
+  b.closest('section').scrollIntoView({ block: 'start' })
+  b.focus({ preventScroll: true })
+}

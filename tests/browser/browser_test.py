@@ -32,7 +32,7 @@ with sync_playwright() as p:
   assert abs(dims[1]/dims[0]-10)<.04,dims
   print(w,'scale',dims,flush=True)
   t.keyboard.press('Escape');hidden();enter('rmse');assert '81.65' in read('#value')
-  tab('proof');t.click('#proof .action');t.press('#spread input','End')
+  tab('proof');t.click('#prop-R2 [data-try=誤差を配分]');t.press('#spread input','End')
   assert 'MAE 10 個' in read('#delta') and '17.32' in read('#delta')
 
   t.go_back();hidden()
@@ -59,16 +59,18 @@ with sync_playwright() as p:
     assert t.evaluate("[...document.querySelectorAll('#scroll,.eq,#panel,.rates,.box,.calc,.dock')].every(el=>!el.clientWidth || el.scrollWidth-el.clientWidth<=2)"),(w,k,pane)
     if pane in ('definition','worked','proof'):
      assert t.locator('#'+pane+' .katex-html').count()
-   answers=[]
-   for btn in t.locator('#quiz button').all():
-    btn.click()
-    answers.append(read('#quiz [role]').startswith('正解。'))
-   assert sum(answers)==1
+   assert t.locator('.exercise').count()==2
+   for question in t.locator('.exercise').all():
+    answers=[]
+    for btn in question.locator(':scope > button').all():
+     btn.click()
+     answers.append(question.locator('[role]').inner_text().startswith('正解。'))
+    assert sum(answers)==1
    t.click('#close');hidden()
   assert not errors,errors
   t.close()
   t=b.new_page(viewport={'width':w,'height':h});t.set_default_timeout(2600)
   t.goto(url+'#mape');t.wait_for_selector('#close');tab('proof')
-  t.click('[data-try="ten"]');assert '41.67 % → 41.67 %' in read('#delta')
+  t.click('#prop-P2 .prop-title');t.click('#prop-P2 [data-try="ten"]');assert '41.67 % → 41.67 %' in read('#delta')
   t.go_back();hidden();t.close()
   print(w,'pass',flush=True)

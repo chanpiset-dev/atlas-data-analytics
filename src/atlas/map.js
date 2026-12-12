@@ -1,3 +1,5 @@
+import { mountLegend } from './legend.js'
+import { paths, prompts } from '../../content/relations/forecasting.js'
 import { layout } from './layout.js'
 import { relations, kinds } from '../../content/relations/forecasting.js'
 import { lessons } from '../../content/concepts/forecasting/index.js'
@@ -35,7 +37,8 @@ export function mountMap() {
       .map(([a, b, , , kind]) => {
         const p = layout[a],
           q = layout[b]
-        return `<path class="edge t${kinds.indexOf(kind)}" d="M${p.x} ${p.y} L${q.x} ${q.y}"/>`
+        const line = `M${p.x} ${p.y} L${q.x} ${q.y}`
+        return `<path class="edge t${kinds.indexOf(kind)}" d="${line}"/><path class="hit" d="${line}"/>`
       })
       .join('') +
     '</svg>' +
@@ -45,7 +48,9 @@ export function mountMap() {
           `<a href="#${c.id}" class="node" style="left:${c.x}%;top:${c.y}%;--c:${c.color}" title="${c.q}"><span class="orb"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">${'<path d="' + c.path + '"/>'}</svg></span><b>${c.key}</b><small>${c.label}</small></a>`,
       )
       .join('')
+  const clearLegend = mountLegend(sky)
   function mode(show) {
+    if (show) clearLegend()
     sky.hidden = show
     list.hidden = !show
     $('#graph').setAttribute('aria-pressed', !show)
@@ -67,6 +72,15 @@ export function mountMap() {
         )
         .map((c) => `<a href="#${c.id}" style="--c:${c.color}"><b>${c.key}</b>${c.q}</a>`)
         .join('') || '該当なし。「割合」「平均」などで検索できます。'
+    if (!term)
+      list.innerHTML +=
+        '<h3>関係から探す</h3>' +
+        paths
+          .map(
+            ([link, text], i) =>
+              `<a href="#${link}"><b>${prompts[kinds.indexOf(relations[i][4])]}</b>${text}</a>`,
+          )
+          .join('')
   }
   $('#graph').onclick = () => mode(false)
   $('#questions').onclick = () => {

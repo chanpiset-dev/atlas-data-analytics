@@ -1,8 +1,8 @@
 # Atlas of Data Analytics
 
-[公開版](https://atlas-data-analytics-piset.vercel.app/) · [MAEを開く](https://atlas-data-analytics-piset.vercel.app/#mae) · [開発計画](docs/roadmap.md)
+[公開版](https://atlas-data-analytics-piset.vercel.app/) · [MAEの性質を開く](https://atlas-data-analytics-piset.vercel.app/#mae/A2) · [開発計画](docs/roadmap.md)
 
-予測誤差と5つの評価指標を、同じ週の架空の3商品で比較できる地図。Aの予測を20個から50個に変えると、MAEとRMSEがどう変化するか試せます。
+予測誤差と5つの評価指標を、同じ週の架空の3商品で比較できる地図。地図下の問いから線を選び、定義や性質を直接開けます。MAEでは外れた個数の合計を保って配分を変え、RMSEを観察できます。
 
 ## どこを編集するか
 
@@ -57,7 +57,7 @@ python -m playwright install chromium
 npm run test:browser
 ```
 
-既存の Chromium を使う場合は環境変数 CHROMIUM_PATH で実行ファイルを指定できます。[比較手順と検証結果](docs/reviews/phase-2.7.5.md)
+既存の Chromium を使う場合は環境変数 CHROMIUM_PATH で実行ファイルを指定できます。[Phase 2.8の検証記録](docs/reviews/phase-2.8-verification.md)
 
 ## 開発資料
 

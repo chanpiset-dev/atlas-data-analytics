@@ -17,7 +17,15 @@ export default {
     interpret: () => '各商品の誤差率が同じ重みで結果に入る。',
   },
   observation: () => '実績が小さいほど同じ1個のずれが大きく効きます。',
-  properties: ['scale-invariance'],
+  properties: ['P1', 'P2', 'P3', 'P4', 'P5'],
+  lead: 'P1',
+  challenge: {
+    prompt: '実績10個と100個で、1個のずれが率に強く響くのは？',
+    choices: ['10個の商品', '100個の商品'],
+    answer: 0,
+    why: 'それぞれ10%と1%。分母が小さいほど影響が大きくなります。',
+    ref: 'P1',
+  },
   application: {
     goal: '商品ごとの相対的な精度を比べる',
     example:
@@ -28,6 +36,7 @@ export default {
     comparison: 'model-ranking',
   },
   quiz: {
+    ref: 'P5',
     prompt: '実績も予測も0の商品の誤差率は？',
     choices: ['0%', '定義できない'],
     answer: 1,

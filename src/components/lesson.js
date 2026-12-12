@@ -1,8 +1,9 @@
 import { tex, eq, prose, title, sub, act } from './formula.js'
-import { byId, properties } from '../core/registry.js'
-import { comparisons } from '../../content/concepts/forecasting/index.js'
-import { proofNotation } from '../../content/glossary/symbols.js'
-function symbols(k) {
+import { byId } from '../core/registry.js'
+import { modelTable, mountModels } from './application.js'
+import { proof, initProperties } from './properties.js'
+export { proof }
+export function symbols(k) {
   return (
     prose(tex`同一週の @n@ 商品を扱う。@n@ は正の整数で、商品番号を @i=1,\ldots,n@ とする。`) +
     prose(
@@ -33,7 +34,7 @@ function symbols(k) {
 export function definition(k) {
   const definition = byId.get(k).definition
   return (
-    title('定義') +
+    title(byId.get(k).q) +
     prose(definition.text) +
     sub('記号と前提') +
     symbols(k) +
@@ -43,63 +44,48 @@ export function definition(k) {
     '<button class="action" data-go="worked">今のデータで計算する →</button>'
   )
 }
-const renderers = { title, sub, eq, prose, act }
-export function proof(k) {
-  return (
-    prose(proofNotation) +
-    byId
-      .get(k)
-      .properties.map((id) =>
-        properties
-          .get(id)
-          .blocks.map(([kind, ...args]) => renderers[kind](...args))
-          .join(''),
-      )
-      .join('')
-  )
-}
-function comparisonTable(id) {
-  if (!id) return ''
-  const { caption, headers, rows, conclusion } = comparisons[id]
-  return (
-    '<table><caption>' +
-    caption +
-    '</caption><tr><th>' +
-    headers.join('<th>') +
-    rows.map((row) => '<tr><td>' + row.join('<td>')).join('') +
-    '</table>' +
-    prose(conclusion)
-  )
-}
 export function practice(k) {
   const { goal, example, limit, preset, comparison } = byId.get(k).application
   return (
     title(goal) +
-    sub('独立した例') +
-    prose(example) +
-    comparisonTable(comparison) +
+    sub(comparison ? '2商品でモデルを選ぶ' : '独立した例') +
+    (comparison ? modelTable(comparison) : prose(example)) +
     sub('判断の前に') +
     prose(limit) +
-    act(preset, '3商品の実験へ')
+    (comparison ? '' : act(preset, '事例を試す'))
   )
 }
 const $ = (s) => document.querySelector(s)
 export function teach(k) {
   $('#definition').innerHTML =
-    definition(k) + '<button class="action" data-go="proof">性質を証明する →</button>'
+    definition(k) + '<button class="action" data-go="proof">この指標の性質を見る →</button>'
   $('#proof').innerHTML = proof(k)
   $('#use').innerHTML = practice(k)
-  const { prompt: q, choices: opts, answer, why } = byId.get(k).quiz
+
+  initProperties($('#proof'))
+  const c = byId.get(k)
+  mountModels($('#use'), c.application.comparison)
   $('#quiz').innerHTML =
     '<small>確認問題 · 実験データとは独立</small>' +
-    title(q) +
-    opts.map((o) => '<button>' + o + '</button>').join('') +
-    '<p role="status"></p>'
+    [c.quiz, c.challenge]
+      .map(
+        ({ prompt, choices }, i) =>
+          `<section class="exercise"><h3>${i + 1}　${prompt}</h3>${choices.map((o) => '<button>' + o + '</button>').join('')}<p role="status"></p></section>`,
+      )
+      .join('')
   $('#quiz')
-    .querySelectorAll('button')
-    .forEach(
-      (b, i) =>
-        (b.onclick = () =>
-          ($('#quiz [role]').textContent = (i === answer ? '正解。' : 'もう一度確認。') + why)),
-    )
+    .querySelectorAll('.exercise')
+    .forEach((section, i) => {
+      const { answer, why, ref } = i ? c.challenge : c.quiz
+      const pid = ref || c.lead
+      section.querySelectorAll('button').forEach(
+        (b, j) =>
+          (b.onclick = () => {
+            section.querySelector('[role]').innerHTML =
+              (j === answer ? '正解。' : 'もう一度確認。') +
+              why +
+              `<br><button data-property="${pid}">理由と実験を見る →</button>`
+          }),
+      )
+    })
 }

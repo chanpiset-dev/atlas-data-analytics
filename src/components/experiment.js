@@ -4,9 +4,10 @@ import {
   examples,
   allocation,
   transformValues,
-  needsSample,
+  signedTrial,
+  commonPrediction,
 } from '../experiments/scenarios.js'
-import { metrics, sum } from '../mathematics/metrics.js'
+import { metrics, sum, variance } from '../mathematics/metrics.js'
 import { reason, fmt, signed, display } from '../core/format.js'
 import { chart, extent, comparison } from '../visualizations/charts.js'
 import { lesson } from './worked.js'
@@ -23,13 +24,13 @@ export function mountExperiment() {
     Object.keys(examples)
       .map((k) => '<option>' + k + '</option>')
       .join('') + '<option disabled>編集中</option>'
-  $('tbody').innerHTML = labels
+  $('#edit tbody').innerHTML = labels
     .map(
       (l, i) =>
         `<tr data-item="${i}"><td><button>${l}</button></td>${['実績', '予測'].map((s, j) => `<td><input type="number" aria-label="${l} の${s}" min="0" max="9999" step="1" required inputmode="numeric" data-col="${j}"></td>`).join('')}<td></td></tr>`,
     )
     .join('')
-  const fields = [...document.querySelectorAll('tbody input')]
+  const fields = [...document.querySelectorAll('#edit tbody input')]
   const spread = $('#spread input'),
     fixed = $('#axis')
   const standard = () => ({ error: 100, me: 40, mae: 40, rmse: 40 })
@@ -74,21 +75,90 @@ export function mountExperiment() {
   function write([y, f]) {
     fields.forEach((el, i) => (el.value = (i % 2 ? f : y)[Math.floor(i / 2)]))
   }
+  let compareOpen = false
   function updateChart() {
     if (!m) return
     const k = current,
       lock = fixed.value === 'fixed'
     if (lock) ceilings[k] = Math.max(ceilings[k] || 0, extent(m, k), base ? extent(base, k) : 0)
+    const prior = $('#chart details')
+    if (prior) compareOpen = prior.open
+    const focused = $('#chart').contains(document.activeElement) ? document.activeElement : null
+    const item = focused?.closest('[data-item]')?.dataset.item
     $('#chart').innerHTML = chart(k, m, lock ? base : null, lock ? ceilings[k] : 0)
+    const alt = $('#chart details')
+    if (alt) alt.open = compareOpen
+    if (focused) {
+      const container = prior?.contains(focused) ? alt : $('#chart')
+      const selector = item === undefined ? 'summary' : '[data-item="' + item + '"] button'
+      container?.querySelector(selector)?.focus({ preventScroll: true })
+    }
     $('#delta').textContent = base ? '変更前 ' + display(base, k) + ' → ' + display(m, k) : ''
-    if (example.value === '誤差を配分' && ['rmse', 'mae'].includes(k))
-      $('#delta').textContent = 'MAE ' + display(m, 'mae') + '　/　RMSE ' + display(m, 'rmse')
+
+    if (['符号を反転', '誤差を配分', '共通予測'].includes(example.value)) {
+      $('#delta').textContent =
+        'MAE ' +
+        display(m, 'mae') +
+        '　/　RMSE ' +
+        display(m, 'rmse') +
+        '　/　ME ' +
+        display(m, 'me')
+      if (example.value !== '共通予測')
+        $('#delta').innerHTML +=
+          '<br>分散（個²）　絶対誤差 ' +
+          fmt(variance(m.abs)) +
+          ' ／ 符号付き誤差 ' +
+          fmt(variance(m.e))
+    }
+    if (example.value === '符号を反転')
+      $('#delta').innerHTML +=
+        '<div>' +
+        (m.e[0] < 0
+          ? '大きさだけが一致。MAEとRMSEは同じで、MEの絶対値は小さい。'
+          : '符号も一致。3指標が等しい。') +
+        '</div>'
+    if (k === 'me')
+      $('#delta').innerHTML += '<div>実績計 ' + m.total + ' 個 ／ 予測計 ' + sum(m.f) + ' 個</div>'
+    if (k.endsWith('ape') && base)
+      $('#delta').innerHTML +=
+        '<div>MAE ' + display(base, 'mae') + ' → ' + display(m, 'mae') + '</div>'
     highlight(selected)
   }
   function calculate() {
     const invalid = fields.some((el) => !el.validity.valid)
     const split = example.value === '誤差を配分'
-    $('#move').hidden = split
+    const special = $('#special')
+    const flip = example.value === '符号を反転',
+      common = example.value === '共通予測'
+    special.hidden = !(flip || common)
+    if (flip) {
+      special.innerHTML = '<button class="action" id="switchSign">Aの符号を反転</button>'
+      $('#switchSign').onclick = () => {
+        if (m) {
+          base = m
+          write(signedTrial(m.e[0] > 0))
+          calculate()
+          $('#switchSign').focus({ preventScroll: true })
+        }
+      }
+    }
+    if (common) {
+      special.innerHTML = [40, 50]
+        .map((q) => '<button class="action" data-common="' + q + '">全て' + q + '個</button>')
+        .join('')
+      special.querySelectorAll('button').forEach(
+        (b) =>
+          (b.onclick = () => {
+            base = m
+            write(commonPrediction(+b.dataset.common))
+            calculate()
+            special
+              .querySelector('[data-common="' + b.dataset.common + '"]')
+              .focus({ preventScroll: true })
+          }),
+      )
+    }
+    $('#move').hidden = split || flip || common
     $('#spread').hidden = !split
     $('#spread output').textContent = spread.value + ' / 10'
     message.textContent = invalid
@@ -134,6 +204,7 @@ export function mountExperiment() {
     ceilings = standard()
     write(examples[name])
     calculate()
+    if (name === '符号を反転' || name === '共通予測') base = m
     if (name === '誤差を配分') {
       base = m
       ceilings.mae = ceilings.rmse = 30
@@ -155,7 +226,6 @@ export function mountExperiment() {
   }
   range.oninput = () => {
     fields[1].value = range.value
-    selected = 0
     example.value = '編集中'
     calculate()
   }
@@ -174,6 +244,10 @@ export function mountExperiment() {
       fields.map((el) => Number(el.value)),
       op,
     )
+    if (current.endsWith('ape') && m[current] === null) {
+      message.textContent = reason(m, current) + '入力を保持しました。'
+      return
+    }
     if (!values) {
       message.textContent = '変換後に上限の 9999 個を超えます。'
       return
@@ -197,15 +271,42 @@ export function mountExperiment() {
       tab = section
       calculate()
     },
+
+    snapshot() {
+      return {
+        values: fields.map((el) => el.value),
+        base,
+        ceilings: { ...ceilings },
+        selected,
+        scenario: example.value,
+        spread: spread.value,
+        axis: fixed.value,
+        compare: $('#chart details')?.open ?? compareOpen,
+        edit: $('#edit').open,
+        all: $('#compareAll').open,
+      }
+    },
+    restore(s) {
+      fields.forEach((el, i) => (el.value = s.values[i]))
+      base = s.base
+      ceilings = { ...s.ceilings }
+      selected = s.selected
+      example.value = s.scenario
+      spread.value = s.spread
+      fixed.value = s.axis
+      compareOpen = s.compare
+      if ($('#chart details')) $('#chart details').open = s.compare
+      $('#edit').open = s.edit
+      $('#compareAll').open = s.all
+      calculate()
+    },
     tryExample(test) {
-      fixed.value = 'fixed'
-      if (test === 'ten' || test === 'shift') {
-        if (needsSample(m, current)) {
-          preset('相殺')
-          transform(test)
-          message.textContent = '現在値では比較できないため初期例で実行しました。'
-        } else transform(test)
-      } else preset(test)
+      if (test === 'ten' || test === 'shift') transform(test)
+      else {
+        fixed.value = 'fixed'
+        preset(test)
+        if (current.endsWith('ape')) $('#chart details').open = true
+      }
     },
   }
 }

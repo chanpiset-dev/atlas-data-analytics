@@ -12,9 +12,16 @@
 | worked・observation | 計算の見出し、結果の解釈、実験の観察。関数には計算済みの m と表示用関数を渡す。入力の書き換えやDOM操作はしない |
 | properties | [共通定義](../content/properties/) の参照IDを掲載順に並べる。本文は複製しない |
 | application | 目的・独立例・限界・実験の preset。2商品の事例は共通の comparison ID で参照 |
-| quiz | prompt、choices、0始まりの answer、解説 why |
+| quiz・challenge | prompt、choices、0始まりの answer、解説 why、戻り先の性質 ref。省略すると lead |
 
-数式を含む説明は @ と @ の間にTeXを記述する。記号解説は [symbols.js](../content/glossary/symbols.js) の完全一致で引く。証明本文は title、sub、prose、eq、act の順序付きブロック。act の第1引数にはシナリオ名または ten、shift を指定する。教材本文はリポジトリで審査した文字列を使い、外部の任意HTMLを渡さない。
+数式を含む説明は @ と @ の間にTeXを記述する。記号解説は [symbols.js](../content/glossary/symbols.js) の完全一致で引く。性質の原稿には次の約束を使う。
+
+- 概念の lead は最初に開く性質。残りは properties の順。共通の L1 は1か所に置く。priority（核・補・深）と level（初・中・上）は別に指定する。深の項目のみ発展と表示する。
+- type は [7分類](../content/glossary/kinds.js) のキー。title は問い、example は具体的な観察、claim は前提・結論・等号条件。必要なら intuition、notation、symbols、formula を置く。
+- proof は説明の配列。行頭の半角コロンは小見出し、等号は独立したTeX式の開始、等号2個なら式自体も等号で始まる。記号は使う前に説明する。from は先行する性質のID。証明上の循環は不可。next で系を予告し、links で探索先を指定する。
+- tests はシナリオ名とボタン文言の組の配列。ten と shift は現在値に対する変換。新しい実験を設計するときは、何が一定か、変数・範囲・期待値・単位・適用不能条件を記述し、数値検査で固定する。
+
+教材本文はリポジトリで審査した文字列を使い、外部の任意HTMLを渡さない。
 
 ## 将来、概念を増やす場合
 
@@ -24,4 +31,4 @@
 4. 新しい指標なら、計算式・単位・描画尺度・途中計算・シナリオを個別に検討する。現行の3商品用の分母や比率判定をそのまま流用しない。
 5. 数値の独立した期待値と境界例を追加し、tests 内の対象IDと関係数の変更を確認する。READMEの手順でビルド、数値、ブラウザを検証する。
 
-Phase 2.7.5 では6概念を固定する。次期の分類や新しい性質は [設計書](reviews/phase-2.8.md) にのみ記載している。
+[Phase 2.8の設計と数値例](reviews/phase-2.8.md) も参照。

@@ -20,7 +20,15 @@ export default {
     sum(m.sq)
       ? '最大の正方形は総面積の ' + fmt((100 * Math.max(...m.sq)) / sum(m.sq)) + '%。'
       : '全て的中。正方形の面積は全て 0。',
-  properties: ['signed-variance'],
+  properties: ['R1', 'R2', 'R3', 'L1', 'R4'],
+  lead: 'R2',
+  challenge: {
+    prompt: '誤差が−10、＋10、＋10個。MEの絶対値とRMSEは等しい？',
+    choices: ['等しい', '異なる'],
+    answer: 1,
+    why: '方向が混ざり、MEは約3.33個、RMSEは10個です。',
+    ref: 'R3',
+  },
   application: {
     goal: '特定の商品にずれが集中すると困るとき',
     example:
@@ -29,6 +37,7 @@ export default {
     preset: '誤差を配分',
   },
   quiz: {
+    ref: 'R1',
     prompt: '誤差の大きさが2倍になると、その二乗は？',
     choices: ['2倍', '4倍'],
     answer: 1,

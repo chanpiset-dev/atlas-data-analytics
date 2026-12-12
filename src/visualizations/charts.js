@@ -22,7 +22,7 @@ function chart(k, m, ref = null, floor = 0) {
         })
         .join('')
     const table = (data, key, show = true) =>
-      `<table class="rates">${show ? '<caption>' + key.toUpperCase() + '　' + display(data, key) + '</caption>' : ''}<thead><tr><th>商品<th>率 (%)<th>重み<th>寄与 (pt)</tr></thead><tbody>${render(data, key)}</tbody></table>`
+      `<table class="rates">${show ? '<caption>' + key.toUpperCase() + '　' + display(data, key) + '</caption>' : ''}<thead><tr><th>商品<th>率 (%)<th>${key === 'wape' ? '実績構成比' : '重み'}<th>寄与 (pt)</tr></thead><tbody>${render(data, key)}</tbody></table>`
     const alt = k === 'mape' ? 'wape' : 'mape'
     return (
       table(m, k, false) +
@@ -31,6 +31,7 @@ function chart(k, m, ref = null, floor = 0) {
       alt.toUpperCase() +
       ' と比較</summary>' +
       table(m, alt) +
+      (ref ? '<small>変更前の寄与（同じ目盛り）</small>' + table(ref, alt) : '') +
       '<small>' +
       reason(m, alt) +
       '</small></details>' +
@@ -38,7 +39,24 @@ function chart(k, m, ref = null, floor = 0) {
       fmt(limit) +
       ' pt。</small>' +
       (m.y.includes(0)
-        ? '<p>— は定義不可。WAPE の寄与は、総実績が正なら絶対誤差を総実績で割って100倍する。</p>'
+        ? '<p>— は定義不可。' +
+          (m.total
+            ? m.y
+                .map((y, i) =>
+                  y
+                    ? ''
+                    : labels[i] +
+                      ' のWAPEへの寄与は ' +
+                      m.abs[i] +
+                      ' ÷ ' +
+                      m.total +
+                      ' × 100 で ' +
+                      fmt(m.contributions[i]) +
+                      ' pt。',
+                )
+                .join('') + '実績0では率と重みの積は使えません。'
+            : '総実績が0のため、両指標とも計算できません。') +
+          '</p>'
         : '')
     )
   }

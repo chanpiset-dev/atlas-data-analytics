@@ -1,5 +1,6 @@
 import { tex, eq, prose, sub } from './formula.js'
 import { byId } from '../core/registry.js'
+import { symbols } from './lesson.js'
 import { labels } from '../experiments/scenarios.js'
 import { sum, sumRates } from '../mathematics/metrics.js'
 import { fmt, display, reason } from '../core/format.js'
@@ -26,13 +27,25 @@ export function lesson(m, k) {
         '"><b>' +
         l +
         '</b>' +
-        eq(y + '-' + m.f[i] + '=' + v + transform) +
+        (transform && Math.max(y, m.f[i]) >= 1000
+          ? '<span class="long-calc">' +
+            eq(y + '-' + m.f[i] + '=' + v) +
+            eq(transform.replace('\\quad', '')) +
+            '</span>'
+          : eq(y + '-' + m.f[i] + '=' + v + transform)) +
         '</button>'
       )
     })
     .join('')
   const { operation, aggregate, interpret } = byId.get(k).worked
-  const start = prose('同じ週の3商品。各行は下の図と連動します。') + sub('1　' + operation) + steps
+  const start =
+    '<details><summary>一般式を確認</summary>' +
+    symbols(k) +
+    (k === 'error' ? '' : eq(byId.get(k).definition.formula)) +
+    '</details>' +
+    prose('同じ週の3商品。各行は下の図と連動します。') +
+    sub('1　' + operation) +
+    steps
   if (k === 'error') return start + prose(byId.get(k).definition.reading)
   if (fail) return start + prose(fail)
   const den = m.y.join('+'),
@@ -40,7 +53,16 @@ export function lesson(m, k) {
     nums = m.e.map(par).join('+')
   const root = (s) => tex`\sqrt{${s}}`
   const prod = tex`100\times`
-  const exact = m[k] === +fmt(m[k]) ? '=' : tex`\approx`
+  let exact = m[k] === +fmt(m[k]) ? '=' : tex`\approx`
+  if (k === 'mape') {
+    const [num, den] = sumRates(m)
+    const [whole, fraction = ''] = fmt(m[k]).split('.')
+    exact =
+      BigInt(whole + fraction) * 3n * BigInt(den) ===
+      100n * BigInt(num) * 10n ** BigInt(fraction.length)
+        ? '='
+        : tex`\approx`
+  }
   const raw = {
     me: [ratio(nums, 3), ratio(sum(m.e), 3)],
     mae: [ratio(m.e.map((v) => '|' + v + '|').join('+'), 3), ratio(abs, 3), ratio(sum(m.abs), 3)],
@@ -52,6 +74,8 @@ export function lesson(m, k) {
     mape: [tex`\frac{100}{3}\left(${m.abs.map((v, i) => ratio(v, m.y[i])).join('+')}\right)`],
     wape: [prod + ratio(abs, den), prod + ratio(sum(m.abs), m.total)],
   }[k]
+  // Long sums of eight-digit squares are already shown item by item.
+  if (k === 'rmse' && m.sq.join('+').length > 22) raw.splice(1, 1)
   if (k === 'mape') {
     raw.push(tex`\frac{100}{3}\times${ratio(...sumRates(m))}`)
   }

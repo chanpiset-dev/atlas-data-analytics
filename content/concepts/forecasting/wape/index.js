@@ -21,7 +21,15 @@ export default {
     m.y.includes(0)
       ? 'ゼロ実績の商品も分子に含みます。'
       : '実績の多い商品ほど誤差率の重みが大きくなります。',
-  properties: ['volume-weighting'],
+  properties: ['W1', 'W2', 'W3', 'W4', 'W5', 'W6'],
+  lead: 'W1',
+  challenge: {
+    prompt: '実績0・予測20個で総実績は140個。WAPEへの寄与は？',
+    choices: ['0ポイント', '約14.29ポイント'],
+    answer: 1,
+    why: '絶対誤差20個を総実績140個で割って100倍します。',
+    ref: 'W4',
+  },
   application: {
     goal: '総販売数に対するずれを減らす',
     example:
@@ -31,6 +39,7 @@ export default {
     comparison: 'model-ranking',
   },
   quiz: {
+    ref: 'W4',
     prompt: '実績が 0、10、20 個のとき WAPE は計算できる？',
     choices: ['できる', 'できない'],
     answer: 0,

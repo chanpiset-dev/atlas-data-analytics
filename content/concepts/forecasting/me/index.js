@@ -25,7 +25,15 @@ export default {
     Math.abs(sum(m.e)) < sum(m.abs)
       ? '過不足が相殺。ずれの大きさは平均 ' + display(m, 'mae') + '。'
       : '過不足の相殺はありません。',
-  properties: ['cancellation'],
+  properties: ['M1', 'M2', 'M3', 'M4'],
+  lead: 'M2',
+  challenge: {
+    prompt: '誤差が−10、＋10、0個。MEの絶対値はMAEと等しい？',
+    choices: ['等しい', '小さい'],
+    answer: 1,
+    why: '正負が相殺し、MEは0個、MAEは約6.67個です。',
+    ref: 'M3',
+  },
   application: {
     goal: '全体の偏りを調べる',
     example: 'Aの過大10個とBの過小10個は相殺する。全体の調達量が合っても店舗別の補充は外れうる。',

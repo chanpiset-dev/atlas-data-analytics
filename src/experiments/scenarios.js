@@ -49,7 +49,53 @@ export function transformValues(values, op) {
   const next = values.map((value) => (op === 'ten' ? 10 * value : value + 10))
   return next.some((value) => value > 9999) ? null : next
 }
-// Keep the 2.7 proof-action fallback separate from validation. See phase-2.8 P0.
-export function needsSample(m, id) {
-  return !m || m[id] === null || Math.max(...m.y, ...m.f) > 999
+export function signedTrial(reverse = false) {
+  return [
+    [40, 40, 40],
+    [reverse ? 50 : 30, 30, 30],
+  ]
 }
+export const commonPrediction = (q) => [
+  [10, 40, 100],
+  [q, q, q],
+]
+Object.assign(examples, {
+  符号を反転: signedTrial(),
+  共通予測: commonPrediction(40),
+  符号の境界: [
+    [10, 40, 100],
+    [8, 40, 100],
+  ],
+  販売と需要: [
+    [80, 40, 100],
+    [100, 40, 100],
+  ],
+  二乗の比較: [
+    [40, 40, 40],
+    [30, 20, 40],
+  ],
+  ともにゼロ: [
+    [0, 40, 100],
+    [0, 30, 100],
+  ],
+  小口に1個: [
+    [10, 40, 100],
+    [11, 40, 100],
+  ],
+  大口に1個: [
+    [10, 40, 100],
+    [10, 40, 101],
+  ],
+  小口に10個: [
+    [10, 40, 100],
+    [20, 40, 100],
+  ],
+  大口に10個: [
+    [10, 40, 100],
+    [10, 40, 110],
+  ],
+  率の一致: [
+    [10, 20, 30],
+    [9, 16, 27],
+  ],
+})

@@ -12,12 +12,20 @@ export default {
     reading: '正なら予測不足、負なら予測超過。単位は実績と同じ。',
   },
   worked: { operation: '実績 − 予測', aggregate: '' },
-  properties: ['common-shift'],
+  properties: ['E1', 'E2', 'E3', 'E4'],
+  lead: 'E1',
+  challenge: {
+    prompt: '実績と予測に同じ10個を足すと、誤差は？',
+    choices: ['10個増える', '変わらない'],
+    answer: 1,
+    why: '同じ量を引き合うので差は変わりません。',
+    ref: 'E2',
+  },
   application: {
     goal: '補充の向きを決める',
     example: '実績80個、予測100個なら誤差は −20 個。過大予測の原因を調べる。',
     limit: '欠品で売れなかった分は販売実績に表れない。欠品履歴を先に確認する。',
-    preset: '予測不足',
+    preset: '販売と需要',
   },
   quiz: {
     prompt: '実績8個、予測12個。差は？',

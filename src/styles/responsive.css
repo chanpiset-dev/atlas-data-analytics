@@ -56,14 +56,7 @@
     font-size: 11px;
     padding: 0 2px;
   }
-  footer {
-    gap: 10px;
-    font-size: 11px;
-  }
-  footer span:before {
-    width: 15px;
-    margin-right: 4px;
-  }
+
   .dock {
     padding-block: 9px;
   }
@@ -139,9 +132,7 @@
   .node small {
     text-align: center;
   }
-  footer {
-    gap: 6px;
-  }
+
   .rates {
     font-size: 10px;
   }

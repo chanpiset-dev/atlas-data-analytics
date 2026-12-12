@@ -11,18 +11,19 @@
 <div class="row"><div><div class="meta">FORECASTING</div><h1>予測のずれを測る</h1></div>
 <nav><button id="graph">地図</button><button id="questions">問いから</button></nav></div>
 <div id="sky"></div><div class="list" id="list"></div>
-<footer><span>定義</span><span>導出</span><span>不等式</span><span>実務比較</span></footer>
+<footer aria-label="関係を選ぶ"></footer><aside id="connection" aria-live="polite" hidden></aside>
 </main></div>
 <article id="panel" aria-labelledby="title" hidden>
 <div class="dock"><div class="row"><h2 id="title"></h2><button id="close" aria-label="詳細を閉じる">×</button></div>
-<nav id="tabs" aria-label="詳細の切替"><button data-tab="lab">実験</button><button data-tab="definition">定義</button><button data-tab="worked">計算</button><button data-tab="proof">証明</button><button data-tab="use">実務</button><button data-tab="quiz">問題</button></nav></div>
+<nav id="tabs" aria-label="詳細の切替"><button data-tab="lab">実験</button><button data-tab="definition">定義</button><button data-tab="worked">具体例</button><button data-tab="proof">性質</button><button data-tab="use">応用</button><button data-tab="quiz">問題</button></nav></div>
 <div id="scroll"><div id="lab"><h3 id="question"></h3><p id="desc"></p></div>
 <div id="worked" hidden></div><div id="experiment">
+<div id="returnLab" hidden><button class="back-study">← 性質に戻る</button><button id="restore">元のデータに戻す</button></div>
 <div class="box">
 <div class="row"><div><small id="name"></small><br><strong id="value" aria-live="polite"></strong></div><select id="axis" aria-label="グラフの尺度"><option value="fixed">共通尺度</option><option value="auto">自動調整</option></select></div>
 <figure id="chart"></figure>
 <div id="delta"></div><label id="move">A の予測<input type="range" min="0" max="50" value="20"><output></output></label>
-<label id="spread" hidden>誤差の集中度<input type="range" min="0" max="10" value="0"><output></output></label><div class="presets"><select id="example" aria-label="実験条件"></select><button id="scale">全て ×10</button><button id="reset">↺ 初期値</button></div>
+<label id="spread" hidden>誤差の集中度<input type="range" min="0" max="10" value="0"><output></output></label><div id="special" hidden></div><div class="presets"><select id="example" aria-label="実験条件"></select><button id="scale">全て ×10</button><button id="reset">↺ 初期値</button></div>
 <small id="message" role="status"></small>
 </div>
 <p id="note"></p>
@@ -31,5 +32,5 @@
 <details id="compareAll"><summary>5指標を比較</summary><div id="all"></div></details>
 </div>
 <div id="definition" hidden></div><div id="proof" hidden></div><div id="use" hidden></div><div id="quiz" hidden></div>
-<div id="links"></div></div></article>
-<script src="app.js"></script></body></html>
+<button class="back-study action" id="returnBottom" hidden>← 性質に戻る</button><div id="links"></div></div></article>
+<dialog id="gloss" aria-labelledby="term"><button aria-label="用語説明を閉じる">×</button><h3 id="term"></h3><p></p><small></small></dialog><script src="app.js"></script></body></html>

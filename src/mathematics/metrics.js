@@ -47,3 +47,16 @@ export function sumRates(m) {
   const g = gcd(u, d)
   return [u / g, d / g]
 }
+// Population variance over exactly the items in this evaluation.
+export function variance(values) {
+  const mean = sum(values) / values.length
+  return sum(values.map((v) => (v - mean) ** 2)) / values.length
+}
+export function comparePair(actual, forecast) {
+  const abs = actual.map((v, i) => Math.abs(v - forecast[i]))
+  return {
+    abs,
+    mape: sum(abs.map((v, i) => (100 * v) / actual[i])) / actual.length,
+    wape: (100 * sum(abs)) / sum(actual),
+  }
+}

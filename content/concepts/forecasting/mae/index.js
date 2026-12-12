@@ -20,7 +20,15 @@ export default {
     m.abs.every((v) => v === m.abs[0])
       ? 'ずれの大きさが揃い、RMSE と一致。'
       : 'ずれの大きさに差があり、RMSE の方が大きくなります。',
-  properties: ['mae-rmse'],
+  properties: ['A1', 'A2', 'A3', 'L1', 'A4'],
+  lead: 'A2',
+  challenge: {
+    prompt: '誤差が−10、＋10、＋10個。MAEとRMSEは等しい？',
+    choices: ['等しい', '異なる'],
+    answer: 0,
+    why: 'ずれの大きさは全て10個。符号は違っても等号が成り立ちます。',
+    ref: 'A3',
+  },
   application: {
     goal: '1個あたりの負担が一定のとき',
     example:
@@ -29,6 +37,7 @@ export default {
     preset: '誤差を配分',
   },
   quiz: {
+    ref: 'A1',
     prompt: '誤差が −4、+4、0 個の MAE は？',
     choices: ['0 個', '8/3 個'],
     answer: 1,

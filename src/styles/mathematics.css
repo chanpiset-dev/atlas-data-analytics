@@ -37,6 +37,10 @@
 #use li {
   margin: 10px 0;
 }
+.long-calc {
+  flex: 1;
+  min-width: 0;
+}
 #worked:before {
   content: '具体計算';
   font-size: 19px;

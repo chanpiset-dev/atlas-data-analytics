@@ -22,11 +22,15 @@ test('Content, proof, map, quiz and scenario links', () => {
     assert.ok(layout[c.id] && neighbors.get(c.id).length)
     assert.ok(c.quiz.choices[c.quiz.answer])
     assert.ok(examples[c.application.preset])
-    assert.ok(c.properties.length)
+    assert.ok(c.properties.includes(c.lead))
+    assert.ok(c.properties.includes(c.challenge.ref))
+    assert.ok(c.challenge.choices[c.challenge.answer])
     for (const key of c.properties) {
       used.add(key)
-      for (const [type, value] of properties.get(key).blocks) {
-        if (type === 'act') assert.ok(examples[value] || ['ten', 'shift'].includes(value))
+      const entry = properties.get(key)
+      assert.ok(entry.claim && entry.proof.length && entry.example)
+      for (const [value] of entry.tests ?? []) {
+        assert.ok(examples[value] || ['ten', 'shift'].includes(value))
       }
     }
     assert.doesNotMatch(practice(c.id), /undefined/)
@@ -76,4 +80,37 @@ test('Chart scales and worked examples (' + cases.length * concepts.length + ' p
     }
   }
   assert.match(chart('rmse', metrics(...examples['完全予測']), null, 40), /最大の辺 0 個/)
+})
+
+import { kinds as labels } from '../../content/glossary/kinds.js'
+import { paths } from '../../content/relations/forecasting.js'
+test('Property prerequisites, 7 roles, 8 atlas destinations and link targets', () => {
+  assert.equal(properties.size, 28)
+  assert.deepEqual(
+    new Set([...properties.values()].map((p) => p.type)),
+    new Set(Object.keys(labels)),
+  )
+  const check = (href) => {
+    const [id, target] = href.split('/')
+    assert.ok(
+      byId.has(id) && (target === 'definition' || byId.get(id).properties.includes(target)),
+      href,
+    )
+  }
+  assert.equal(paths.length, relations.length)
+  paths.forEach(([href], i) => {
+    check(href)
+    assert.ok(relations[i].slice(0, 2).includes(href.split('/')[0]))
+  })
+  for (const p of properties.values()) {
+    const seen = new Set()
+    assert.ok(p.level && p.priority)
+    for (let q = p; q; q = q.from && properties.get(q.from)) {
+      assert.ok(!seen.has(q.id), q.id)
+      seen.add(q.id)
+      if (q.from) assert.ok(properties.has(q.from))
+    }
+    for (const [link] of p.links ?? []) check(link)
+    if (p.next) assert.equal(properties.get(p.next).from, p.id)
+  }
 })
