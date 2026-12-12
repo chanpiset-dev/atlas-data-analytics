@@ -18,11 +18,17 @@
 <div class="row"><div><small id="name"></small><br><strong id="value" aria-live="polite"></strong></div><a id="compare"></a></div>
 <figure id="chart"></figure>
 <label>A の予測<input type="range" min="0" max="50" value="20"><output></output></label>
-<div class="presets"><button data-a="0">A・B 不足</button><button data-a="10">A が的中</button><button data-a="20" title="初期値に戻す">↺ 相殺</button><button data-a="50">大外れ</button></div>
+<div class="presets"><select id="example" aria-label="実験条件"></select><button id="scale">全て ×10</button><button id="reset">↺ 初期値</button></div>
+<small id="message" role="status"></small>
 </div>
 <p id="note"></p>
-<table><caption>ある週の販売数（架空・個）</caption><thead><tr><th>商品<th>実績<th>予測<th>誤差</tr></thead><tbody></tbody></table>
-<details><summary>定義と計算をたどる</summary><p id="rule"></p><div id="formula"></div></details>
+<table><caption>ある週の販売数（架空・個）　実績と予測を編集</caption><thead><tr><th>商品<th>実績<th>予測<th>誤差</tr></thead><tbody></tbody></table>
+<div id="steps"></div>
+<details id="definition"><summary>定義と計算をたどる</summary><div class="symbols"><button title="商品の番号">i</button><button title="商品の総数">n</button><button title="実績">yᵢ</button><button title="予測">ŷᵢ</button><button title="実績から予測を引いた誤差">eᵢ</button><button title="指定した範囲の値を合計する">Σ</button></div><small id="hint" role="status">記号を選ぶと意味を表示</small><div id="formula"></div></details>
+<details><summary>5指標を比較する</summary><div id="all"></div></details>
+<details><summary>数学的性質と証明</summary><div id="proof"></div></details>
+<details><summary>使い分けと限界</summary><p id="use"></p></details>
+<details><summary>理解を試す</summary><div id="quiz"></div></details>
 <div class="meta">RELATED　/　概念のつながり</div><div id="links"></div>
 </article></main>
-<script src="metrics.js"></script><script src="catalog.js"></script><script src="charts.js"></script><script src="atlas.js"></script></html>
+<script src="metrics.js"></script><script src="catalog.js"></script><script src="charts.js"></script><script src="lesson.js"></script><script src="atlas.js"></script></html>

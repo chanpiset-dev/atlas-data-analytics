@@ -13,11 +13,11 @@ const concepts = [
 const relations=[
  ['error','me','符号を残して平均する','個々のずれに戻る'],
  ['error','mae','向きを消して平均する','過大か過小かを確かめる'],
- ['me','mae','相殺で隠れたずれを見る','予測の偏りを見る'],
- ['mae','rmse','大外れの影響を強める','ずれをそのまま平均する'],
+ ['me','mae','相殺を除くと |ME| ≤ MAE','予測の偏りを見る'],
+ ['mae','rmse','二乗で大外れを重視　MAE ≤ RMSE','ずれをそのまま平均する'],
  ['mae','mape','各商品の実績を基準にする','割合を個数に戻して比べる'],
  ['mae','wape','総実績を基準にする','商品あたりの個数で見る'],
- ['mape','wape','販売数に応じて重みを変える','各商品を同じ重みで扱う']
+ ['mape','wape','全実績が正なら販売数で重み付け','各商品を同じ重みで扱う']
 ]
 const byId=new Map(concepts.map(c=>[c.id,c]))
 const neighbors=new Map(concepts.map(c=>[c.id,[]]))

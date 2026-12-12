@@ -110,3 +110,54 @@ summary{padding:3px}
 #title:focus-visible{outline:0;border-left:2px solid var(--c);padding-left:8px}
 figure aside{font-size:12px;color:var(--dim)}
 @media(prefers-reduced-motion:reduce){.node:hover .orb{transform:none}}
+main{grid-template-columns:1.1fr 1fr}
+article{min-width:0}
+select,tbody input,.terms button,#quiz button{font:inherit;color:inherit;border:1px solid #3a4a62;background:#0b162a;border-radius:8px;padding:7px;min-width:0}
+select{max-width:49%;font-size:14px;flex:1}
+.presets button{flex:0 0 auto;padding:6px 10px}
+#message{color:#ffd599}
+tbody input{width:clamp(60px,6vw,87px);text-align:right;appearance:textfield}
+tbody input::-webkit-inner-spin-button{appearance:none}
+tbody input:invalid{border-color:#ff9886}
+td button{min-width:36px;min-height:36px}
+td:last-child{width:20%}
+[data-item].lit,#quiz button:hover{background-color:#233956;box-shadow:inset 3px 0 var(--c)}
+.weights span.lit{box-shadow:0 0 0 2px white;z-index:1}
+.terms,.weights,.rmse{display:flex;gap:5px}
+.terms button{flex:1;font-size:14px;overflow-wrap:anywhere}
+.terms button.lit{border-color:var(--c)}
+.weights{gap:0;margin:6px 0;height:7px}
+.weights span{background:#c5acff}.weights span:nth-child(2){background:#7299fa}.weights span:last-child{background:#69d4cb}
+.weights+small{display:block}
+.mark,.comp{width:100%;display:grid;grid-template-columns:27px 1fr minmax(62px,auto);gap:9px;align-items:center;text-align:right;padding:7px;font-variant-numeric:tabular-nums;font-size:14px;border-radius:6px}
+.comp{grid-template-columns:54px 1fr 105px;text-align:left}.comp span:last-child{text-align:right}
+.meter{display:block;background:#1e2d43;position:relative}
+.meter i{display:block;height:10px;background:var(--c);border-radius:0}
+.meter i.actual{background:#aab9cd;margin-bottom:3px}
+.error .mark{grid-template-columns:20px 1fr 47%}
+.me .meter:after,.comp .meter:after,.meter b{content:'';position:absolute;left:50%;top:-4px;bottom:-4px;border-left:1px dashed white}
+.rmse .mark{display:flex;flex-direction:column;flex:1;gap:4px;padding:5px 1px;min-width:0;text-align:center;font-size:13px;overflow-wrap:anywhere}
+.rmse .meter{aspect-ratio:1;width:min(100%,82px);display:flex;align-items:flex-end;justify-content:center;background:none;border-bottom:1px solid #455671}
+#chart>small{font-size:12px}
+#chart>figcaption{margin-top:10px}
+#steps{margin:10px 0}
+details{margin:0;border-top:none}
+details:last-of-type{margin-bottom:18px}
+summary{font-size:14px;padding:6px;color:#d7ebff}
+.equation{overflow-x:auto;padding:8px 0;margin:6px 0}
+math{font-size:1.27em;margin:0 auto;min-width:max-content;overflow:visible}
+#formula{font-size:15px;color:inherit;overflow-x:auto}
+math{color:var(--c)}
+#quiz button{margin:4px 8px 4px 0}
+@media(max-width:650px){
+ tbody input{font-size:16px;padding:7px 3px}
+ .presets button,select{padding:6px 3px;font-size:12px}
+ .terms button{font-size:12px;padding:5px 1px}
+ .mark{font-size:13px;gap:4px;padding:8px 3px}
+ .error .mark{grid-template-columns:14px 1fr 54%;font-size:12px}
+ .rmse .mark{font-size:11px}
+ math{font-size:1.1em}
+}
+.symbols button{min-width:38px;min-height:40px;color:var(--c);font-size:18px}
+math [data-item]{cursor:pointer}
+math [data-item].lit{box-shadow:none;background:#365071}

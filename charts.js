@@ -1,61 +1,45 @@
-// Fixed domains for A's forecast in [0, 50]. ViewBox units are shared by all panels.
-const ink='#e6efff', muted='#b1c4df', grid='#344962'
-const txt=(x,y,s,anchor='start',fill=ink)=>`<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${fill}">${s}</text>`
-const line=(x,y,X,Y,color=grid,dash='')=>`<line x1="${x}" y1="${y}" x2="${X}" y2="${Y}" stroke="${color}" stroke-dasharray="${dash}"/>`
-const bar=(x,y,w,h,fill)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`
-const labels=['A','B','C']
-function axis(start,width,lo,hi,ticks){
- const pos=v=>start+width*(v-lo)/(hi-lo)
- return ticks.map(v=>line(pos(v),6,pos(v),96,v===0?muted:grid)+txt(pos(v),113,v,'middle',muted)).join('')
-}
-function distancePlot(m,c){
- const x=v=>32+v*5
- const f=x(m.forecast[0]), a=x(actual[0])
- return ['商品 A の販売数（個）',axis(32,250,0,50,[0,10,20,30,40,50])+
- bar(32,15,a-32,11,muted)+bar(32,73,f-32,11,c)+
- txt(344,26,'実績 10','end')+txt(344,84,'予測 '+m.forecast[0],'end')+
- line(a,27,a,61,muted,'3 2')+line(f,43,f,72,c,'3 2')+
- line(a,51,f,51,c)+txt(344,55,'差 '+signed(m.error),'end',c)]
-}
-function meanPlot(m,c,absolute){
- const v=absolute?m.abs:m.e, mean=absolute?m.mae:m.me
- const lo=absolute?0:-40, hi=absolute?40:20
- const x=n=>34+244*(n-lo)/(hi-lo)
- let svg=axis(34,244,lo,hi,absolute?[0,10,20,30,40]:[-40,-20,0,20])
- v.forEach((n,i)=>{
-  const y=14+i*30
-  svg+=txt(5,y+11,labels[i])+bar(Math.min(x(n),x(0)),y,Math.abs(x(n)-x(0)),12,n<0?'#ffac91':c)+txt(340,y+11,absolute?n:signed(n),'end')
- })
- return [(absolute?'絶対誤差':'符号付き誤差')+'（個） · 破線は平均',svg+line(x(mean),3,x(mean),96,'white','4 3')]
-}
-function squarePlot(m,c){
- const svg=m.abs.map((v,i)=>{
-  const side=2*v,x=58+i*116
-  return line(x-44,85,x+44,85)+bar(x-side/2,85-side,side,side,c)+txt(x,108,labels[i]+'  '+v+'² = '+m.sq[i],'middle')
+// Every product keeps the same key in the chart, edit table and worked example.
+function chart(id,m){
+ const percent=id.endsWith('ape'), valid=m[id]!==null
+ const caption={
+ error:'販売数（個）　灰は実績、色は予測',
+ me:'誤差（個）　左は過大、右は過小',
+ mae:'絶対誤差（個）　破線は平均',
+ rmse:'正方形の辺は絶対誤差（個）、面積はその二乗（個²）',
+ mape:'商品別の絶対誤差率（%）　各商品を等しく扱う',
+ wape:'総実績に対する各商品の寄与（ポイント）'
+ }[id]
+ const values={error:m.e,me:m.e,mae:m.abs,rmse:m.abs,mape:m.rates,wape:m.contributions}[id]
+ const max=Math.max(1,...(id==='error'?[...m.y,...m.f]:values.map(v=>Math.abs(v??0))))
+ const pct=v=>100*v/max
+ const rows=labels.map((label,i)=>{
+  const v=values[i],w=pct(Math.abs(v??0))
+  let mark='',value=fmt(v)
+  if(id==='error'){
+   mark=`<i class="actual" style="width:${pct(m.y[i])}%"></i><i style="width:${pct(m.f[i])}%"></i>`
+   value=m.y[i]+' − '+m.f[i]+' = '+signed(v)
+  }else if(id==='me'){
+   mark=`<i style="width:${w/2}%;margin-left:${v<0?50-w/2:50}%;background:${v<0?'#ffb194':'var(--c)'}"></i>`
+   value=signed(v)
+  }else if(id==='rmse'){
+   mark=`<i style="width:${w}%;height:${w}%"></i>`;value=v+'² = '+m.sq[i]
+  }else{
+   mark=`<i style="width:${w}%"></i>`
+   if(id==='mae')mark+=`<b style="left:${pct(m.mae)}%"></b>`
+  }
+  return `<button type="button" data-item="${i}" class="mark"><span>${label}</span><span class="meter">${mark}</span><span>${value}</span></button>`
  }).join('')
- return ['辺の長さは絶対誤差（個） · 面積は二乗誤差（個²）',svg]
+ const band=percent&&m.total&&m.y.every(Boolean)?`<div class="weights">${labels.map((l,i)=>`<span data-item="${i}" style="width:${id==='mape'?100/3:100*m.y[i]/m.total}%"></span>`).join('')}</div><small>重み（A・B・C 順）　${id==='mape'?'各 1/3':m.y.map(v=>v+'/'+m.total).join(' · ')}</small>`:''
+ const scale=id==='rmse'?'最大の辺':id==='me'?'左右の端':'右端'
+ const unit=percent?(id==='wape'?' pt':' %'):' 個'
+ return `<figcaption>${caption}</figcaption><div class="plot ${id}">${rows}</div>${band}<small>${valid?scale+' '+(id==='me'?'±':'')+fmt(max)+unit+' · ':''}商品を選ぶと式と表が連動</small>`
 }
-function weightPlot(m,c,weighted){
- const weights=actual.map(n=>weighted?n/sum(actual):1/3)
- let left=6,svg=''
- weights.forEach((w,i)=>{
-  const width=336*w, tone=[c,'#8cbaff','#62d5c3'][i]
-  svg+=bar(left,3,width,21,tone)+txt(left+width/2,19,labels[i],'middle','#071224')
-  left+=width
-  const y=45+i*30
-  svg+=txt(6,y,labels[i])+txt(83,y,m.rates[i]+'%','end')+
-   txt(98,y,'× '+(weighted?actual[i]+'/150':'1/3'), 'start',muted)+
-   bar(181,y-10,105*m.rates[i]*w/(400/3),10,tone)+txt(343,y,fmt(m.rates[i]*w),'end')
- })
- return ['帯の幅は重み · 誤差率 × 重み → 寄与（ポイント）',svg]
-}
-const plots={error:distancePlot,me:meanPlot,mae:(m,c)=>meanPlot(m,c,true),rmse:squarePlot,
- mape:weightPlot,wape:(m,c)=>weightPlot(m,c,true)}
-function draw(c,m){
- const [caption,svg]=plots[c.id](m,c.color)
- const weighted=c.id==='wape'
- const rounded=m.rates.reduce((total,r,i)=>total+Number(fmt(r*(weighted?actual[i]/150:1/3))),0)
- const rounding=c.id.endsWith('ape') && fmt(rounded)!==fmt(m[c.id])
- const extra=rounding?'<aside>各行を丸めているため、表示の合計に端数の差があります。</aside>':'' 
- $('#chart').innerHTML=`<figcaption>${caption}</figcaption><svg viewBox="0 0 350 120" role="img" aria-label="${caption}。実績と予測は下の表を参照">${svg}</svg>${extra}`
+function comparison(m){
+ return [['個数（個）',['me','mae','rmse']],['割合（%）',['mape','wape']]].map(([unit,ids])=>{
+  const max=Math.max(1,...ids.map(k=>Math.abs(m[k]??0)))
+  return '<p>'+unit+'　<small>中央が 0、左右の端は ±'+fmt(max)+'</small></p>'+ids.map(k=>{
+   const v=m[k],w=50*Math.abs(v??0)/max
+   return `<a href="#${k}" class="comp"><b>${k.toUpperCase()}</b><span class="meter"><i style="margin-left:${v<0?50-w:50}%;width:${w}%;background:${byId.get(k).color}"></i></span><span>${display(m,k)}</span></a>`
+  }).join('')
+ }).join('')+'<small>商品別の誤差は入力表に表示。各図の目盛りはデータに応じて変わります。</small>'
 }

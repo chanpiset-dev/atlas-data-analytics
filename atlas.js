@@ -33,34 +33,78 @@ $('#graph').onclick=()=>mode(false)
 $('#questions').onclick=()=>{search.value='';mode(true)}
 search.oninput=()=>mode(true)
 search.onkeydown=e=>{if(!e.isComposing && e.key==='Enter')list.querySelector('a')?.click()}
-let current
-function calculate(){
- const a=+range.value,m=metrics(a),{forecast,e,abs,sq,rates}=m
- const id=current.id, percent=id.endsWith('ape')
- $('output').textContent=a+' 個'
- $('tbody').innerHTML=e.map((v,i)=>`<tr><td>${labels[i]}<td>${actual[i]}<td>${forecast[i]}<td>${signed(v)}</tr>`).join('')
- const display=k=>(k==='error'||k==='me'?signed(+fmt(m[k])):fmt(m[k]))+(k.endsWith('ape')?' %':' 個')
- $('#value').textContent=display(id)
- const other=byId.get(pairs[id])
- $('#compare').href='#'+other.id
- $('#compare').innerHTML=`<small>${other.key} と比較 ↗</small><br>${display(other.id)}`
- document.querySelectorAll('[data-a]').forEach(b=>b.setAttribute('aria-pressed',a===+b.dataset.a))
- draw(current,m)
- const rows={
- error:[a===10?'A はぴったり。予測を 20 個にしてみよう。':'A は '+abs[0]+' 個の'+(a>10?'過大':'過小')+'予測。予測を 10 個にすると誤差は 0。','同じ商品・同じ週で実績と予測を対応させる。A の誤差は実績 − 予測。','10 − '+a],
- me:[m.me===0?'平均は 0 個でも、A と B はそれぞれ 10 個外れている。':'A を 20 個にすると、B の +10 個と相殺する。','全商品の誤差の合計を商品数で割る。','('+e.map(v=>'('+signed(v)+')').join(' + ')+') ÷ 3'],
- mae:['符号付きの平均は '+fmt(m.me)+' 個。向きを消すと平均 '+fmt(m.mae)+' 個。','絶対値は 0 からの距離。誤差の絶対値を合計し、商品数で割る。','('+abs.join(' + ')+') ÷ 3'],
- rmse:['ずれの大きさの平均（MAE）は '+fmt(m.mae)+' 個。A の正方形は総面積の '+fmt(100*sq[0]/sum(sq))+'% を占める。','√ は二乗すると中の数になる非負の値。誤差を二乗した値の平均に使う。','√(('+sq.join(' + ')+') ÷ 3)'],
- mape:['A は '+rates[0]+'%、B は 25%。A を 20 個にすると同じ 10 個のずれでも割合は 4 倍。','実績はすべて正とする。各商品の絶対誤差 ÷ 実績 × 100 を平均する。','('+rates.join('% + ')+'%) ÷ 3'],
- wape:['A の重みは 1/3 から 1/15 に。商品を等しく扱う MAPE は '+fmt(m.mape)+'%。','実績は非負で合計が正。すべて正なら、商品別の絶対誤差率を販売数の比率で重み付けした平均に等しい。絶対誤差の合計 ÷ 実績の合計 × 100 で百分率を求める。','('+abs.join(' + ')+') ÷ (10 + 40 + 100) × 100']
+let current,selected=0,m
+const example=$('#example'), message=$('#message')
+example.innerHTML=Object.keys(examples).map(k=>'<option>'+k+'</option>').join('')+'<option disabled>編集中</option>'
+$('tbody').innerHTML=labels.map((l,i)=>`<tr data-item="${i}"><td><button>${l}</button></td>${['実績','予測'].map((s,j)=>`<td><input type="number" aria-label="${l} の${s}" min="0" max="9999" step="1" required inputmode="numeric" data-col="${j}"></td>`).join('')}<td></td></tr>`).join('')
+const fields=[...document.querySelectorAll('tbody input')]
+function highlight(i){
+ selected=i
+ document.querySelectorAll('[data-item]').forEach(el=>{
+  el.classList.toggle('lit',+el.dataset.item===i)
+  if(el.matches('button'))el.setAttribute('aria-pressed',String(+el.dataset.item===i))
+ })
+ if(m){
+  $('#formula').innerHTML=lesson(m,current.id,i)
+  if(current.id==='error'){
+   $('#name').textContent=labels[i]+' の誤差'
+   $('#value').textContent=signed(m.e[i])+' 個'
+   $('#note').textContent=labels[i]+' は '+(m.e[i]===0?'的中。':m.abs[i]+' 個の'+(m.e[i]>0?'予測不足。':'予測超過。'))
+  }
  }
- const [note,rule,formula]=rows[id]
- $('#note').textContent=note;$('#rule').textContent=rule+(percent?' 図の寄与は丸める前に合計する。':'')
- $('#formula').textContent=formula+(Number(fmt(m[id]))===m[id]?' = ':' ≈ ')+fmt(m[id])+(percent?'%':' 個')
 }
+for(const event of ['pointermove','click','focusin'])$('#panel').addEventListener(event,e=>{
+ if(event==='pointermove' && (e.pointerType!=='mouse'||document.activeElement?.matches('tbody input')||(!e.movementX&&!e.movementY)))return
+ const item=e.target.closest('[data-item]')
+ if(item&&+item.dataset.item!==selected && (!item.closest('math')||event==='click'))highlight(+item.dataset.item)
+})
+function loadData([y,f]){
+ fields.forEach((el,i)=>el.value=(i%2?f:y)[Math.floor(i/2)])
+ selected=0;calculate()
+}
+function calculate(){
+ const invalid=fields.some(el=>!el.validity.valid)
+ message.textContent=invalid?'0〜9999 の整数を全欄に入力してください。計算を一時停止中。':''
+ $('#scale').disabled=range.disabled=invalid
+ for(const id of ['chart','steps','formula','note','all','compare'])$('#'+id).hidden=invalid
+ if(invalid){
+  m=null;$('#value').textContent='—';$('output').textContent='—'
+  document.querySelectorAll('tbody td:last-child').forEach(el=>el.textContent='—')
+  return
+ }
+ const col=j=>fields.filter(el=>+el.dataset.col===j).map(el=>el.valueAsNumber)
+ m=metrics(col(0),col(1))
+ const k=current.id,other=byId.get(pairs[k])
+ if(document.activeElement!==range || m.f[0]>+range.max)range.max=Math.min(9999,Math.max(50,Math.ceil(m.f[0]/50)*50,m.y[0]*2))
+ range.value=m.f[0];$('output').textContent=m.f[0]+' 個'
+ document.querySelectorAll('tbody td:last-child').forEach((el,i)=>el.textContent=signed(m.e[i]))
+ $('#compare').href='#'+other.id
+ $('#compare').innerHTML=`<small>${other.key} と比較 ↗</small><br>${display(m,other.id)}`
+ $('#value').textContent=display(m,k)
+ $('#chart').innerHTML=chart(k,m)
+ $('#steps').innerHTML=working(m,k)
+ $('#all').innerHTML=comparison(m)+[reason(m,'mape'),reason(m,'wape')].filter(Boolean).map(t=>'<p>'+t+'</p>').join('')
+ $('#note').textContent=reason(m,k)||({
+ me:Math.abs(sum(m.e))<sum(m.abs)?'正負のずれが一部または全て相殺。大きさの平均は '+display(m,'mae')+'。':'正負の相殺がなく、平均誤差の絶対値と MAE は同じ。',
+ mae:m.abs.every(v=>v===m.abs[0])?'全商品のずれの大きさが同じで RMSE と一致。':'大きさに差があるため RMSE の方が大きい。',
+ rmse:sum(m.sq)?'最大の正方形は総面積の '+fmt(100*Math.max(...m.sq)/sum(m.sq))+'%。':'全て的中。正方形の面積は全て 0。',
+ mape:'実績が小さいほど、同じ個数のずれが大きな割合になる。',
+ wape:m.y.includes(0)?'ゼロ実績の商品も絶対誤差を分子に含める。商品別の誤差率では計算できない。':'各商品の寄与は丸める前に合計。実績の多い商品ほど誤差率の重みが大きい。'
+ })[k]||''
+ highlight(selected)
+}
+fields.forEach(el=>el.oninput=()=>{selected=+el.closest('tr').dataset.item;example.value='編集中';calculate()})
+range.oninput=()=>{fields[1].value=range.value;selected=0;example.value='編集中';calculate()}
+example.onchange=()=>loadData(examples[example.value])
+$('#scale').onclick=()=>{
+ if(fields.some(el=>+el.value>999)){message.textContent='10倍すると入力上限の 9999 個を超えます。';return}
+ fields.forEach(el=>el.value=10*el.value);example.value='編集中';calculate()
+}
+$('#reset').onclick=()=>{example.selectedIndex=0;loadData(examples['相殺'])}
 function select(scroll){
  const i=Math.max(0,concepts.findIndex(c=>'#'+c.id===location.hash))
  current=concepts[i]
+ teach(current.id)
  const c=current
  $('#panel').style.setProperty('--c',c.color)
  $('#code').textContent='0'+(i+1)+'　/　'+c.key
@@ -77,9 +121,12 @@ function select(scroll){
    $('#panel').scrollIntoView({block:'start'})
  }
 }
-document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{range.value=b.dataset.a;calculate()})
-range.oninput=calculate
 $('#back').onclick=e=>{e.preventDefault();mode(false);window.scrollTo(0,0);$('#graph').focus({preventScroll:true})}
 window.onhashchange=()=>select(true)
 document.addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.hash===location.hash)select(true)})
+fields.forEach((el,i)=>el.value=examples['相殺'][i%2][Math.floor(i/2)])
 mode(false);select(!!location.hash)
+
+document.querySelectorAll('.symbols button').forEach(b=>{
+ b.onclick=b.onfocus=b.onpointerenter=()=>$('#hint').textContent=b.textContent+'　'+b.title
+})
