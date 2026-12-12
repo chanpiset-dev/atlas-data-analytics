@@ -32,3 +32,32 @@ Nodeの8テストとビルドが成功。Chromiumの回帰検査と[性質の操
 - 320px幅で関連リンクが右にはみ出したため、遷移先の幅を確保。実績9,999・9,998・1個、予測0・0・9,999個で長い途中式を再現し、商品別の減算と変換を改行。8桁の二乗3項は個別行に結果を示し、長い再掲を省く。再検査で同条件のはみ出しは解消した。
 - 有限の検算は一般証明を補う。ブラウザ検査も読者の理解を保証しない。実機Safari・読み上げ、初見の読者がヒントなしで等号条件、ゼロ行の寄与、甲乙の逆転を説明できるかは未確認。8.5〜9.0の到達判定を保留。
 - 主実験は固定3商品、独立例は2商品。URLで復元するのは概念・性質等の入口。編集値はページ再読み込みを越えて保持しない。
+
+## 本番での確認
+
+[公開版](https://atlas-data-analytics-piset.vercel.app/) · [配布したアプリのコミット e9da9bc](https://github.com/chanpiset-dev/atlas-data-analytics/commit/e9da9bc2df29f8ea589b3ae2b12642c970d327d0)
+
+Vercel の本番デプロイ `dpl_CM4vDKATWt2QWgZxwd6dVZQSQ4M5` が READY になり、既存の公開ドメインへの割当を確認。配布対象は上記コミットの src、content、scripts、パッケージ定義とロック、vercel.json。スクリーンショットと本記録だけを後続コミットに追加した。
+
+公開URLでHTTP 200を確認。更新前と更新後の各時点で、ブラウザが取得した3ファイルのテキストをそれぞれのビルドと照合し一致。下表は対応するビルドのSHA-256。
+
+|対象|fe4544b|e9da9bc|
+|---|---|---|
+|index.html|`e4dfcf83f08050536899112b0fb73638ba772b2f9e6a0fe298f5c399874a93fb`|`fb5ec7cb56249826a8a71a79565e04c8ea4339817d391d344ee9452ac97a8039`|
+|style.css|`47e0a27b4c5256712942bee6a800f9ee42ae32872089eab16346d54b53c29710`|`fdfb3d35e7c0b2609d62626982dbb0e68c0ba7416fc53200253347727e9640c2`|
+|app.js|`feffa67cee2f059529eeb8b0036097b40973e2a0d04f3ff2c649b172eaf13553`|`3b0dff527d06a3c3279450a5e8afa87d04128a68a6e860a93cb4aea89bd7d5d9`|
+
+公開版に対しても properties_test.py の全4幅が通過。検証環境のプロキシ証明書がChromiumで信頼されなかったため、公開URLの撮影と操作テストでは一時的なブラウザコンテキストのみ証明書エラーを許容した。リポジトリの既定値と本番設定は変更していない。証明書の信頼性はこの検査の対象外。
+
+### 公開画面の比較
+
+公開トップを開き、MAEを選び、詳細の左から4番目を開いた。PCは1440×960、モバイルは390×844 CSS px。モバイルの地図は詳細を閉じた直後。比較用に両版で同じ操作と画面幅を使用。
+
+|画面|変更前|変更後|
+|---|---|---|
+|PC 地図|[以前の凡例](images/phase-2.8/before-map.jpg)|[選べる問い](images/phase-2.8/after-map.jpg)|
+|PC MAE|[証明](images/phase-2.8/before-mae.jpg)|[性質と実験](images/phase-2.8/after-mae.jpg)|
+|モバイル 地図|![地図の旧版](images/phase-2.8/before-mobile-map.jpg)|![地図の新版](images/phase-2.8/after-mobile-map.jpg)|
+|モバイル MAE|![証明の旧版](images/phase-2.8/before-390.jpg)|![性質の新版](images/phase-2.8/after-390.jpg)|
+
+[「どちらが大きい？」を開いた画面](images/phase-2.8/after-legend.jpg)
