@@ -1,3 +1,6 @@
+import { probability } from '../../content/concepts/probability/index.js'
+import { probabilityRelations } from '../../content/relations/probability.js'
+import { probabilityProperties } from '../../content/properties/probability.js'
 import { aggregation } from '../../content/concepts/aggregation/index.js'
 import { distribution } from '../../content/concepts/distribution/index.js'
 import { expansionRelations } from '../../content/relations/descriptive-expansion.js'
@@ -11,8 +14,8 @@ import { signedProperties } from '../../content/properties/signed.js'
 import { absoluteProperties } from '../../content/properties/absolute.js'
 import { percentageProperties } from '../../content/properties/percentage.js'
 
-export const lessons = [...forecasting, ...descriptive, ...aggregation, ...distribution]
-export const relations = [...forecastRelations, ...descriptiveRelations, ...expansionRelations]
+export const lessons = [...forecasting, ...descriptive, ...aggregation, ...distribution, ...probability]
+export const relations = [...forecastRelations, ...descriptiveRelations, ...expansionRelations, ...probabilityRelations]
 export const themeOf = (id) => byId.get(id)?.theme || 'forecasting'
 
 function indexUnique(entries) {
@@ -29,6 +32,7 @@ export const properties = indexUnique([
   ...percentageProperties,
   ...descriptiveProperties,
   ...expansionProperties,
+  ...probabilityProperties,
 ])
 export const byId = indexUnique(lessons)
 export const neighbors = new Map(lessons.map((c) => [c.id, []]))

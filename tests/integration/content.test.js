@@ -12,6 +12,8 @@ import { lesson } from '../../src/components/worked.js'
 import { definition, proof, practice } from '../../src/components/lesson.js'
 import { descriptiveRelations, bridges } from '../../content/relations/descriptive.js'
 import { sets } from '../../src/experiments/series.js'
+import { probabilityExamples } from '../../src/experiments/probability.js'
+import { probabilityRelations } from '../../content/relations/probability.js'
 import { expansionExamples } from '../../src/experiments/descriptive-expansion.js'
 import { expansionRelations } from '../../content/relations/descriptive-expansion.js'
 import { kinds, relations } from '../../content/relations/forecasting.js'
@@ -33,7 +35,7 @@ test('Content, proof, map, quiz and scenario links', () => {
       if (item.calculation) assert.ok(examples[item.calculation])
       else assert.ok(c.properties.includes(item.ref || c.lead))
     }
-    const presets = expansionExamples[c.id] ?? (c.theme ? sets : examples)
+    const presets = probabilityExamples[c.id] ?? expansionExamples[c.id] ?? (c.theme ? sets : examples)
     assert.ok(presets[c.application.preset], c.id)
     assert.ok(c.properties.includes(c.lead))
     assert.ok(c.properties.includes(c.challenge.ref))
@@ -120,7 +122,7 @@ test('Property prerequisites, 7 roles, atlas destinations and link targets', () 
       href,
     )
   }
-  for (const { from, to, href, question, summary } of [...relations, ...descriptiveRelations, ...expansionRelations]) {
+  for (const { from, to, href, question, summary } of [...relations, ...descriptiveRelations, ...expansionRelations, ...probabilityRelations]) {
     check(href)
     assert.ok([from, to].includes(href.split('/')[0]))
     assert.ok(question && summary)

@@ -9,6 +9,8 @@ import {
   weightedAverage,
 } from '../mathematics/descriptive-expansion.js'
 import { expansionExamples } from '../experiments/descriptive-expansion.js'
+import { probabilityExamples } from '../experiments/probability.js'
+import { probabilityFields, probabilityLabs } from './probability.js'
 import { eq, prose, sub } from './formula.js'
 
 const products = ['A', 'A', 'B', 'B']
@@ -177,7 +179,9 @@ function spread(s, id) {
   )
 }
 
+const examples = { ...expansionExamples, ...probabilityExamples }
 const experiments = {
+  ...probabilityLabs,
   'weighted-mean': { readout: '加重平均（表示値）', calculate: weighted },
   'aggregation-grain': { readout: '絶対誤差の合計', calculate: grain },
   'empirical-distribution': { readout: '閾値以下の割合（表示値）', calculate: empirical },
@@ -202,6 +206,7 @@ function select(label, key, value, options) {
 }
 
 function fields(s, id) {
+  if (probabilityLabs[id]) return probabilityFields(s, id, input, select)
   if (id === 'aggregation-grain')
     return (
       select('集計粒度', 'grain', s.grain, choices.grain) +
@@ -260,7 +265,7 @@ export function mountSummary() {
   let id, key, tab, state
   function example(next) {
     key = next
-    state = { grain: 'cell', ...structuredClone(expansionExamples[id][key]) }
+    state = { grain: 'cell', ...structuredClone(examples[id][key]) }
     mount()
   }
 
@@ -290,7 +295,7 @@ export function mountSummary() {
         'データの例',
         'example',
         key,
-        Object.fromEntries(Object.entries(expansionExamples[id]).map(([k, v]) => [k, v.name])),
+        Object.fromEntries(Object.entries(examples[id]).map(([k, v]) => [k, v.name])),
       )}
         <button class="reset">↺ 初期値</button></div>
       ${fields(state, id)}<div class="summary-result"></div>
@@ -328,7 +333,7 @@ export function mountSummary() {
         id = next
         const prior = saved.get(next)
         key = prior?.key ?? byId.get(id).application.preset
-        state = prior?.state ?? { grain: 'cell', ...structuredClone(expansionExamples[id][key]) }
+        state = prior?.state ?? { grain: 'cell', ...structuredClone(examples[id][key]) }
       }
       tab = section
       root.hidden = !['lab', 'worked'].includes(tab)

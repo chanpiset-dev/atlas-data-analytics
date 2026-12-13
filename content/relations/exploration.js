@@ -1,4 +1,5 @@
 import { bridges } from './descriptive.js'
+import { probabilityPaths } from './probability.js'
 import { expansionPaths } from './descriptive-expansion.js'
 
 // Editorial order for the overview. Target IDs and experiment fields stay in bridges.
@@ -18,4 +19,4 @@ const copyPaths = prompts.map(([source, caption, question]) => {
   return { ...bridge, from: source.split('/')[0], caption, question }
 })
 
-export const paths = [...copyPaths, ...expansionPaths]
+export const paths = [...copyPaths, ...expansionPaths, ...probabilityPaths]

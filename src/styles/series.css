@@ -316,3 +316,23 @@
 .summary-table th:first-child {
   text-align: left;
 }
+
+.summary-lab > fieldset {
+  min-width: 0;
+  margin: 0 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 4px 8px;
+}
+.summary-lab > fieldset legend {
+  font-size: 13px;
+}
+#map[data-theme='probability'] #sky {
+  min-height: 515px;
+  --size: clamp(44px, 12vw, 56px);
+}
+#map[data-theme='probability'] .node small {
+  max-width: 132px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

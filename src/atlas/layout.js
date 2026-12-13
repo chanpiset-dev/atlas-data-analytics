@@ -49,10 +49,21 @@ const distribution = {
   'standard-deviation': { color: '#66e8d3', x: 26, y: 53, path: 'M4 30H36M12 18V32M20 8V32M28 18V32' },
   'standard-score': { color: '#bea5ff', x: 46, y: 84, path: 'M5 21H35M20 11V31M31 16V26' },
 }
-export const layout = { ...forecasting, ...descriptive, ...aggregation, ...distribution }
+const probability = {
+  'event-probability': { color: '#66e8d3', x: 25, y: 9, path: 'M5 8H35V32H5ZM11 15H19V25H11Z' },
+  'conditional-probability': { color: '#bea5ff', x: 75, y: 9, path: 'M5 8H35V32H5ZM11 15H29V25H11ZM20 15V25' },
+  'event-independence': { color: '#ffca80', x: 25, y: 33, path: 'M5 13H15V27H5ZM25 13H35V27H25Z' },
+  'bayes-theorem': { color: '#bea5ff', x: 75, y: 33, path: 'M7 14H33M28 9L33 14L28 19M33 26H7M12 21L7 26L12 31' },
+  'random-variable': { color: '#66e8d3', x: 25, y: 57, path: 'M6 11H13M6 29H13M14 11L28 20M14 29L28 20M27 15L32 20L27 25' },
+  'discrete-distribution': { color: '#bea5ff', x: 75, y: 57, path: 'M5 30H35M10 30V22H15V30M20 30V8H25V30M29 30V18H34V30' },
+  expectation: { color: '#66e8d3', x: 25, y: 81, path: 'M5 21H35M22 19L17 30H27Z' },
+  'distribution-variance': { color: '#ffca80', x: 75, y: 81, path: 'M5 28H35M10 22V29M20 7V29M30 16V29' },
+}
+export const layout = { ...forecasting, ...descriptive, ...aggregation, ...distribution, ...probability }
 export const themes = {
   forecasting: { label: '予測評価', title: '予測のずれを測る', layout: forecasting },
   descriptive: { label: '記述統計', title: 'データを一つの数で表す', layout: descriptive },
   aggregation: { label: '集計と重み', title: 'どの単位でまとめるか', layout: aggregation },
   distribution: { label: '記述分布', title: '順位と散らばりを測る', layout: distribution },
+  probability: { label: '確率の基礎', title: '結果と起こりやすさを扱う', layout: probability },
 }
