@@ -11,6 +11,8 @@ import {
 import { expansionExamples } from '../experiments/descriptive-expansion.js'
 import { probabilityExamples } from '../experiments/probability.js'
 import { probabilityFields, probabilityLabs } from './probability.js'
+import { samplingExamples } from '../experiments/sampling.js'
+import { samplingFields, samplingLabs } from './sampling.js'
 import { eq, prose, sub } from './formula.js'
 
 const products = ['A', 'A', 'B', 'B']
@@ -179,9 +181,10 @@ function spread(s, id) {
   )
 }
 
-const examples = { ...expansionExamples, ...probabilityExamples }
+const examples = { ...expansionExamples, ...probabilityExamples, ...samplingExamples }
 const experiments = {
   ...probabilityLabs,
+  ...samplingLabs,
   'weighted-mean': { readout: '加重平均（表示値）', calculate: weighted },
   'aggregation-grain': { readout: '絶対誤差の合計', calculate: grain },
   'empirical-distribution': { readout: '閾値以下の割合（表示値）', calculate: empirical },
@@ -206,6 +209,7 @@ function select(label, key, value, options) {
 }
 
 function fields(s, id) {
+  if (samplingLabs[id]) return samplingFields(s, id, input, select)
   if (probabilityLabs[id]) return probabilityFields(s, id, input, select)
   if (id === 'aggregation-grain')
     return (
@@ -279,7 +283,7 @@ export function mountSummary() {
     }
     const { readout, calculate } = experiments[id]
     const data = calculate(state, id)
-    result.innerHTML = `<div class="row"><b>${readout}</b><strong class="readout" role="status">${data.value}</strong></div>${table(data)}`
+    result.innerHTML = `<div class="row"><b>${readout}</b><strong class="readout" role="status">${data.value}</strong></div>${table(data)}${data.figure ?? ''}`
     if (tab === 'worked')
       worked.innerHTML =
         sub('今のデータで計算する') +

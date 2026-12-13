@@ -1,3 +1,4 @@
+import { samplingPaths } from './sampling.js'
 import { bridges } from './descriptive.js'
 import { probabilityPaths } from './probability.js'
 import { expansionPaths } from './descriptive-expansion.js'
@@ -19,4 +20,4 @@ const copyPaths = prompts.map(([source, caption, question]) => {
   return { ...bridge, from: source.split('/')[0], caption, question }
 })
 
-export const paths = [...copyPaths, ...expansionPaths, ...probabilityPaths]
+export const paths = [...copyPaths, ...expansionPaths, ...probabilityPaths, ...samplingPaths]

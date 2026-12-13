@@ -59,11 +59,21 @@ const probability = {
   expectation: { color: '#66e8d3', x: 25, y: 81, path: 'M5 21H35M22 19L17 30H27Z' },
   'distribution-variance': { color: '#ffca80', x: 75, y: 81, path: 'M5 28H35M10 22V29M20 7V29M30 16V29' },
 }
-export const layout = { ...forecasting, ...descriptive, ...aggregation, ...distribution, ...probability }
+const sampling = {
+  'joint-distribution': { color: '#66e8d3', x: 25, y: 9, path: 'M7 7H33V33H7ZM7 20H33M20 7V33' },
+  covariance: { color: '#bea5ff', x: 25, y: 33, path: 'M7 31L31 7M7 26V31H12M26 7H31V12' },
+  'pearson-correlation': { color: '#ffca80', x: 25, y: 57, path: 'M8 30L32 10M11 22H16M21 17H26' },
+  'random-sample': { color: '#66e8d3', x: 75, y: 9, path: 'M6 7H23V24H6ZM17 16H34V33H17Z' },
+  'sampling-distribution': { color: '#bea5ff', x: 75, y: 33, path: 'M5 32H35M9 32V23H15V32M17 32V11H23V32M25 32V23H31V32' },
+  'standard-error': { color: '#66e8d3', x: 75, y: 57, path: 'M6 20H34M10 13V27M20 8V32M30 13V27' },
+  'central-limit-theorem': { color: '#bea5ff', x: 48, y: 81, path: 'M5 31C13 31 13 8 20 8S27 31 35 31' },
+}
+export const layout = { ...forecasting, ...descriptive, ...aggregation, ...distribution, ...probability, ...sampling }
 export const themes = {
   forecasting: { label: '予測評価', title: '予測のずれを測る', layout: forecasting },
   descriptive: { label: '記述統計', title: 'データを一つの数で表す', layout: descriptive },
   aggregation: { label: '集計と重み', title: 'どの単位でまとめるか', layout: aggregation },
   distribution: { label: '記述分布', title: '順位と散らばりを測る', layout: distribution },
   probability: { label: '確率の基礎', title: '結果と起こりやすさを扱う', layout: probability },
+  sampling: { label: '同時分布と標本', title: '変数の関係と標本平均のばらつき', layout: sampling },
 }

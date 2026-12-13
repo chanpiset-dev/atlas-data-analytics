@@ -336,3 +336,38 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+#map[data-theme='sampling'] #sky {
+  min-height: 515px;
+  --size: clamp(44px, 12vw, 56px);
+}
+#map[data-theme='sampling'] .node small {
+  max-width: 132px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sampling-histogram {
+  margin: 12px 0 0;
+}
+.sampling-bars {
+  position: relative;
+  height: 126px;
+  margin: 8px 0 2px;
+  border-bottom: 1px solid var(--dim);
+  border-top: 1px dashed var(--dim);
+}
+.sampling-bars i {
+  position: absolute;
+  bottom: 0;
+  background: var(--mint);
+  border-inline: 1px solid var(--line);
+}
+.sampling-bars i.central {
+  background: #ffca80;
+}
+.sampling-axis {
+  display: flex;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}

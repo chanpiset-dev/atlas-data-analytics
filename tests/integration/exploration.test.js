@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { paths } from '../../content/relations/exploration.js'
 import { bridges } from '../../content/relations/descriptive.js'
+import { samplingPaths } from '../../content/relations/sampling.js'
 import { probabilityPaths } from '../../content/relations/probability.js'
 import { expansionPaths } from '../../content/relations/descriptive-expansion.js'
 import { byId, lessons, properties, themeOf } from '../../src/core/registry.js'
@@ -24,7 +25,7 @@ function hits(term) {
 test('One question per existing bridge, reachable via its exact text', () => {
   assert.equal(bridges.length, 8)
   assert.deepEqual(new Set(paths.filter((p) => p.field).map((p) => p.source)), new Set(bridges.map((b) => b.source)))
-  assert.deepEqual(paths.filter((p) => !p.field), [...expansionPaths, ...probabilityPaths])
+  assert.deepEqual(paths.filter((p) => !p.field), [...expansionPaths, ...probabilityPaths, ...samplingPaths])
   assert.equal(new Set(paths.map((p) => p.source)).size, paths.length)
   for (const p of paths) {
     assert.notEqual(themeOf(p.from), themeOf(p.target))

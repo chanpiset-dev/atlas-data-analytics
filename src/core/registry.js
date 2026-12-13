@@ -1,3 +1,6 @@
+import { sampling } from '../../content/concepts/sampling/index.js'
+import { samplingRelations } from '../../content/relations/sampling.js'
+import { samplingProperties } from '../../content/properties/sampling.js'
 import { probability } from '../../content/concepts/probability/index.js'
 import { probabilityRelations } from '../../content/relations/probability.js'
 import { probabilityProperties } from '../../content/properties/probability.js'
@@ -14,8 +17,8 @@ import { signedProperties } from '../../content/properties/signed.js'
 import { absoluteProperties } from '../../content/properties/absolute.js'
 import { percentageProperties } from '../../content/properties/percentage.js'
 
-export const lessons = [...forecasting, ...descriptive, ...aggregation, ...distribution, ...probability]
-export const relations = [...forecastRelations, ...descriptiveRelations, ...expansionRelations, ...probabilityRelations]
+export const lessons = [...forecasting, ...descriptive, ...aggregation, ...distribution, ...probability, ...sampling]
+export const relations = [...forecastRelations, ...descriptiveRelations, ...expansionRelations, ...probabilityRelations, ...samplingRelations]
 export const themeOf = (id) => byId.get(id)?.theme || 'forecasting'
 
 function indexUnique(entries) {
@@ -33,6 +36,7 @@ export const properties = indexUnique([
   ...descriptiveProperties,
   ...expansionProperties,
   ...probabilityProperties,
+  ...samplingProperties,
 ])
 export const byId = indexUnique(lessons)
 export const neighbors = new Map(lessons.map((c) => [c.id, []]))
