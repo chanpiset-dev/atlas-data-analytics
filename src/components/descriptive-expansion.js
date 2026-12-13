@@ -13,6 +13,8 @@ import { probabilityExamples } from '../experiments/probability.js'
 import { probabilityFields, probabilityLabs } from './probability.js'
 import { samplingExamples } from '../experiments/sampling.js'
 import { samplingFields, samplingLabs } from './sampling.js'
+import { forecastValidationExamples } from '../experiments/forecast-validation.js'
+import { forecastValidationFields, forecastValidationLabs } from './forecast-validation.js'
 import { eq, prose, sub } from './formula.js'
 
 const products = ['A', 'A', 'B', 'B']
@@ -181,10 +183,11 @@ function spread(s, id) {
   )
 }
 
-const examples = { ...expansionExamples, ...probabilityExamples, ...samplingExamples }
+const examples = { ...expansionExamples, ...probabilityExamples, ...samplingExamples, ...forecastValidationExamples }
 const experiments = {
   ...probabilityLabs,
   ...samplingLabs,
+  ...forecastValidationLabs,
   'weighted-mean': { readout: '加重平均（表示値）', calculate: weighted },
   'aggregation-grain': { readout: '絶対誤差の合計', calculate: grain },
   'empirical-distribution': { readout: '閾値以下の割合（表示値）', calculate: empirical },
@@ -209,6 +212,7 @@ function select(label, key, value, options) {
 }
 
 function fields(s, id) {
+  if (forecastValidationLabs[id]) return forecastValidationFields(s, id, input, select)
   if (samplingLabs[id]) return samplingFields(s, id, input, select)
   if (probabilityLabs[id]) return probabilityFields(s, id, input, select)
   if (id === 'aggregation-grain')

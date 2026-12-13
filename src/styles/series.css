@@ -337,11 +337,13 @@
   text-overflow: ellipsis;
 }
 
-#map[data-theme='sampling'] #sky {
+#map[data-theme='sampling'] #sky,
+#map[data-theme='forecast-validation'] #sky {
   min-height: 515px;
   --size: clamp(44px, 12vw, 56px);
 }
-#map[data-theme='sampling'] .node small {
+#map[data-theme='sampling'] .node small,
+#map[data-theme='forecast-validation'] .node small {
   max-width: 132px;
   overflow: hidden;
   text-overflow: ellipsis;

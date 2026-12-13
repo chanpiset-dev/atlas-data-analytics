@@ -12,6 +12,8 @@ import { lesson } from '../../src/components/worked.js'
 import { definition, proof, practice } from '../../src/components/lesson.js'
 import { descriptiveRelations, bridges } from '../../content/relations/descriptive.js'
 import { sets } from '../../src/experiments/series.js'
+import { forecastValidationExamples } from '../../src/experiments/forecast-validation.js'
+import { forecastValidationRelations } from '../../content/relations/forecast-validation.js'
 import { samplingExamples } from '../../src/experiments/sampling.js'
 import { samplingRelations } from '../../content/relations/sampling.js'
 import { probabilityExamples } from '../../src/experiments/probability.js'
@@ -37,7 +39,7 @@ test('Content, proof, map, quiz and scenario links', () => {
       if (item.calculation) assert.ok(examples[item.calculation])
       else assert.ok(c.properties.includes(item.ref || c.lead))
     }
-    const presets = samplingExamples[c.id] ?? probabilityExamples[c.id] ?? expansionExamples[c.id] ?? (c.theme ? sets : examples)
+    const presets = forecastValidationExamples[c.id] ?? samplingExamples[c.id] ?? probabilityExamples[c.id] ?? expansionExamples[c.id] ?? (c.theme ? sets : examples)
     assert.ok(presets[c.application.preset], c.id)
     assert.ok(c.properties.includes(c.lead))
     assert.ok(c.properties.includes(c.challenge.ref))
@@ -56,7 +58,7 @@ test('Content, proof, map, quiz and scenario links', () => {
   assert.deepEqual(used, new Set(properties.keys()))
   for (const { id } of concepts) {
     for (const s of [definition(id), proof(id)]) {
-      assert.ok(s.includes('katex-html'))
+      assert.ok(s.includes('katex-html'), id + ' is missing rendered math')
       assert.doesNotMatch(s, /katex-error|undefined|NaN/)
     }
   }
@@ -124,7 +126,7 @@ test('Property prerequisites, 7 roles, atlas destinations and link targets', () 
       href,
     )
   }
-  for (const { from, to, href, question, summary } of [...relations, ...descriptiveRelations, ...expansionRelations, ...probabilityRelations, ...samplingRelations]) {
+  for (const { from, to, href, question, summary } of [...relations, ...descriptiveRelations, ...expansionRelations, ...probabilityRelations, ...samplingRelations, ...forecastValidationRelations]) {
     check(href)
     assert.ok([from, to].includes(href.split('/')[0]))
     assert.ok(question && summary)

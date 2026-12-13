@@ -68,7 +68,17 @@ const sampling = {
   'standard-error': { color: '#66e8d3', x: 75, y: 57, path: 'M6 20H34M10 13V27M20 8V32M30 13V27' },
   'central-limit-theorem': { color: '#bea5ff', x: 48, y: 81, path: 'M5 31C13 31 13 8 20 8S27 31 35 31' },
 }
-export const layout = { ...forecasting, ...descriptive, ...aggregation, ...distribution, ...probability, ...sampling }
+const forecastValidation = {
+  'naive-forecast': { color: '#66e8d3', x: 25, y: 9, path: 'M5 29L13 24L20 16H35M22 11V33' },
+  'chronological-split': { color: '#66e8d3', x: 25, y: 33, path: 'M5 20H35M20 7V33M8 16V24M30 16V24' },
+  'rolling-origin': { color: '#bea5ff', x: 25, y: 57, path: 'M5 12H24M9 20H29M13 28H34M29 23L34 28L29 33' },
+  mase: { color: '#ffca80', x: 25, y: 81, path: 'M8 20H32M12 8H28M10 31H30' },
+  'quantile-forecast': { color: '#66e8d3', x: 75, y: 9, path: 'M5 31H14V25H23V16H34V8M23 32V19' },
+  'pinball-loss': { color: '#bea5ff', x: 75, y: 33, path: 'M5 19L19 32L35 5M19 9V34' },
+  'interval-coverage': { color: '#66e8d3', x: 75, y: 57, path: 'M8 10H12M8 10V30H12M32 10H28M32 10V30H28M20 17V23' },
+  'interval-score': { color: '#ffca80', x: 75, y: 81, path: 'M5 9L14 27H26L35 9M14 27V34M26 27V34' },
+}
+export const layout = { ...forecasting, ...descriptive, ...aggregation, ...distribution, ...probability, ...sampling, ...forecastValidation }
 export const themes = {
   forecasting: { label: '予測評価', title: '予測のずれを測る', layout: forecasting },
   descriptive: { label: '記述統計', title: 'データを一つの数で表す', layout: descriptive },
@@ -76,4 +86,5 @@ export const themes = {
   distribution: { label: '記述分布', title: '順位と散らばりを測る', layout: distribution },
   probability: { label: '確率の基礎', title: '結果と起こりやすさを扱う', layout: probability },
   sampling: { label: '同時分布と標本', title: '変数の関係と標本平均のばらつき', layout: sampling },
+  'forecast-validation': { label: '時系列と分布予測の評価', title: '情報の時点と予測の不確実性を評価する', layout: forecastValidation },
 }
