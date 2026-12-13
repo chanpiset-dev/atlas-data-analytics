@@ -2,7 +2,9 @@
 
 [公開版](https://atlas-data-analytics-piset.vercel.app/) · [MAEの性質を開く](https://atlas-data-analytics-piset.vercel.app/#mae/A2) · [開発計画](docs/roadmap.md)
 
-予測誤差と5つの評価指標を、同じ週の架空の3商品で比較できる地図。地図下の問いから線を選び、定義や性質を直接開けます。MAEでは外れた個数の合計を保って配分を変え、RMSEを観察できます。
+「予測評価」の6概念と「記述統計」の3概念を、地図・問い・検索から探索できます。実績や誤差を別の地図へコピーして調べても、元の予測は変わりません。
+
+[算術平均](https://atlas-data-analytics-piset.vercel.app/#mean) · [中央値](https://atlas-data-analytics-piset.vercel.app/#median) · [分散（記述）](https://atlas-data-analytics-piset.vercel.app/#variance)
 
 [同じMAEで調整費を比べる](https://atlas-data-analytics-piset.vercel.app/#mae/use) · [計算を追う](https://atlas-data-analytics-piset.vercel.app/#mae/worked) · [確認問題](https://atlas-data-analytics-piset.vercel.app/#mae/quiz)
 
@@ -11,6 +13,7 @@
 | 目的 | 入口 |
 |---|---|
 | 定義・具体例の説明・応用・ミニ問題 | [content/concepts/forecasting/](content/concepts/forecasting/) の各概念。例は [MAE](content/concepts/forecasting/mae/index.js) |
+| 記述統計の教材とデータ例 | [概念別の原稿](content/concepts/descriptive/) · [実験の設定](src/experiments/series.js) |
 | 証明・記号・概念間の関係 | [content/properties/](content/properties/) · [content/glossary/](content/glossary/) · [content/relations/](content/relations/) |
 | 指標の式や実験条件 | [src/mathematics/](src/mathematics/) · [src/experiments/](src/experiments/) |
 | 星図・配置・検索 | [src/atlas/](src/atlas/) |
@@ -62,6 +65,8 @@ npm run test:browser
 既存の Chromium を使う場合は環境変数 CHROMIUM_PATH で実行ファイルを指定できます。[Phase 2.8の検証記録](docs/reviews/phase-2.8-verification.md)
 
 命名・モデル比較・性質の枠・地図の差分検査はビルド後に `python tests/browser/prototype_test.py` を実行します。作業手順は [AGENTS.md](AGENTS.md) を参照してください。
+
+記述統計と地図間の移動はビルド後に `node --test tests/unit/descriptive.test.js tests/integration/content.test.js` と `python tests/browser/expansion_test.py` で検査できます。
 
 ## 開発資料
 

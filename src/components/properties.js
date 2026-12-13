@@ -1,3 +1,5 @@
+import { bridges } from '../../content/relations/descriptive.js'
+import { fieldNames } from '../experiments/series.js'
 import { setSection } from '../core/router.js'
 import { byId, properties } from '../core/registry.js'
 import { kinds } from '../../content/glossary/kinds.js'
@@ -43,6 +45,10 @@ function property(p, k, open) {
  ${p.demo === 'spread' ? '<label>集中度<input type="range" min="0" max="10" value="10"><output></output></label>' : '<button class="flip" aria-pressed="false">商品Aの符号を反転</button>'}
  <div class="mini-result" aria-live="polite"></div></div>`
     : ''
+  const bridge = bridges.find((b) => b.source === k + '/' + id)
+  const transfer = bridge
+    ? `<a class="jump" data-copy="${bridge.field}" href="#${bridge.target}">${p.demo ? 'この例' : '実験タブ'}の${fieldNames[bridge.field]}で${byId.get(bridge.target).key}を調べる ↗</a>`
+    : ''
   const consequence = p.next
     ? `<button class="jump consequence" data-jump="${p.next}">系　${properties.get(p.next).title} →</button>`
     : ''
@@ -67,9 +73,11 @@ function property(p, k, open) {
  ${preview}
  ${p.compare ? '<button class="jump" data-go="use">モデルの選び方を比較する →</button>' : ''}
  <div class="actions">${(p.tests || []).map((args) => act(...args)).join('')}</div>
+ ${transfer}
+ ${p.series ? `<button class="jump" data-series="${p.series}">例を動かす →</button>` : ''}
  <details class="derive"><summary aria-label="${kinds[type][2]}　${title}">${p.demo ? 'なぜ？　数式と証明を見る' : kinds[type][2]}</summary>
  ${p.demo ? (p.intuition ? prose(p.intuition) : '') + notation + '<div class="dispersion"></div>' : ''}
- ${!p.notation && p.proof.some((s) => s.includes('@') || s.includes('\\sum')) ? note(p) : ''}
+ ${byId.get(k).theme === 'descriptive' ? (id === 'L1' ? prose(tex`件数を正の整数 @n@、番号を @i@ とする。@\sum_i@ は全件の和。`) : '') : !p.notation && p.proof.some((s) => s.includes('@') || s.includes('\\sum')) ? note(p) : ''}
  ${source}${proofSteps(p.proof)}${links}
  </details>
  ${consequence}
@@ -93,6 +101,13 @@ export function trialSettings(button) {
   if (key === '誤差を配分' && level) return { level: +level.value }
   if (key === '符号を反転' && sign) return { reverse: sign.getAttribute('aria-pressed') === 'true' }
   return {}
+}
+export function miniValues(el) {
+  if (!el) return null
+  const input = el.querySelector('input')
+  return input
+    ? { level: +input.value }
+    : { reverse: el.querySelector('.flip').getAttribute('aria-pressed') === 'true' }
 }
 function drawMini(el) {
   const spread = el.dataset.demo === 'spread'

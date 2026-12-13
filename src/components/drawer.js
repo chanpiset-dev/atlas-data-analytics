@@ -1,7 +1,10 @@
+import { mountSeries } from './series.js'
+import { copySeries, fieldNames } from '../experiments/series.js'
+import { bridges } from '../../content/relations/descriptive.js'
+import { byId, themeOf, neighbors } from '../core/registry.js'
 import { setSection } from '../core/router.js'
-import { revealProperty, trialSettings } from './properties.js'
+import { revealProperty, trialSettings, miniValues } from './properties.js'
 import { teach } from './lesson.js'
-import { neighbors } from '../core/registry.js'
 import { layout as positions } from '../atlas/layout.js'
 const $ = (s) => document.querySelector(s)
 export function mountDrawer(map, lab) {
@@ -11,17 +14,26 @@ export function mountDrawer(map, lab) {
   const panel = $('#panel'),
     world = $('#world'),
     narrow = matchMedia('(max-width:1020px)')
-  let trial = null
-  function showTab(name) {
+  const series = mountSeries()
+  let trial = null,
+    back = null,
+    activeTab
+  const descriptive = () => current?.theme === 'descriptive'
+  function showTab(name, source, enter) {
+    activeTab = name
     for (const b of document.querySelectorAll('[data-tab]')) {
       b.setAttribute('aria-pressed', String(b.dataset.tab === name))
       $('#' + b.dataset.tab).hidden = b.dataset.tab !== name
     }
-    $('#experiment').hidden = !['lab', 'worked'].includes(name)
+    $('#experiment').hidden = descriptive() || !['lab', 'worked'].includes(name)
     $('#returnLab').hidden = !trial || !['lab', 'worked'].includes(name)
     $('#returnBottom').hidden = !trial || name !== 'lab'
     $('#scroll').scrollTop = 0
-    lab.show(current.id, name)
+    $('#series').hidden = true
+    if (descriptive()) {
+      if (name === 'worked') $('#worked').innerHTML = ''
+      series.show(current.id, name, source, enter)
+    } else lab.show(current.id, name)
     setSection(name === 'proof' ? current.lead : name)
   }
   panel.addEventListener('click', (e) => {
@@ -35,10 +47,11 @@ export function mountDrawer(map, lab) {
     if (b.id === 'restore' || b.classList.contains('back-study')) {
       const origin = trial
       trial = null
-      if (origin) lab.restore(origin.data)
+      if (origin?.series) series.restore(origin.series)
+      else if (origin) lab.restore(origin.data)
       if (b.id === 'restore' || !origin) {
         showTab('lab')
-        $('#example').focus({ preventScroll: true })
+        $(descriptive() ? '#series select' : '#example').focus({ preventScroll: true })
         return
       }
       showTab(origin.tab)
@@ -46,6 +59,21 @@ export function mountDrawer(map, lab) {
       $('#scroll').scrollTop = origin.top
       origin.button.focus({ preventScroll: true })
       return
+    }
+    if (b.dataset.series) {
+      trial = {
+        tab: activeTab,
+        top: $('#scroll').scrollTop,
+        button: b,
+        property: b.closest('.property')?.id.slice(5),
+        series: series.snapshot(),
+      }
+      $('#returnLab .back-study').textContent =
+        activeTab === 'use' ? '← 応用に戻る' : '← 性質に戻る'
+      $('#returnBottom').textContent = $('#returnLab .back-study').textContent
+      showTab('lab')
+      series.example(b.dataset.series)
+      $('#returnLab .back-study').focus({ preventScroll: true })
     }
     if (b.dataset.try) {
       const tab = b.closest('#quiz') ? 'quiz' : b.closest('#use') ? 'use' : 'proof'
@@ -78,7 +106,52 @@ export function mountDrawer(map, lab) {
     world.inert = !!current && narrow.matches
   }
   narrow.onchange = layout
-  return function show(c, target) {
+  panel.addEventListener('click', (e) => {
+    const a = e.target.closest('a[data-copy]')
+    if (
+      !e.ctrlKey &&
+      !e.metaKey &&
+      a &&
+      !lab.results() &&
+      !a.closest('.property')?.querySelector('.mini')
+    ) {
+      e.preventDefault()
+      e.stopPropagation()
+      showTab('lab')
+      $('#edit input:invalid')?.focus()
+    }
+  })
+  return function show(c, target, link) {
+    const fromSeries = descriptive()
+    const returning = link?.id === 'backMap' ? back : null
+    const source = link?.dataset.copy
+      ? copySeries(
+          link.dataset.copy,
+          lab.results(),
+          miniValues(link.closest('.property')?.querySelector('.mini')),
+        )
+      : null
+    if (!c || returning) back = null
+    else if (current && themeOf(c.id) !== themeOf(current.id)) {
+      const prop = link?.closest('.property')
+      const section =
+        prop?.id.slice(5) ||
+        (activeTab === 'proof'
+          ? $('#proof .prop-title[aria-expanded=true]')?.dataset.toggle
+          : activeTab)
+      back = {
+        id: current.id,
+        section,
+        top: $('#scroll').scrollTop,
+        mini: miniValues(prop?.querySelector('.mini')),
+        open: prop?.querySelector('details')?.open,
+      }
+    }
+    $('#backMap').hidden = !back
+    if (back) {
+      $('#backMap').href = '#' + back.id + '/' + (back.section || 'lab')
+      $('#backMap').textContent = '← ' + byId.get(back.id).key + ' に戻る'
+    }
     // A new lesson replaces the source DOM. Keep the displayed data, retire its old return path.
     trial = null
     if (c && !current) {
@@ -111,15 +184,42 @@ export function mountDrawer(map, lab) {
             `<div class="related"><a href="#${link}" title="${text}"><small>${type}</small><span>${summary} ↗</span></a><a href="#${d.id}"><b style="--c:${positions[d.id]?.color || 'var(--mint)'}">${d.key} →</b></a></div>`,
         )
         .join('')
+    const related = bridges.filter((b) =>
+      descriptive() ? b.target === c.id : b.source.split('/')[0] === c.id,
+    )
+    if (related.length)
+      $('#links').insertAdjacentHTML(
+        'beforeend',
+        `<h4>ほかの地図 · ${descriptive() ? '予測評価' : '記述統計'}</h4>` +
+          related
+            .map(({ source, target, field, why }) =>
+              descriptive()
+                ? `<a href="#${source}">${why}<b>${byId.get(source.split('/')[0]).key} →</b></a>`
+                : `<a href="#${target}" data-copy="${field}">実験の${fieldNames[field]}をコピー<b>${byId.get(target).key} →</b></a>`,
+            )
+            .join(''),
+      )
     teach(c.id)
     const jump = c.properties.includes(target)
     showTab(
       jump ? 'proof' : ['definition', 'worked', 'quiz', 'use'].includes(target) ? target : 'lab',
+      source,
+      { share: fromSeries && !returning },
     )
     if (jump) {
       revealProperty(target)
-      return
+      if (returning) {
+        const prop = $('#prop-' + target)
+        if (returning.open) prop.querySelector('details').open = true
+        if (returning.mini?.level !== undefined) {
+          const input = prop.querySelector('.mini input')
+          input.value = returning.mini.level
+          input.dispatchEvent(new Event('input', { bubbles: true }))
+        } else if (returning.mini?.reverse) prop.querySelector('.flip').click()
+      }
+      if (!returning) return
     }
+    if (returning) $('#scroll').scrollTop = returning.top
     $('#close').focus({ preventScroll: true })
   }
 }

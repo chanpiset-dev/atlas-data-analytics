@@ -8,9 +8,9 @@ export function setSection(section) {
 }
 export function startRouter(onRoute) {
   let current
-  function route() {
+  function route(link) {
     current = byId.get(location.hash.slice(1).split('/')[0])
-    onRoute(current, location.hash.split('/')[1])
+    onRoute(current, location.hash.split('/')[1], link)
   }
   function closePanel() {
     if (!current) return
@@ -41,13 +41,13 @@ export function startRouter(onRoute) {
     e.preventDefault()
     if (current) history.replaceState(history.state, '', a.hash)
     else history.pushState({ atlas: true }, '', a.hash)
-    route()
+    route(a)
   })
   if (byId.has(location.hash.slice(1).split('/')[0]) && !history.state?.atlas) {
     const hash = location.hash
     history.replaceState(null, '', location.pathname + location.search)
     history.pushState({ atlas: true }, '', hash)
   }
-  window.onhashchange = route
+  window.onhashchange = () => route()
   route()
 }

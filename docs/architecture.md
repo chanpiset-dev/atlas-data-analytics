@@ -35,4 +35,6 @@
 
 ES Modulesをesbuildで1本にまとめる。ローカルのファイル直接起動と外部CDN不要の条件を維持するため。CSSは scripts/build.js の順で連結し、KaTeXのフォントとライセンスを相対パスで配置する。Vercelの出力は public/。自動デプロイは前提にしない。
 
-まだ固定の3商品と6ノードを前提とする。将来はIDを維持したまま分野別の索引と教材本文の遅延読込を検討する。全件の検索と画面に描く近傍を分ける判断は実測後に行う。
+Phase 3.3 で [登録処理](../src/core/registry.js) が予測評価・記述統計を束ねる。検索は全教材、地図は [テーマ別の配置](../src/atlas/layout.js) に含まれる概念と関係を使う。直前の地図のDOMと検索語はメモリ上に保持する。新しい地図は初めて開いたときに生成し、本文の遅延読込は未導入。
+
+[地図間の接続](../content/relations/descriptive.js) は既存の性質ID、渡す量、記述統計の概念IDで指定する。予測評価は3商品のまま。記述統計は [実験](../src/experiments/series.js) から独立の数列を作り、[統計量](../src/mathematics/descriptive.js) を [図](../src/visualizations/series.js) と [具体例](../src/components/series-worked.js) に渡す。共通補題 L1 は予測評価と同じIDを参照する。

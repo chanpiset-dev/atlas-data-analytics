@@ -1,9 +1,18 @@
 import { tex, eq, prose, title, sub, act } from './formula.js'
+import { notation, average } from '../../content/concepts/descriptive/index.js'
 import { byId } from '../core/registry.js'
 import { modelTable, mountModels, costTable, mountCosts } from './application.js'
 import { proof, initProperties } from './properties.js'
 export { proof }
 export function symbols(k) {
+  const c = byId.get(k)
+  if (c.theme === 'descriptive')
+    return (
+      prose(notation) +
+      (k === 'median' ? '' : prose(average)) +
+      (k === 'variance' ? eq(byId.get('mean').definition.formula) : '') +
+      (c.definition.symbols ? prose(c.definition.symbols) : '')
+    )
   return (
     prose(tex`同一週の @n@ 商品を扱う。@n@ は正の整数で、商品番号を @i=1,\ldots,n@ とする。`) +
     prose(
@@ -46,6 +55,16 @@ export function definition(k) {
 }
 export function practice(k) {
   const { goal, example, reading, limit, preset, comparison } = byId.get(k).application
+  if (byId.get(k).theme === 'descriptive')
+    return (
+      title(goal) +
+      prose(example) +
+      sub('どう読み取るか') +
+      prose(reading) +
+      sub('判断の前に') +
+      prose(limit) +
+      `<button class="action" data-series="${preset}">事例を試す →</button>`
+    )
   return (
     title(goal) +
     prose(example) +
@@ -63,7 +82,7 @@ export function practice(k) {
 const $ = (s) => document.querySelector(s)
 export function teach(k) {
   $('#definition').innerHTML =
-    definition(k) + '<button class="action" data-go="proof">この指標の性質を見る →</button>'
+    definition(k) + '<button class="action" data-go="proof">性質を見る →</button>'
   $('#proof').innerHTML = proof(k)
   $('#use').innerHTML = practice(k)
 

@@ -317,6 +317,9 @@ export function mountExperiment() {
       calculate()
     },
 
+    results() {
+      return m
+    },
     snapshot() {
       return {
         values: fields.map((el) => el.value),

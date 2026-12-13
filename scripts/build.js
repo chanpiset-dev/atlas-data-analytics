@@ -20,7 +20,16 @@ await build({
   outfile: resolve(output, 'app.js'),
 })
 copy('src/index.html', 'index.html')
-const styles = ['base', 'atlas', 'charts', 'drawer', 'mathematics', 'properties', 'responsive']
+const styles = [
+  'base',
+  'atlas',
+  'charts',
+  'drawer',
+  'mathematics',
+  'properties',
+  'series',
+  'responsive',
+]
 writeFileSync(
   resolve(output, 'style.css'),
   styles

@@ -63,7 +63,12 @@ export function mountLegend(sky, links) {
     .querySelectorAll('.hit')
     .forEach((path, j) => (path.onclick = () => choose(kinds.indexOf(links[j].kind), j)))
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && filter >= 0 && !document.body.classList.contains('open')) {
+    if (
+      sky.isConnected &&
+      e.key === 'Escape' &&
+      filter >= 0 &&
+      !document.body.classList.contains('open')
+    ) {
       buttons[filter].focus()
       choose(-1)
     }

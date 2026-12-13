@@ -10,11 +10,16 @@ import { layout } from '../../src/atlas/layout.js'
 import { chart, extent, comparison } from '../../src/visualizations/charts.js'
 import { lesson } from '../../src/components/worked.js'
 import { definition, proof, practice } from '../../src/components/lesson.js'
+import { descriptiveRelations, bridges } from '../../content/relations/descriptive.js'
+import { sets } from '../../src/experiments/series.js'
 import { kinds, relations } from '../../content/relations/forecasting.js'
 const concepts = [...byId.values()]
 
 test('Content, proof, map, quiz and scenario links', () => {
-  assert.deepEqual([...byId.keys()], ['error', 'me', 'mae', 'rmse', 'mape', 'wape'])
+  assert.deepEqual(
+    concepts.filter((c) => !c.theme).map((c) => c.id),
+    ['error', 'me', 'mae', 'rmse', 'mape', 'wape'],
+  )
   assert.equal(relations.length, 8)
   for (const edge of relations) assert.ok(kinds.includes(edge.kind))
   const used = new Set()
@@ -26,7 +31,7 @@ test('Content, proof, map, quiz and scenario links', () => {
       if (item.calculation) assert.ok(examples[item.calculation])
       else assert.ok(c.properties.includes(item.ref || c.lead))
     }
-    assert.ok(examples[c.application.preset])
+    assert.ok((c.theme ? sets : examples)[c.application.preset])
     assert.ok(c.properties.includes(c.lead))
     assert.ok(c.properties.includes(c.challenge.ref))
     assert.ok(c.challenge.choices[c.challenge.answer])
@@ -48,49 +53,58 @@ test('Content, proof, map, quiz and scenario links', () => {
     }
   }
 })
-test('Chart scales and worked examples (' + cases.length * concepts.length + ' pairs)', () => {
-  for (const [y, f] of cases) {
-    const m = metrics(y, f),
-      d = y.map((n, i) => n - f[i])
-    assert.doesNotMatch(comparison(m), /Infinity|NaN|undefined/)
-    for (const { id } of concepts) {
-      const plot = chart(id, m),
-        html = lesson(m, id)
-      assert.doesNotMatch(plot + html, /NaN|Infinity|undefined|\bnull\b|width:-|katex-error/)
-      assert.equal(html.includes('定義できません'), m[id] === null)
-      assert.ok(html.includes('<math'))
-      if (id.endsWith('ape')) {
-        const parts = shares(m, id)
-        if (m[id] !== null)
-          close(
-            parts.reduce((s, r) => s + r.part, 0),
-            m[id],
-          )
-        if (!y.includes(0)) parts.forEach((r) => close(r.part, r.weight * r.rate))
-      } else {
-        const max = Math.max(1, extent(m, id))
-        const rows = plot.split('class="mark">').slice(1)
-        assert.equal(rows.length, 3)
-        rows.forEach((r, i) => {
-          const widths = [...r.split('</button>')[0].matchAll(/width:([\d.]+)%/g)]
-          if (id === 'error') {
-            close((+widths[0][1] * max) / 100, y[i])
-            close((+widths[1][1] * max) / 100, f[i])
-          } else {
-            close((+widths[0][1] * max) / (id === 'me' ? 50 : 100), Math.abs(d[i]))
-            if (id === 'rmse') close(+r.match(/height:([\d.]+)%/)[1], +widths[0][1])
-          }
-        })
+test(
+  'Chart scales and worked examples (' +
+    cases.length * concepts.filter((c) => !c.theme).length +
+    ' pairs)',
+  () => {
+    for (const [y, f] of cases) {
+      const m = metrics(y, f),
+        d = y.map((n, i) => n - f[i])
+      assert.doesNotMatch(comparison(m), /Infinity|NaN|undefined/)
+      for (const { id } of concepts.filter((c) => !c.theme)) {
+        const plot = chart(id, m),
+          html = lesson(m, id)
+        assert.doesNotMatch(plot + html, /NaN|Infinity|undefined|\bnull\b|width:-|katex-error/)
+        assert.equal(html.includes('定義できません'), m[id] === null)
+        assert.ok(html.includes('<math'))
+        if (id.endsWith('ape')) {
+          const parts = shares(m, id)
+          if (m[id] !== null)
+            close(
+              parts.reduce((s, r) => s + r.part, 0),
+              m[id],
+            )
+          if (!y.includes(0)) parts.forEach((r) => close(r.part, r.weight * r.rate))
+        } else {
+          const max = Math.max(1, extent(m, id))
+          const rows = plot.split('class="mark">').slice(1)
+          assert.equal(rows.length, 3)
+          rows.forEach((r, i) => {
+            const widths = [...r.split('</button>')[0].matchAll(/width:([\d.]+)%/g)]
+            if (id === 'error') {
+              close((+widths[0][1] * max) / 100, y[i])
+              close((+widths[1][1] * max) / 100, f[i])
+            } else {
+              close((+widths[0][1] * max) / (id === 'me' ? 50 : 100), Math.abs(d[i]))
+              if (id === 'rmse') close(+r.match(/height:([\d.]+)%/)[1], +widths[0][1])
+            }
+          })
+        }
       }
     }
-  }
-  assert.match(chart('rmse', metrics(...examples['完全予測']), null, 40), /最大の辺 0 個/)
-})
+    assert.match(chart('rmse', metrics(...examples['完全予測']), null, 40), /最大の辺 0 個/)
+  },
+)
 
 import { kinds as labels } from '../../content/glossary/kinds.js'
 
-test('Property prerequisites, 7 roles, 8 atlas destinations and link targets', () => {
-  assert.equal(properties.size, 28)
+test('Property prerequisites, 7 roles, atlas destinations and link targets', () => {
+  assert.equal(new Set(concepts.filter((c) => !c.theme).flatMap((c) => c.properties)).size, 28)
+  assert.equal(descriptiveRelations.length, 3)
+  assert.equal(bridges.length, 8)
+  assert.equal(new Set(bridges.map((b) => b.source)).size, bridges.length)
+  for (const { field } of bridges) assert.ok(['e', 'abs', 'y'].includes(field))
   assert.deepEqual(
     new Set([...properties.values()].map((p) => p.type)),
     new Set(Object.keys(labels)),
@@ -102,7 +116,7 @@ test('Property prerequisites, 7 roles, 8 atlas destinations and link targets', (
       href,
     )
   }
-  for (const { from, to, href, question, summary } of relations) {
+  for (const { from, to, href, question, summary } of [...relations, ...descriptiveRelations]) {
     check(href)
     assert.ok([from, to].includes(href.split('/')[0]))
     assert.ok(question && summary)

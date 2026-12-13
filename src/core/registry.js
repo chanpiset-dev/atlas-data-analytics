@@ -1,8 +1,15 @@
-import { lessons } from '../../content/concepts/forecasting/index.js'
-import { relations, kinds } from '../../content/relations/forecasting.js'
+import { descriptive } from '../../content/concepts/descriptive/index.js'
+import { descriptiveRelations, bridges } from '../../content/relations/descriptive.js'
+import { descriptiveProperties } from '../../content/properties/descriptive.js'
+import { lessons as forecasting } from '../../content/concepts/forecasting/index.js'
+import { relations as forecastRelations, kinds } from '../../content/relations/forecasting.js'
 import { signedProperties } from '../../content/properties/signed.js'
 import { absoluteProperties } from '../../content/properties/absolute.js'
 import { percentageProperties } from '../../content/properties/percentage.js'
+
+export const lessons = [...forecasting, ...descriptive]
+export const relations = [...forecastRelations, ...descriptiveRelations]
+export const themeOf = (id) => byId.get(id)?.theme || 'forecasting'
 
 function indexUnique(entries) {
   const index = new Map()
@@ -16,6 +23,7 @@ export const properties = indexUnique([
   ...signedProperties,
   ...absoluteProperties,
   ...percentageProperties,
+  ...descriptiveProperties,
 ])
 export const byId = indexUnique(lessons)
 export const neighbors = new Map(lessons.map((c) => [c.id, []]))
@@ -25,4 +33,10 @@ for (const edge of relations) {
   if (!byId.has(a) || !byId.has(b)) throw Error('Unknown relation: ' + a + ' / ' + b)
   neighbors.get(a).push([byId.get(b), forward, type, [href, summary]])
   neighbors.get(b).push([byId.get(a), reverse, type, [href, summary]])
+}
+
+for (const { source, target } of bridges) {
+  const [id, property] = source.split('/')
+  if (!byId.get(id)?.properties.includes(property) || !byId.has(target))
+    throw Error('Unknown bridge: ' + source)
 }
