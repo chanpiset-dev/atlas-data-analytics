@@ -1,3 +1,4 @@
+import { orbit, spokes } from '../atlas/constellation.js'
 import { mountSeries } from './series.js'
 import { mountSummary } from './descriptive-expansion.js'
 import { copySeries, fieldNames } from '../experiments/series.js'
@@ -17,6 +18,11 @@ export function mountDrawer(map, lab) {
     narrow = matchMedia('(max-width:1020px)')
   const series = mountSeries()
   const summary = mountSummary()
+  $('#see-related').onclick = () => {
+    const first = $('#links .orbit-node')
+    first?.focus()
+    first?.closest('.concept-orbit').scrollIntoView({ block: 'center' })
+  }
   let trial = null,
     back = null,
     activeTab
@@ -24,6 +30,7 @@ export function mountDrawer(map, lab) {
   const hasSummary = () => current?.experiment === 'summary'
   const seriesExperiment = () => hasSummary() ? summary : series
   function showTab(name, source, enter) {
+    summary.pause()
     activeTab = name
     for (const b of document.querySelectorAll('[data-tab]')) {
       b.setAttribute('aria-pressed', String(b.dataset.tab === name))
@@ -129,6 +136,7 @@ export function mountDrawer(map, lab) {
     }
   })
   return function show(c, target, link, page) {
+    summary.pause()
     const fromSeries = descriptive()
     const returning = link?.id === 'backMap' ? back : null
     const source = link?.dataset.copy
@@ -194,6 +202,16 @@ export function mountDrawer(map, lab) {
             `<div class="related"><a href="#${link}" title="${text}"><small>${type}</small><span>${summary} ↗</span></a><a href="#${d.id}"><b style="--c:${positions[d.id]?.color || 'var(--mint)'}">${d.key} →</b></a></div>`,
         )
         .join('')
+    const connected = [...new Map(neighbors.get(c.id).map(([item]) => [item.id, item])).values()]
+    if (connected.length) {
+      const stars = connected.slice(0, 5)
+      const points = orbit(stars.map(({ id }) => id), 31, 32)
+      $('#links').insertAdjacentHTML('afterbegin', `<section aria-label="関連概念の星図">
+        <div class="orbit-map concept-orbit"><svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">${spokes(points)}</svg>
+        <div class="orbit-root"><b>${c.key}</b></div>
+        ${stars.map((star) => `<a class="orbit-node" href="#${star.id}" style="--x:${points[star.id].x}%;--y:${points[star.id].y}%;--c:${positions[star.id].color}"><span class="orbit-star" aria-hidden="true">✦</span><b>${star.key}</b></a>`).join('')}
+        </div></section>`)
+    }
     const related = bridges.filter((b) =>
       descriptive() ? b.target === c.id : b.source.split('/')[0] === c.id,
     )

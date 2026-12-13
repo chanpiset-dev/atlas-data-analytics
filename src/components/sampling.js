@@ -1,3 +1,5 @@
+import { meanFields, meanResult } from './mean-lab.js'
+import { block, dot, pairedPlot, plot, trace } from '../visualizations/learning.js'
 import { fmt } from '../core/format.js'
 import { eventMasses, probabilityRatio } from '../mathematics/probability.js'
 import {
@@ -5,7 +7,6 @@ import {
   pairedMoments,
   sampleMeanDistribution,
   samplingPair,
-  standardizedMean,
 } from '../mathematics/sampling.js'
 
 const modes = { iid: '復元抽出', without: '非復元抽出' }
@@ -15,29 +16,25 @@ const result = (value, caption, rows, steps, figure) => ({ value, caption, rows,
 const urn = '<p>4個の札に0、0、1、1と書く。各回、残っている札を等確率で1個選ぶ。</p>'
 
 export function samplingFields(s, id, input, select) {
+  if (id === 'central-limit-theorem') return meanFields(s, input, select)
+  if (s.x) return '<p>例を切り替え、点の並び方と係数の変化を比べます。</p>'
   if (s.weights) {
     const values = (key, label) =>
       `<fieldset><legend>${label}</legend><div class="series-fields">${s[key]
         .map((v, i) =>
-          input(s.x ? '区分' + (i + 1) : cells[i], key, v, key === 'weights' ? 0 : -9999, 9999, i),
+          input(cells[i], key, v, 0, 9999, i),
         )
         .join('')}</div></fieldset>`
     return (
       values('weights', '区分の重み') +
-      (s.x
-        ? values('x', '区分のX') + values('y', '区分のY')
-        : select('条件', 'given', s.given, { yes: '入荷遅延あり', no: '入荷遅延なし' }))
+      select('条件', 'given', s.given, { yes: '入荷遅延あり', no: '入荷遅延なし' })
     )
   }
   if (id === 'random-sample') return urn + select('抽出方法', 'mode', s.mode, modes)
-  const sizes = id === 'central-limit-theorem' ? [4, 16, 64] : [2, 4]
-  return (
-    urn +
-    (id === 'central-limit-theorem'
-      ? '<p>毎回、選んだ札を戻す。</p>'
-      : select('抽出方法', 'mode', s.mode, modes)) +
-    select('標本サイズ', 'size', s.size, Object.fromEntries(sizes.map((n) => [n, n + '回'])))
-  )
+  if (id === 'standard-error') return urn + select('抽出方法', 'mode', s.mode, modes) +
+    `<label class="sample-slider">標本サイズ <output>${s.size}</output>
+    <input aria-label="標本サイズ" type="range" min="1" max="${s.mode === 'iid' ? 64 : 4}" step="1" data-field="size" value="${s.size}"></label>`
+  return urn + select('抽出方法', 'mode', s.mode, modes) + select('標本サイズ', 'size', s.size, { 2: '2回', 4: '4回' })
 }
 
 function joint(s) {
@@ -69,16 +66,11 @@ function joint(s) {
 function paired(s, id) {
   const stat = pairedMoments(s.x, s.y, s.weights)
   const correlation = id === 'pearson-correlation'
-  const rows = [
-    ['区分', '1', '2', '3', '4'],
-    ['X', ...s.x],
-    ['Y', ...s.y],
-    ['重み', ...s.weights],
-  ]
+  const active = s.weights.map((w, i) => w ? i : -1).filter((i) => i >= 0)
+  const rows = [['点', 'X', 'Y', '重み', '偏差の積'], ...active.map((i, j) => [j + 1, s.x[i], s.y[i], s.weights[i], fmt(stat?.products[i] ?? null)])]
   if (!stat)
     return result(fmt(null), '各区分の値と重み', rows, ['全区分の重みが0なので定義できません。'])
-  const { xStats, yStats, products, covariance } = stat
-  rows.push(['偏差の積', ...products.map(fmt)])
+  const { xStats, yStats, covariance } = stat
   const steps = [
     `重みを使って計算したXの期待値は${fmt(xStats.mean)}、Yの期待値は${fmt(yStats.mean)}（表示値）。`,
     `各区分の偏差の積を、その区分の確率で重み付けして足すと、共分散は${fmt(covariance)}（表示値）。`,
@@ -91,9 +83,10 @@ function paired(s, id) {
     )
   return result(
     fmt(correlation ? stat.correlation : covariance),
-    '有限分布の組と偏差の積（表示値）',
+    '正の重みがある点と偏差の積（表示値）',
     rows,
     steps,
+    pairedPlot(s, stat),
   )
 }
 
@@ -136,6 +129,11 @@ function sampling(s) {
       ...rows.map(({ mean, probability }) => [fmt(mean), percent(probability)]),
     ],
     steps,
+    plot({ xRange: [-0.1, 1.1], yRange: [0, 1], xTicks: [0, 0.25, 0.5, 0.75, 1],
+      yTicks: [0, 0.5, 1], xLabel: '標本平均', yLabel: '確率',
+      title: '札ではなく、標本を取り直した平均を数える',
+      note: '棒の高さは各平均が得られる確率。' }, (x, y) =>
+        rows.map((r) => block(x(r.mean) - 7, y(r.probability), 14, y(0) - y(r.probability), 'density-bar')).join('')),
   )
 }
 
@@ -147,7 +145,7 @@ function standardError(s) {
     '標本平均の標準誤差（表示値）',
     [
       ['抽出方法', '標本サイズ', '標準誤差'],
-      ...Object.entries(modes).map(([mode, name]) => [name, n, fmt(meanStandardError(n, mode))]),
+      ...Object.entries(modes).map(([mode, name]) => [name, n, mode === 'without' && n > 4 ? '対象外' : fmt(meanStandardError(n, mode))]),
     ],
     [
       '母集団は0、0、1、1。平均は1/2、分散は1/4、標準偏差は1/2。',
@@ -155,44 +153,12 @@ function standardError(s) {
         ? `独立な観測の平均では分散を${n}で割り、標準誤差はその平方根になる。`
         : `この有限母集団では、復元抽出の標準誤差に √((4 − ${n}) / 3) を掛ける。全数なら平均は一定で標準誤差は0。`,
     ],
-  )
-}
-
-function histogram(rows, step) {
-  const extent = 4
-  const bars = rows
-    .map(({ z, probability }) => {
-      const left = Math.max(-extent, z - step / 2)
-      const right = Math.min(extent, z + step / 2)
-      return right <= left
-        ? ''
-        : `<i class="${z > -1 && z <= 1 ? 'central' : ''}" style="left:${(left + extent) * 12.5}%;width:${(right - left) * 12.5}%;height:${probability * 200}%"></i>`
-    })
-    .join('')
-  return `<figure class="sampling-histogram" aria-label="標準化した平均の正確な分布">
-    <figcaption>縦は各離散点の確率（上端50%）。横は標準化した平均。金色は −1 より大きく 1 以下の点。</figcaption>
-    <div class="sampling-bars" aria-hidden="true">${bars}</div>
-    <div class="sampling-axis" aria-hidden="true"><span>−4</span><span>−2</span><span>0</span><span>2</span><span>4</span></div>
-    <small>表示範囲外の裾も確率計算には含める。棒の高さは確率。</small>
-    </figure>`
-}
-
-function limit(s) {
-  const n = Number(s.size)
-  const { rows, central, binWidth } = standardizedMean(n)
-  return result(
-    percent(central),
-    '区間 −1 < Z ≤ 1 の確率（表示値）',
-    [
-      ['分布', '区間の確率'],
-      [`有限標本 n＝${n}`, percent(central)],
-      ['標準正規分布', '約68.27%'],
-    ],
-    [
-      `0または1の札を独立に${n}回選ぶ。平均から母平均1/2を引き、平均の標準誤差 (1/2) ÷ √${n} で割る。`,
-      '指定区間の標準化された離散点の確率を合計する。標準正規分布の値は同じ区間での確率で、有限標本の計算には用いていない。',
-    ],
-    histogram(rows, binWidth),
+    plot({ xRange: [1, s.mode === 'iid' ? 64 : 4], yRange: [0, 0.5], xTicks: s.mode === 'iid' ? [1, 16, 32, 48, 64] : [1, 2, 3, 4],
+      yTicks: [0, 0.25, 0.5], xLabel: '標本サイズ', yLabel: '標準誤差',
+      title: '標本を増やしたときの平均のばらつき',
+      note: '金色の点が現在の標本サイズ。非復元で4個すべてを選ぶと標準誤差は0。' }, (x, y) =>
+      trace(Array.from({ length: s.mode === 'iid' ? 64 : 4 }, (_, i) => [x(i + 1), y(meanStandardError(i + 1, s.mode))]), 'actual') +
+      dot(x(n), y(se), 'forecast')),
   )
 }
 
@@ -203,5 +169,5 @@ export const samplingLabs = {
   'random-sample': { readout: '2回とも1になる確率', calculate: pair },
   'sampling-distribution': { readout: '標本平均が1になる確率', calculate: sampling },
   'standard-error': { readout: '選んだ方法での標準誤差', calculate: standardError },
-  'central-limit-theorem': { readout: '区間 −1 < Z ≤ 1 の確率', calculate: limit },
+  'central-limit-theorem': { readout: '−1 < Z ≤ 1 に入った割合', calculate: meanResult },
 }

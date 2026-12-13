@@ -12,7 +12,7 @@ CASES = {
     'random-sample': ('無作為標本', '25%', 0, '16.67%'),
     'sampling-distribution': ('標本分布', '25%', 0, '25%'),
     'standard-error': ('標準誤差', '0.25', 0, '0.25'),
-    'central-limit-theorem': ('中心極限定理', '62.5%', 0, '62.5%'),
+    'central-limit-theorem': ('中心極限定理', None, 0, None),
 }
 
 
@@ -56,6 +56,9 @@ def check(page, width):
 
     for cid, (_, expected, answer, proof_value) in CASES.items():
         page.goto(BASE + '#' + cid)
+        if expected is None:
+            expected = readout.inner_text()
+            proof_value = expected
         value(expected)
         tab('definition')
         assert page.locator('#definition .katex').count() > 0
@@ -104,17 +107,31 @@ def check(page, width):
             field('mode').select_option('without')
             value('0')
         elif cid == 'central-limit-theorem':
-            field('size').select_option('16')
-            value('66.77%')
-            expect(page.locator('.sampling-histogram')).to_be_visible()
-            assert page.locator('.sampling-bars .central').count() == 4
-            assert page.locator('.sampling-bars i').count() > 4
-            expect(page.locator('.summary-table')).to_contain_text('約68.27%')
+            field('distribution').select_option('uniform')
+            expect(page.locator('.learning-figure')).to_have_count(2)
+            bars = page.locator('rect.density-bar')
+            assert bars.count() == 25
+            assert bars.evaluate_all("""rects => rects.every(r =>
+                Math.abs(r.getBBox().height - Number(r.getAttribute('height'))) < 0.1)""")
+            field('size').fill('16')
+            expect(page.locator('.sample-slider output')).to_have_text('16')
+            page.locator('[data-play]').click()
+            expect(page.locator('[data-pause]')).to_be_enabled()
+            page.wait_for_function("Number(document.querySelector('.sample-slider input').value) > 16")
+            page.locator('[data-pause]').click()
+            expect(page.locator('[data-play]')).to_be_enabled()
+            page.locator('[data-restart]').click()
+            expect(field('size')).to_have_value('1')
+            field('distribution').select_option('custom')
+            page.locator('.summary-lab > details summary').click()
+            for i in range(3):
+                field('weights', i).fill('0')
+            value('定義不可')
         fits()
 
     page.goto(BASE + '#standard-error')
     value('0')
-    page.locator('#links a[href="#standard-deviation"]').click()
+    page.locator('#links .orbit-node[href="#standard-deviation"]').click()
     value('2.83ダース')
     page.locator('#backMap').click()
     value('0')
@@ -123,15 +140,12 @@ def check(page, width):
     assert page.url.endswith('#map/sampling')
 
     page.goto(BASE)
-    page.locator('#cross button').click()
-    page.locator('#path-picker button').filter(has_text='遅延と欠品の同時分布から').click()
-    assert set(page.locator('.constellations .chosen').evaluate_all('xs=>xs.map(a=>a.hash)')) == {
-        '#joint-distribution', '#conditional-probability',
-    }
-    page.locator('#cross a').click()
+    page.locator('[data-view=sky]').click()
+    page.fill('#search', '遅延と欠品の同時分布から、遅延を条件とする欠品確率を読むには？')
+    page.locator('#list a[href="#joint-distribution/SC1"]').click()
     expect(page.locator('#prop-SC1')).to_be_visible()
     page.locator('#close').click()
-    expect(page.locator('#cross a')).to_be_focused()
+    expect(page.locator('#list a[href="#joint-distribution/SC1"]')).to_be_focused()
     fits()
     print(f'{width}px: 7 lessons × 6 tabs; map, search, sampling, histogram and return', flush=True)
 

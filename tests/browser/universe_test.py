@@ -26,17 +26,16 @@ def check(t, width):
     t.goto(base)
     t.evaluate('document.fonts.ready')
     fits()
-    endpoints = t.locator('.constellations a.index-entry')
-    assert endpoints.count() == 2
-    fields = t.locator('.constellations .domain [data-map]')
-    field_ids = fields.evaluate_all("els=>els.map(e=>e.dataset.map)")
-    assert {'forecasting', 'descriptive', 'aggregation', 'distribution'} <= set(field_ids)
+    endpoints = t.locator('.home-orbit .orbit-node')
+    assert endpoints.count() == 7
+    assert t.locator('.home-orbit .orbit-root').inner_text() == 'データ分析'
+    assert t.locator('#cross,#path-picker').count() == 0
     by_domain = t.locator('#directory .domain a.index-entry').evaluate_all("els=>els.map(e=>e.hash)")
-    assert len(by_domain) == len(set(by_domain)) and len(by_domain) >= 16
-    assert t.locator('#path-picker [data-path]').count() >= len(routes)
+    assert len(by_domain) == len(set(by_domain)) == 39
     for box in endpoints.evaluate_all("els=>els.map(e=>e.getBoundingClientRect().toJSON())"):
         assert min(box['width'], box['height']) >= 44
-    first = '.constellations a[href="#mae"]'
+    click('.home-orbit [data-map=forecasting]')
+    first = '#sky a[href="#mae"]'
     click(first)
     assert t.inner_text('#value') == '6.67 個',t.inner_text('#value')
     click('#edit summary')
@@ -45,16 +44,8 @@ def check(t, width):
     t.keyboard.press('Escape')
     closed()
     assert t.locator(first + ':focus').count()
-    click('#cross button')
-    fits()
-    t.keyboard.press('Escape')
-    t.wait_for_selector('#path-picker',state='hidden')
-    for i in (range(7,-1,-1) if width == 1363 else [2,0]):
-        click('#cross button')
-        click('[data-path="'+str(i)+'"]')
-        assert t.locator('.constellations .chosen').count() == 2
-        assert t.get_attribute('#cross a','href') == '#'+routes[i]
-    click('#cross a')
+    t.fill('#search','全商品に同じ数を予測。ずれの大きさの平均を最小にするには？')
+    click('#list a[href="#mae/A4"]')
     assert t.url.endswith('#mae/A4')
     click('#prop-A4 [data-copy]')
     assert t.inner_text('#series .readout') == '40 個'
@@ -65,7 +56,8 @@ def check(t, width):
     assert t.locator('#edit input').first.input_value() == '23' and t.input_value('#axis') == 'auto'
     click('#close')
     closed()
-    assert t.locator('#cross a:focus').count()
+    assert t.locator('#list a[href="#mae/A4"]:focus').count()
+    click('#themes a')
     click('[data-view=list]')
     fits()
     dest = '.index-entry[href="#variance"]'
@@ -92,7 +84,7 @@ def check(t, width):
     t.press('#search','Escape')
     assert t.is_visible('#directory')
     click('[data-view=sky]')
-    click('.constellations [data-map=forecasting]')
+    click('.home-orbit [data-map=forecasting]')
     assert t.url.endswith('#map/forecasting') and t.locator('.node').count()==6
     fits()
     t.select_option('#field','descriptive')
@@ -109,7 +101,7 @@ def check(t, width):
     click('#themes a')
     endpoints.first.wait_for()
     assert t.url == base, t.url
-    click('.constellations [data-map=descriptive]')
+    click('.home-orbit [data-map=descriptive]')
     t.go_back()
     endpoints.first.wait_for()
     fits()

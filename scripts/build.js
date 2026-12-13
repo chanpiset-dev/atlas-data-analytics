@@ -30,6 +30,7 @@ const styles = [
   'series',
   'responsive',
   'universe',
+  'learning',
 ]
 writeFileSync(
   resolve(output, 'style.css'),

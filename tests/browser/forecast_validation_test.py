@@ -80,6 +80,7 @@ def check(page, width):
         exercise.locator('button').nth(answer).click()
         expect(exercise.locator('[role=status]')).to_contain_text('○ 正解')
         tab('lab')
+        expect(page.locator('.learning-figure')).to_be_visible()
 
         if cid == 'naive-forecast':
             field('period').select_option('2')
@@ -92,6 +93,7 @@ def check(page, width):
             field('period').select_option('6')
             value('定義不可')
         elif cid == 'chronological-split':
+            page.locator('.summary-result details summary').click()
             assert page.locator('.summary-table tbody tr').all_inner_texts() == [
                 '第7週の販促計画	第5週	可能', '第7週の確定販売数	第7週	不可',
             ]
@@ -117,6 +119,7 @@ def check(page, width):
             value('20個')
             field('percentile').fill('51')
             value('30個')
+            page.locator('.summary-lab > details summary').click()
             for i in range(4):
                 field('weights', i).fill('0')
             value('定義不可')
@@ -129,6 +132,7 @@ def check(page, width):
             expect(page.locator('.summary-table tbody tr').first).to_contain_text('内')
             field('example').select_option('wide')
             value('66.67%')
+            page.locator('.summary-lab > details summary').click()
             field('lower').fill('15')
             value('定義不可')
         elif cid == 'interval-score':
@@ -143,7 +147,7 @@ def check(page, width):
     field('example').select_option('seasonal')
     field('period').select_option('2')
     value('2.17')
-    page.locator('#links a[href="#mae"]').click()
+    page.locator('#links .related a[href="#mae"]').click()
     expect(page.locator('#value')).to_have_text('6.67 個')
     page.locator('#backMap').click()
     value('2.17')
@@ -152,15 +156,12 @@ def check(page, width):
     assert page.url.endswith('#map/forecast-validation')
 
     page.goto(BASE)
-    page.locator('#cross button').click()
-    page.locator('#path-picker button').filter(has_text='何を訓練期間から求める').click()
-    assert set(page.locator('.constellations .chosen').evaluate_all('xs=>xs.map(a=>a.hash)')) == {
-        '#mase', '#mae',
-    }
-    page.locator('#cross a').click()
+    page.locator('[data-view=sky]').click()
+    page.fill('#search', '評価期間のMAEを尺度で割るとき、何を訓練期間から求める？')
+    page.locator('#list a[href="#mase/FV4"]').click()
     expect(page.locator('#prop-FV4')).to_be_visible()
     page.locator('#close').click()
-    expect(page.locator('#cross a')).to_be_focused()
+    expect(page.locator('#list a[href="#mase/FV4"]')).to_be_focused()
     fits()
     print(f'{width}px: 8 lessons × 6 tabs; origin boundaries, forecasts, scores and return', flush=True)
 

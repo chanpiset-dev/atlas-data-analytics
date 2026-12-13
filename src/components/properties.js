@@ -4,7 +4,7 @@ import { setSection } from '../core/router.js'
 import { byId, properties } from '../core/registry.js'
 import { kinds } from '../../content/glossary/kinds.js'
 import { proofNotation } from '../../content/glossary/symbols.js'
-import { aligned, eq, prose, sub, act, tex } from './formula.js'
+import { aligned, eq, prose, inline, sub, act, tex } from './formula.js'
 import { allocation, signedTrial } from '../experiments/scenarios.js'
 import { metrics, variance } from '../mathematics/metrics.js'
 import { fmt, signed } from '../core/format.js'
@@ -64,12 +64,12 @@ function property(p, k, open) {
  <div class="prop-head">${badge(p)}${p.priority === '深' ? '<small>発展</small>' : ''}</div>
  <h3><button class="prop-title" data-toggle="${id}" aria-controls="body-${id} more-${id}" aria-expanded="${open}">${title}</button></h3>
  <div id="body-${id}" ${open ? '' : 'hidden'}>
- <p class="claim">${claim}</p>
+ <p class="claim">${inline(claim)}</p>
  ${theory}
- ${witness ? `<p class="witness">${p.example}</p>` : ''}
+ ${witness ? `<p class="witness">${inline(p.example)}</p>` : ''}
  </div></div>
  <div id="more-${id}" class="support" ${open ? '' : 'hidden'}>
- ${witness ? '' : `<div class="observation"><b>${p.demo ? '実験' : '例'}</b>${p.example}</div>`}
+ ${witness ? '' : `<div class="observation"><b>${p.demo ? '実験' : '例'}</b>${inline(p.example)}</div>`}
  ${preview}
  ${p.compare ? '<button class="jump" data-go="use">モデルの選び方を比較する →</button>' : ''}
  <div class="actions">${(p.tests || []).map((args) => act(...args)).join('')}</div>
@@ -77,7 +77,7 @@ function property(p, k, open) {
  ${p.series ? `<button class="jump" data-series="${p.series}">例を動かす →</button>` : ''}
  <details class="derive"><summary aria-label="${kinds[type][2]}　${title}">${p.demo ? 'なぜ？　数式と証明を見る' : kinds[type][2]}</summary>
  ${p.demo ? (p.intuition ? prose(p.intuition) : '') + notation + '<div class="dispersion"></div>' : ''}
- ${byId.get(k).theme === 'descriptive' ? (id === 'L1' ? prose(tex`件数を正の整数 @n@、番号を @i@ とする。@\sum_i@ は全件の和。`) : '') : !p.notation && p.proof.some((s) => s.includes('@') || s.includes('\\sum')) ? note(p) : ''}
+ ${byId.get(k).experiment === 'summary' ? '' : byId.get(k).theme === 'descriptive' ? (id === 'L1' ? prose(tex`件数を正の整数 @n@、番号を @i@ とする。@\sum_i@ は全件の和。`) : '') : !p.notation && p.proof.some((s) => s.includes('@') || s.includes('\\sum')) ? note(p) : ''}
  ${source}${proofSteps(p.proof)}${links}
  </details>
  ${consequence}

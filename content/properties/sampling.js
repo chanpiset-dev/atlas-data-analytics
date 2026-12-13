@@ -98,7 +98,9 @@ export const samplingProperties = [
     level: '中',
     title: '独立な標本平均の分散は母分散を標本サイズで割った値',
     claim:
-      '有限分散を持つ独立同分布の標本では、標本平均の分散は母分散の1/n、標準誤差は母標準偏差の1/√nになる。',
+      '有限分散を持つ独立同分布の標本では、平均の分散を求める際に母分散を件数で割る。標準誤差はその非負の平方根。',
+    statementSymbols: t`母分散を @\sigma^2@、標本サイズを @n@、標本平均を @\bar X_n@ とする。@\operatorname{SE}@ は標準誤差、@\operatorname{Var}@ は分散。`,
+    formula: t`\operatorname{Var}(\bar X_n)=\frac{\sigma^2}{n},\qquad \operatorname{SE}(\bar X_n)=\frac{\sigma}{\sqrt n}`,
     example: '母標準偏差が1/2で独立な4回抽出なら、平均の標準誤差は1/4。',
     series: 'iid',
     from: 'SC5',
@@ -120,7 +122,9 @@ export const samplingProperties = [
     title: '独立同分布の標本平均に対する中心極限定理',
     claim:
       '独立同分布で正かつ有限の分散を持つ標本の平均を、母平均と標準誤差で標準化する。標本サイズを無限に大きくすると、その分布関数は各実数で標準正規分布の分布関数へ収束する。',
-    example: '0・1の等確率の独立抽出4回では、−1 < Z ≤ 1 の確率は10/16。',
+    statementSymbols: t`@X_1,X_2,\ldots@ は平均 @\mu@、分散 @0<\sigma^2<\infty@ の独立同分布の観測。最初の @n@ 件の算術平均を @\bar X_n@ とする。@\Phi(z)@ は標準正規分布で @z@ 以下となる確率。`,
+    formula: t`\lim_{n\to\infty}P\!\left(\frac{\bar X_n-\mu}{\sigma/\sqrt n}\le z\right)=\Phi(z)\quad(z\in\mathbb R)`,
+    example: '指数分布を選び、標本サイズを増やす。個々の観測が右に偏ったままでも、標準化した平均の分布は左右対称な形に近づく。',
     series: 'small',
     from: 'SC6',
     proof: [
@@ -131,7 +135,7 @@ export const samplingProperties = [
       t`独立性から @Z_n@ の特性関数は @\phi(t/\sqrt n)^n@。固定した @t@ について @\left(1-t^2/(2n)+o(1/n)\right)^n\to e^{-t^2/2}@。`,
       '右辺は標準正規分布の特性関数。レヴィの連続性定理により分布収束が従う。標準正規分布の分布関数は連続なので、すべての実数で分布関数が収束する。',
       ':有限標本との区別',
-      '実験の棒は、0・1の有限標本に対して組合せから直接求めた離散確率。実験の表示値だけから一般の定理は導けない。',
+      '実験の棒は、選択した母集団から独立に抽出して計算した標本平均のヒストグラム。正規曲線は別に描いた参照線で、棒の生成には使わない。有限のシミュレーションは近似の様子を示す。',
     ],
   },
 ]

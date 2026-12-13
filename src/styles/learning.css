@@ -1,0 +1,82 @@
+.orbit-map { position: relative; isolation: isolate; margin-inline: auto; }
+.home-orbit { width: min(100%, 1100px); height: clamp(435px, 70vh, 740px); }
+.orbit-map > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.orbit-guide, .orbit-spoke { fill: none; vector-effect: non-scaling-stroke; }
+.orbit-guide { stroke: #7599bc55; stroke-dasharray: 2 8; }
+.orbit-spoke { stroke: #81afcf88; stroke-width: 1.2; }
+.orbit-root, .orbit-node { position: absolute; }
+.orbit-root {
+  left: 50%; top: 50%; transform: translate(-50%, -50%);
+  display: grid; place-items: center; text-align: center;
+  width: clamp(82px, 16vw, 142px); aspect-ratio: 1;
+  border: 1px solid #7ed6ca; border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, #214456, #10233a 74%);
+  box-shadow: 0 0 25px #7ed6ca33, inset 0 0 18px #7ed6ca22;
+  padding: 8px; overflow-wrap: anywhere; font-size: clamp(13px, 2vw, 22px);
+}
+.orbit-node {
+  --star: clamp(45px, 7vw, 75px);
+  left: var(--x); top: var(--y); transform: translate(-50%, calc(var(--star) / -2));
+  display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 2px; width: min(126px, 30%);
+  color: #f0f6ff; text-align: center; line-height: 1.34; min-height: 44px; border-radius: 9px;
+}
+.orbit-node b, .orbit-node small { max-width: 100%; min-width: 0; white-space: normal; background: #0c192c; padding: 1px 3px; border-radius: 4px; }
+.orbit-node b { font-size: clamp(12px, 2vw, 17px); overflow-wrap: anywhere; }
+.orbit-node small { font-size: 11px; }
+.orbit-star {
+  width: var(--star); aspect-ratio: 1; border: 1px solid var(--c); border-radius: 50%;
+  display: grid; place-items: center; color: var(--c);
+  background: radial-gradient(circle, color-mix(in srgb, var(--c) 24%, #14253c), #112035 73%);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--c) 32%, transparent);
+  font-size: clamp(17px, 3vw, 27px);
+}
+.orbit-node:is(:hover,:focus-visible) .orbit-star { background: #294663; }
+.concept-orbit { width: min(100%, 540px); height: 310px; margin-block: 10px; }
+#links .concept-orbit .orbit-node { --star: 44px; display: grid; gap: 2px; padding: 0; }
+#links .concept-orbit .orbit-node b { margin: 0; color: inherit; white-space: normal; }
+.concept-orbit .orbit-root, .field-root { font-size: 13px; width: 86px; }
+#sky { min-height: 490px; }
+#sky .node { min-width: 44px; }
+#sky .node > b { max-width: 102px; white-space: normal; text-align: center; line-height: 1.22; }
+@media (max-width: 470px) {
+  #sky { --size: 40px !important; min-height: 510px !important; }
+  #sky .node > small { display: none; }
+  #sky .node > b { font-size: 12px; max-width: 83px; }
+  .home-orbit { height: 495px; }
+  .orbit-node { width: 88px; }
+}
+.learning-figure { margin: 12px 0; padding: 10px 12px; background: #0a1729; border-radius: 12px; }
+.learning-figure figcaption { display: grid; gap: 4px; line-height: 1.45; }
+.learning-figure figcaption span { color: var(--muted, #bfd0e7); font-size: 13px; }
+.learning-figure svg { display: block; margin-top: 6px; width: 100%; max-height: 260px; overflow: visible; }
+.learning-figure svg text { fill: #c2d3e9; font-size: 13px; font-family: inherit; }
+.learning-figure svg line, .learning-figure svg polyline { vector-effect: non-scaling-stroke; }
+.learning-figure .grid { stroke: #90aed037; }
+.learning-figure .axis { stroke: #8eacc4; }
+.learning-figure .guide { stroke: #b9acd1; stroke-dasharray: 4 4; }
+.learning-figure .zone { fill: #ad8adb24; }
+.learning-figure circle.actual, .learning-figure .density-bar { fill: #78d9ca; }
+.learning-figure polyline.actual { fill: none; stroke: #78d9ca; stroke-width: 2; }
+.learning-figure circle.observed-future { fill: #c6becf; }
+.learning-figure polyline.observed-future { fill: none; stroke: #c6becf; stroke-dasharray: 5 4; }
+.learning-figure circle.forecast, .learning-figure .outside-dot { fill: #ffd190; }
+.learning-figure .error-mark { stroke: #ffd190; stroke-width: 2.5; }
+.learning-figure .interval { stroke: #bbadf8; stroke-width: 5; }
+.learning-figure polyline.reference { fill: none; stroke: #ffd190; stroke-width: 2; }
+.learning-figure .density-bar { opacity: .75; }
+.summary-result details { margin-top: 12px; }
+.summary-result details summary { cursor: pointer; padding-block: 7px; }
+.playback { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 8px; }
+.playback button { min-height: 44px; padding-inline: 12px; border: 1px solid #516984; border-radius: 8px; }
+.playback button:disabled { opacity: .52; }
+.sample-slider { display: grid; grid-template-columns: 1fr auto; gap: 5px 9px; align-items: center; }
+.sample-slider input { grid-column: 1 / -1; width: 100%; min-height: 36px; }
+.clt-plots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: 9px; }
+.clt-plots figure { margin-block: 8px; }
+.lab-navigation { display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.lab-navigation button { min-height: 44px; padding: 0 8px; color: var(--c, #a5deda); text-decoration: underline; text-underline-offset: 3px; }
+.summary-lab > details { margin-block: 8px; }
+.summary-lab > details summary { min-height: 44px; align-content: center; cursor: pointer; color: #bfd0e7; }
+@media (max-width: 470px) {
+  .clt-plots > figure:last-child { order: -1; }
+}

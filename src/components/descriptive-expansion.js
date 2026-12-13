@@ -270,8 +270,18 @@ export function mountSummary() {
   const root = document.querySelector('#series')
   const worked = document.querySelector('#worked')
   const saved = new Map()
-  let id, key, tab, state
+  let id, key, tab, state, timer
+  function pause() {
+    clearInterval(timer)
+    timer = undefined
+    const play = root.querySelector('[data-play]')
+    if (play) {
+      play.disabled = false
+      root.querySelector('[data-pause]').disabled = true
+    }
+  }
   function example(next) {
+    pause()
     key = next
     state = { grain: 'cell', ...structuredClone(examples[id][key]) }
     mount()
@@ -285,9 +295,11 @@ export function mountSummary() {
       if (tab === 'worked') worked.textContent = '入力欄を確認してください。'
       return
     }
+    const sampleSlider = root.querySelector('.sample-slider output')
+    if (sampleSlider) sampleSlider.value = String(state.size)
     const { readout, calculate } = experiments[id]
     const data = calculate(state, id)
-    result.innerHTML = `<div class="row"><b>${readout}</b><strong class="readout" role="status">${data.value}</strong></div>${table(data)}${data.figure ?? ''}`
+    result.innerHTML = `${data.figure ?? ''}<div class="row"><b>${readout}</b><strong class="readout" role="status">${data.value}</strong></div>${data.value === '定義不可' ? prose(data.steps.at(-1)) : ''}${data.figure ? `<details><summary>数値で確認する</summary>${table(data)}</details>` : table(data)}`
     if (tab === 'worked')
       worked.innerHTML =
         sub('今のデータで計算する') +
@@ -298,17 +310,18 @@ export function mountSummary() {
 
   function mount() {
     if (root.hidden) return
-    root.innerHTML = `<div class="box summary-lab"><small>${state.name}</small>
-      <div class="presets">${select(
+    const presets = id === 'central-limit-theorem' ? '' : `<div class="presets">${select(
         'データの例',
         'example',
         key,
         Object.fromEntries(Object.entries(examples[id]).map(([k, v]) => [k, v.name])),
       )}
-        <button class="reset">↺ 初期値</button></div>
-      ${fields(state, id)}<div class="summary-result"></div>
+        <button class="reset">↺ 初期値</button></div>`
+    root.innerHTML = `<div class="box summary-lab">
+      ${presets}${fields(state, id)}<div class="summary-result"></div>
       <button class="action" data-go="${tab === 'lab' ? 'worked' : 'lab'}">${tab === 'lab' ? '今の値で計算する →' : '実験に戻る →'}</button></div>`
-    root.querySelector('.reset').onclick = () => {
+    const reset = root.querySelector('.reset')
+    if (reset) reset.onclick = () => {
       example(key)
       root.querySelector('.reset').focus()
     }
@@ -318,6 +331,20 @@ export function mountSummary() {
         if (field === 'example') {
           example(control.value)
           root.querySelector('[data-field="example"]').focus()
+          return
+        }
+        if (field === 'distribution') {
+          pause()
+          state.distribution = control.value
+          mount()
+          root.querySelector('[data-field="distribution"]').focus()
+          return
+        }
+        if (id === 'standard-error' && field === 'mode') {
+          state.mode = control.value
+          if (state.mode === 'without') state.size = Math.min(4, Number(state.size))
+          mount()
+          root.querySelector('[data-field="mode"]').focus()
           return
         }
         const value =
@@ -331,10 +358,32 @@ export function mountSummary() {
         render()
       }
     }
+    const play = root.querySelector('[data-play]')
+    if (play) {
+      const slider = root.querySelector('[data-field="size"]')
+      const update = (n) => {
+        state.size = n
+        slider.value = n
+        render()
+      }
+      play.onclick = () => {
+        if (timer) return
+        if (state.size >= Number(slider.max)) update(1)
+        play.disabled = true
+        root.querySelector('[data-pause]').disabled = false
+        timer = setInterval(() => {
+          update(Number(state.size) + 1)
+          if (state.size >= Number(slider.max)) pause()
+        }, 130)
+      }
+      root.querySelector('[data-pause]').onclick = pause
+      root.querySelector('[data-restart]').onclick = () => { pause(); update(1) }
+    }
     render()
   }
 
   return {
+    pause,
     show(next, section, enter) {
       if (enter && id) saved.set(id, this.snapshot())
       if (enter) {

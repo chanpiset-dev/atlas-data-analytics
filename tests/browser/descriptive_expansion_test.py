@@ -139,20 +139,12 @@ def check(page, width):
     expect(page.locator('#panel')).to_be_hidden()
     assert page.url.endswith('#map/aggregation')
     page.goto(BASE)
-    for source, target in [('weighted-mean/WT1', 'wape'), ('standard-deviation/SD1', 'variance')]:
-        page.locator('#cross button').click()
-        page.locator('#path-picker button').filter(
-            has_text='WAPEでは' if target == 'wape' else 'ダースを個に直す'
-        ).click()
-        source_id = source.split('/')[0]
-        assert set(page.locator('.constellations .chosen').evaluate_all('xs=>xs.map(a=>a.hash)')) == {
-            '#' + source_id, '#' + target,
-        }
-        expect(page.locator('#cross a')).to_have_attribute('href', '#' + source)
-        page.locator('#cross a').click()
-        expect(page.locator('#prop-' + source.split('/')[1])).to_be_visible()
-        page.locator('#close').click()
-        expect(page.locator('#cross a')).to_be_focused()
+    page.locator('[data-view=sky]').click()
+    page.fill('#search', 'WAPEでは、販売実績が大きい商品をどう重く見る？')
+    page.locator('#list a[href="#weighted-mean/WT1"]').click()
+    expect(page.locator('#prop-WT1')).to_be_visible()
+    page.locator('#close').click()
+    expect(page.locator('#list a[href="#weighted-mean/WT1"]')).to_be_focused()
     fits()
     print(f'{width}px: 7 concepts × 6 tabs, calculations, questions, routes and focus bounds', flush=True)
 

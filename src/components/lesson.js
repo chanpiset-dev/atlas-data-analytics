@@ -1,4 +1,6 @@
-import { tex, eq, prose, title, sub, act } from './formula.js'
+import { applicationDecisions } from '../../content/concepts/application-decisions.js'
+import { timeline } from '../visualizations/learning.js'
+import { tex, eq, prose, title, sub, act, inline } from './formula.js'
 import { notation, average } from '../../content/concepts/descriptive/index.js'
 import { byId } from '../core/registry.js'
 import { modelTable, mountModels, costTable, mountCosts } from './application.js'
@@ -56,24 +58,31 @@ export function definition(k) {
 }
 export function practice(k) {
   const { goal, example, reading, limit, preset, comparison } = byId.get(k).application
+  const [comparisonPoint, decision] = applicationDecisions[k]
+  const use = sub('何を比べるか') + prose(comparisonPoint) + sub('判断にどう使うか') + prose(decision)
   if (byId.get(k).theme === 'descriptive' || byId.get(k).experiment === 'summary')
     return (
       title(goal) +
       prose(example) +
       sub('どう読み取るか') +
       prose(reading) +
-      sub('判断の前に') +
+      use + sub('判断の前に') +
       prose(limit) +
       `<button class="action" data-series="${preset}">事例を試す →</button>`
     )
   return (
     title(goal) +
     prose(example) +
+    (k === 'error' ? timeline([71, 82, 77, 87, 91, 80], {
+      split: 5, forecasts: [{ origin: 5, target: 6, actual: 80, prediction: 100 }],
+      title: '週次販売の予測を検証する',
+      note: '第6週は実績80個、予測100個。販売実績から予測を引くと−20個。'
+    }) : '') +
     (comparison ? modelTable(comparison) : k === 'mae' ? costTable() : '') +
     (comparison
       ? `<details><summary>初期値で${k === 'mape' ? 'Model X を選ぶ決め手は、どちらの商品の誤差率？' : 'Model Y を選ぶ決め手は、どちらの商品の修正数？'}</summary>${prose(reading)}</details><a class="action" href="#${k === 'mape' ? 'wape' : 'mape'}/use">同じ予測を${k === 'mape' ? 'WAPE' : 'MAPE'}で見る →</a>`
       : sub(k === 'mae' ? '差が生まれる条件' : 'どう読み取るか') + prose(reading)) +
-    sub('判断の前に') +
+    use + sub('判断の前に') +
     prose(limit) +
     (comparison
       ? ''
@@ -96,7 +105,7 @@ export function teach(k) {
     [c.quiz, c.challenge]
       .map(
         ({ prompt, choices }, i) =>
-          `<section class="exercise"><h3>${i + 1}　${prompt}</h3>${choices.map((o) => '<button>' + o + '</button>').join('')}<p role="status"></p></section>`,
+          `<section class="exercise"><h3>${i + 1}　${inline(prompt)}</h3>${choices.map((o) => '<button>' + inline(o) + '</button>').join('')}<p role="status"></p></section>`,
       )
       .join('')
   $('#quiz')
@@ -119,8 +128,8 @@ export function teach(k) {
               status.innerHTML =
                 badge +
                 '<span>' +
-                (correct ? '' : '答えは「' + choices[answer] + '」。') +
-                why +
+                (correct ? '' : '答えは「' + inline(choices[answer]) + '」。') +
+                inline(why) +
                 '</span>' +
                 explore
             }
@@ -128,7 +137,7 @@ export function teach(k) {
             status.innerHTML =
               badge +
               '<span>ヒント　' +
-              hint +
+              inline(hint) +
               '</span><button class="retry">もう一度</button><button class="explain">解説を見る</button>'
             status.querySelector('.retry').onclick = () => {
               buttons.forEach((b) => b.removeAttribute('aria-pressed'))

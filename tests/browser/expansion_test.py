@@ -107,7 +107,7 @@ def check(t,w):
     click('#edit summary')
     t.locator('#edit input').first.fill('23')
     t.select_option('#axis','auto')
-    click('#links a[href="#median"]')
+    click('#links a[data-copy][href="#median"]')
     assert fields()==[23,40,100]
     t.locator('.series-fields input').first.fill('99')
     click('#backMap')

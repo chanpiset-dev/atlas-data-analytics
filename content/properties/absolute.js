@@ -117,6 +117,8 @@ export const absoluteProperties = [
     example: '実績10、40、100個。予測40ならMAEは30個、予測50なら約33.33個。',
     claim:
       '全商品に共通の実数を予測する場合、MAEを最小にするのは実績の中央値。偶数件なら中央2値を両端とする閉区間の全点が最適。商品ごとに異なる予測を許す場合は対象外。',
+    statementSymbols: t`@q@ は共通予測、@m_-@ と @m_+@ は昇順で中央の2値。奇数件では両方とも中央の1値。@\arg\min@ は最小にする予測値の集合を表す。`,
+    formula: t`\operatorname*{arg\,min}_{q\in\mathbb R}\mathrm{MAE}(q)=[m_-,m_+]`,
     proof: [
       '予測を @q@ とし、小さい順に並べた実績の両端から組を作る。組の小さい値を @u@、大きい値を @v@ とする。',
       t`=|u-q|+|v-q|\ge v-u`,
@@ -205,6 +207,8 @@ export const absoluteProperties = [
     title: 'RMSEを最小にする共通予測',
     example: '実績10、40、100個。共通予測40なら約38.73個、50なら約37.42個。',
     claim: '全商品に一つの実数を予測するとき、RMSEは実績の平均で一意に最小になる。',
+    statementSymbols: t`@q@ は共通予測、@\bar y@ は実績の算術平均。@\arg\min@ は最小にする予測値の集合を表す。`,
+    formula: t`\operatorname*{arg\,min}_{q\in\mathbb R}\mathrm{RMSE}(q)=\{\bar y\}`,
     proof: [
       t`共通予測を @q@、実績の平均を @\bar y@ とする。平均との差の和は0。`,
       t`=\sum_i(y_i-\bar y)=0`,

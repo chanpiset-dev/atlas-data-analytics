@@ -27,7 +27,7 @@ def benchmark(browser, document, width, height):
       const search = document.querySelector('#search');
       const list = document.querySelector('#list');
       const catalog = document.querySelectorAll('#directory .index-entry').length;
-      const sky = document.querySelectorAll('.constellations .star,.constellations a.index-entry').length;
+      const sky = document.querySelectorAll('.home-orbit .orbit-node,.constellations .star,.constellations a.index-entry').length;
       const durations = [];
       let hits = {};
       for (let i = 0; i < 11; i++) {

@@ -11,10 +11,9 @@ function typeset(source, displayMode = false) {
   })
 }
 const eq = (s) => '<div class="eq">' + typeset(s, true) + '</div>'
-const prose = (s) =>
-  '<p>' +
+const inline = (s, glossary = false) =>
   s.replace(/@([^@]+)@/g, (_, v) =>
-    symbolNames[v]
+    glossary && symbolNames[v]
       ? '<button class="symbol" type="button" aria-label="' +
         symbolNames[v] +
         '" data-gloss="' +
@@ -23,8 +22,8 @@ const prose = (s) =>
         typeset(v) +
         '</button>'
       : typeset(v),
-  ) +
-  '</p>'
+  )
+const prose = (s) => '<p>' + inline(s, true) + '</p>'
 const title = (s) => '<h3>' + s + '</h3>'
 const sub = (s) => '<h4>' + s + '</h4>'
 const act = (id, s) => '<button class="action" data-try="' + id + '">' + s + ' →</button>'
@@ -34,4 +33,4 @@ export function aligned(left, rows) {
     tex`\begin{aligned}${left}${rows.map((row) => '&' + row).join(tex`\\[.45em]`)}\end{aligned}`,
   )
 }
-export { typeset, tex, eq, prose, title, sub, act }
+export { typeset, tex, eq, prose, inline, title, sub, act }

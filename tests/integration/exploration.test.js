@@ -7,6 +7,7 @@ import { samplingPaths } from '../../content/relations/sampling.js'
 import { probabilityPaths } from '../../content/relations/probability.js'
 import { expansionPaths } from '../../content/relations/descriptive-expansion.js'
 import { byId, lessons, properties, themeOf } from '../../src/core/registry.js'
+import { orbit } from '../../src/atlas/constellation.js'
 import { overviewIndex } from '../../src/atlas/universe.js'
 import { themes } from '../../src/atlas/layout.js'
 import { searchResults } from '../../src/atlas/search.js'
@@ -50,9 +51,8 @@ test('Exact names, aliases, everyday language and shared properties', () => {
 })
 
 test('Real catalog, legacy placement and a synthetic 8-field index with 300 IDs', () => {
-  const actual = overviewIndex(lessons, themes, paths[0])
-  assert.deepEqual(actual.visible, [paths[0].from, paths[0].target])
-  const actualIds = actual.fields.flatMap(([id, f]) => {
+  const actual = overviewIndex(lessons, themes)
+  const actualIds = actual.flatMap(([id, f]) => {
     assert.deepEqual(new Set(f.ids), new Set(Object.keys(themes[id].layout)))
     return f.ids
   })
@@ -60,14 +60,15 @@ test('Real catalog, legacy placement and a synthetic 8-field index with 300 IDs'
   assert.deepEqual(new Set(actualIds), new Set(lessons.map((c) => c.id)))
   const { forecasting, descriptive } = themes
   const legacy = lessons.filter((c) => ['forecasting', 'descriptive'].includes(themeOf(c.id)))
-  const previouslyPlaced = overviewIndex(legacy, { forecasting, descriptive }, paths[0])
-  assert.equal(previouslyPlaced.visible.length, 9)
-  assert.deepEqual(previouslyPlaced.fields.map(([, f]) => f.ids.length), [6, 3])
+  const previouslyPlaced = overviewIndex(legacy, { forecasting, descriptive })
+  assert.deepEqual(previouslyPlaced.map(([, f]) => f.ids.length), [6, 3])
   const fields = Object.fromEntries(Array.from({ length: 8 }, (_, i) => ['f' + i, {}]))
   const mock = Array.from({ length: 300 }, (_, i) => ({ theme: 'f' + (i % 8), id: 'c' + i }))
-  const index = overviewIndex([...mock, mock[0]], fields, { from: 'c10', target: 'c299' })
-  assert.deepEqual(index.visible, ['c10', 'c299'])
-  const all = index.fields.flatMap(([, f]) => f.ids)
+  const index = overviewIndex([...mock, mock[0]], fields)
+  const positions = Object.values(orbit(index.map(([id]) => id)))
+  assert.equal(positions.length, 8)
+  assert.ok(positions.every(({ x, y }) => x > 0 && x < 100 && y > 0 && y < 100))
+  const all = index.flatMap(([, f]) => f.ids)
   assert.equal(all.length, 300)
   assert.deepEqual(new Set(all), new Set(mock.map((c) => c.id)))
 })

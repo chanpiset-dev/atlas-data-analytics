@@ -1,3 +1,4 @@
+import { fieldOrbit, spokes } from './constellation.js'
 import { createUniverse } from './universe.js'
 import { searchResults } from './search.js'
 import { lessons, relations, themeOf } from '../core/registry.js'
@@ -78,7 +79,8 @@ export function mountMap() {
     // Only render this map's nodes and edges, even if the catalog grows.
     const visible = lessons.filter((c) => layout[c.id])
     const links = relations.filter((r) => layout[r.from] && layout[r.to])
-    const concepts = visible.map((c) => ({ ...c, ...layout[c.id] }))
+    const points = fieldOrbit(visible.map((c) => c.id))
+    const concepts = visible.map((c) => ({ ...c, ...layout[c.id], ...points[c.id] }))
     let current
     const sky = $('#sky'),
       list = $('#list'),
@@ -86,19 +88,20 @@ export function mountMap() {
 
     sky.innerHTML =
       '<svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" stroke="#597995" stroke-width=".22">' +
+      spokes(points) +
       links
         .map(({ from: a, to: b, kind }) => {
-          const p = layout[a],
-            q = layout[b]
+          const p = points[a],
+            q = points[b]
           const line = `M${p.x} ${p.y} L${q.x} ${q.y}`
           return `<path class="edge t${kinds.indexOf(kind)}" d="${line}"/><path class="hit" d="${line}"/>`
         })
         .join('') +
-      '</svg>' +
+      '</svg><div class="orbit-root field-root"><b>' + themes[theme].label + '</b></div>' +
       concepts
         .map(
           (c) =>
-            `<a href="#${c.id}" class="node" style="left:${c.x}%;top:${c.y}%;--c:${c.color}" title="${c.q}"><span class="orb"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">${'<path d="' + c.path + '"/>'}</svg></span><b>${c.key}</b><small>${c.label}</small></a>`,
+            `<a href="#${c.id}" class="node" style="left:${c.x}%;top:${c.y}%;--c:${c.color}" title="${c.q}"><span class="orb"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">${'<path d="' + c.path + '"/>'}</svg></span><b>${c.key}</b></a>`,
         )
         .join('')
     const scopeLegend = mountLegend(sky, links)

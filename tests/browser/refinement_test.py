@@ -149,7 +149,7 @@ def review(t, width):
         t.click('#returnLab .back-study')
         assert values()==original
     t.click('#prop-R2 [data-try=符号を反転]')
-    t.click('#links a[href="#mae"]')
+    t.click('#links .related a[href="#mae"]')
     t.wait_for_selector('.plot.mae')
     edit(original)
     tab('proof')

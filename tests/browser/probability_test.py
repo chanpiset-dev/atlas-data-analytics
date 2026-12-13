@@ -121,7 +121,7 @@ def check(page, width):
 
     page.goto(BASE + '#expectation')
     value('1円')
-    page.locator('#links a[href="#weighted-mean"]').click()
+    page.locator('#links .related a[href="#weighted-mean"]').click()
     value('70個')
     page.locator('#backMap').click()
     value('1円')
@@ -130,15 +130,12 @@ def check(page, width):
     assert page.url.endswith('#map/probability')
 
     page.goto(BASE)
-    page.locator('#cross button').click()
-    page.locator('#path-picker button').filter(has_text='損益の期待値を求めるとき').click()
-    assert set(page.locator('.constellations .chosen').evaluate_all('xs=>xs.map(a=>a.hash)')) == {
-        '#expectation', '#weighted-mean',
-    }
-    page.locator('#cross a').click()
+    page.locator('[data-view=sky]').click()
+    page.fill('#search', '損益の期待値を求めるとき、加重平均の重みには何を置く？')
+    page.locator('#list a[href="#expectation/PC7"]').click()
     expect(page.locator('#prop-PC7')).to_be_visible()
     page.locator('#close').click()
-    expect(page.locator('#cross a')).to_be_focused()
+    expect(page.locator('#list a[href="#expectation/PC7"]')).to_be_focused()
     fits()
     print(f'{width}px: 8 lessons × 6 tabs; map, search, probabilities, conditions, moments and return', flush=True)
 
