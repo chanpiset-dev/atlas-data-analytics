@@ -35,7 +35,7 @@ with sync_playwright() as p:
         page = browser.new_page(viewport={"width": width, "height": height})
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
-        page.goto(url)
+        page.goto(url+'#map/forecasting')
         page.wait_for_selector(".node")
         capture(page, "atlas")
         for key in ("error", "me", "mae", "rmse", "mape", "wape"):

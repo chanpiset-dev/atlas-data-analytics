@@ -121,7 +121,7 @@ export function mountDrawer(map, lab) {
       $('#edit input:invalid')?.focus()
     }
   })
-  return function show(c, target, link) {
+  return function show(c, target, link, page) {
     const fromSeries = descriptive()
     const returning = link?.id === 'backMap' ? back : null
     const source = link?.dataset.copy
@@ -156,17 +156,20 @@ export function mountDrawer(map, lab) {
     trial = null
     if (c && !current) {
       savedTop = world.scrollTop
-      opener = document.activeElement === document.body ? map.node(c.id) : document.activeElement
+      opener =
+        document.activeElement === document.body ? link || map.node(c.id) : document.activeElement
     }
+    const closing = !!current && !c
     current = c
     document.body.classList.toggle('open', !!c)
     panel.hidden = !c
     layout()
-    map.select(c?.id)
+    map.select(c?.id, page, closing)
     if (!c) {
+      if (!closing) return
       world.scrollTop = savedTop
       if (opener?.isConnected) opener.focus({ preventScroll: true })
-      else if (opener?.matches('a') && !$('#connection').hidden)
+      else if (opener?.matches('a') && $('#connection') && !$('#connection').hidden)
         $('#connection a')?.focus({ preventScroll: true })
       return
     }

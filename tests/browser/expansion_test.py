@@ -9,7 +9,7 @@ def check(t,w):
     t.set_default_timeout(3200)
     errors=[]
     t.on('pageerror',lambda e:errors.append(str(e)))
-    t.goto(base)
+    t.goto(base+'#map/forecasting')
     click=t.tap if w<600 else t.click
     def tab(key):
         click('[data-tab="'+key+'"]')
@@ -28,7 +28,7 @@ def check(t,w):
         assert not bad,(w,t.url,bad)
         assert not t.locator('.katex-error').count()
     assert t.locator('.node').count()==6
-    click('[data-map="descriptive"]')
+    t.select_option('#field','descriptive')
     assert t.locator('.node').count()==3 and t.locator('.edge').count()==3
     fits()
     click('footer .line2')
@@ -95,7 +95,7 @@ def check(t,w):
         fits()
         close()
     print(w,'3 lessons × 6 tabs, scale, input, quiz OK',flush=True)
-    click('[data-map="forecasting"]')
+    t.select_option('#field','forecasting')
     t.fill('#search','中央値')
     click('#list a[href="#median"]')
     assert t.get_attribute('#map','data-theme')=='descriptive'

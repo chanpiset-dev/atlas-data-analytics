@@ -205,7 +205,7 @@ with sync_playwright() as p:
         errors=[]
         t.on("pageerror",lambda e: errors.append(str(e)))
         t.set_default_timeout(5000)
-        t.goto(URL,timeout=60000)
+        t.goto(URL+'#map/forecasting',timeout=60000)
         review(t,w)
         assert not errors,errors
         t.close()

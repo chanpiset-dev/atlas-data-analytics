@@ -2,7 +2,7 @@
 
 [公開版](https://atlas-data-analytics-piset.vercel.app/) · [MAEの性質を開く](https://atlas-data-analytics-piset.vercel.app/#mae/A2) · [開発計画](docs/roadmap.md)
 
-「予測評価」の6概念と「記述統計」の3概念を、地図・問い・検索から探索できます。実績や誤差を別の地図へコピーして調べても、元の予測は変わりません。
+「予測評価」の6概念と「記述統計」の3概念を、星図と一覧から探索できます。分野名で[予測評価](https://atlas-data-analytics-piset.vercel.app/#map/forecasting)や[記述統計](https://atlas-data-analytics-piset.vercel.app/#map/descriptive)の地図、星で概念、分野をつなぐ問いで性質を開きます。検索はどの地図でも全分野が対象です。実績や誤差を別の地図へコピーして調べても、元の予測は変わりません。
 
 [算術平均](https://atlas-data-analytics-piset.vercel.app/#mean) · [中央値](https://atlas-data-analytics-piset.vercel.app/#median) · [分散（記述）](https://atlas-data-analytics-piset.vercel.app/#variance)
 
@@ -65,6 +65,8 @@ npm run test:browser
 既存の Chromium を使う場合は環境変数 CHROMIUM_PATH で実行ファイルを指定できます。[Phase 2.8の検証記録](docs/reviews/phase-2.8-verification.md)
 
 命名・モデル比較・性質の枠・地図の差分検査はビルド後に `python tests/browser/prototype_test.py` を実行します。作業手順は [AGENTS.md](AGENTS.md) を参照してください。
+
+星図・一覧・検索・履歴の検査はビルド後に `python tests/browser/universe_test.py` を実行します。
 
 記述統計と地図間の移動はビルド後に `node --test tests/unit/descriptive.test.js tests/integration/content.test.js` と `python tests/browser/expansion_test.py` で検査できます。
 

@@ -40,6 +40,6 @@ const descriptive = {
 }
 export const layout = { ...forecasting, ...descriptive }
 export const themes = {
-  forecasting: { title: '予測のずれを測る', layout: forecasting },
-  descriptive: { title: 'データを一つの数で表す', layout: descriptive },
+  forecasting: { label: '予測評価', title: '予測のずれを測る', layout: forecasting },
+  descriptive: { label: '記述統計', title: 'データを一つの数で表す', layout: descriptive },
 }

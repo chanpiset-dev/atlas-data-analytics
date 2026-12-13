@@ -6,9 +6,10 @@
 <link rel="stylesheet" href="katex.min.css"><link rel="stylesheet" href="style.css">
 <body><canvas aria-hidden="true"></canvas><div id="world">
 <header><div class="brand"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor"><circle cx="20" cy="20" r="14"/><ellipse cx="20" cy="20" rx="21" ry="6" transform="rotate(-40 20 20)"/><path fill="currentColor" d="M20 10l2 8 7 2-7 2-2 8-2-8-7-2 7-2Z"/></svg>Atlas of Data Analytics</div>
-<input type="search" id="search" aria-label="概念を検索" placeholder="全地図を検索　例：平均、割合"></header>
+<input type="search" id="search" aria-label="全分野を検索" placeholder="全分野を検索　例：大外れ">
+<nav id="view" aria-label="全分野の表示" hidden><button data-view="sky">星図</button><button data-view="list">一覧</button></nav></header>
 <main id="map">
-<div class="row"><nav id="themes" aria-label="テーマ地図を選ぶ"><button data-map="forecasting">予測評価</button><button data-map="descriptive">記述統計</button></nav>
+<div class="row"><nav id="themes" aria-label="現在の地図"><a data-map="home" href="#home">全分野</a><span aria-hidden="true">›</span><select id="field" aria-label="分野を切り替える"></select></nav>
 <nav><button id="graph">地図</button><button id="questions">問いから</button></nav></div><h1></h1>
 <div id="sky"></div><div class="list" id="list"></div>
 <footer aria-label="関係を選ぶ"></footer><aside id="connection" aria-live="polite" hidden></aside>

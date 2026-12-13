@@ -1,4 +1,6 @@
-import { properties, lessons, relations, themeOf } from '../core/registry.js'
+import { createUniverse } from './universe.js'
+import { searchResults } from './search.js'
+import { lessons, relations, themeOf } from '../core/registry.js'
 import { mountLegend } from './legend.js'
 import { themes, layout as positions } from './layout.js'
 import { kinds } from '../../content/relations/forecasting.js'
@@ -28,39 +30,51 @@ export function mountMap() {
   const template = $('#map').cloneNode(true)
   const pages = new Map()
   const search = $('#search')
-  let active,
-    origin,
-    opening = false,
-    queued
+  let active
+  const world = $('#world')
+  search.onkeydown = (e) => {
+    if (e.isComposing) return
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      if (!$('#list').hidden) $('#list a')?.click()
+    }
+    if (e.key === 'Escape' && search.value && !document.body.classList.contains('open')) {
+      e.preventDefault()
+      search.value = ''
+      search.oninput()
+    }
+  }
   function switchTo(theme) {
     if (active === theme) return
-    if (active) pages.get(active).query = search.value
+    if (active) {
+      const page = pages.get(active)
+      page.query = search.value
+      page.top = world.scrollTop
+      if (!document.body.classList.contains('open') && page.root.contains(document.activeElement))
+        page.last = document.activeElement
+    }
     $('#map').replaceWith(pages.get(theme)?.root || template.cloneNode(true))
     active = theme
-    if (!pages.has(theme)) pages.set(theme, create(theme))
+    $('#view').hidden = theme !== 'home'
+    world.classList.toggle('overview', theme === 'home')
+    if (!pages.has(theme)) {
+      search.value = ''
+      pages.set(theme, theme === 'home' ? createUniverse($('#map'), search) : create(theme))
+    }
     const page = pages.get(theme)
     search.value = page.query
     search.oninput = page.input
-    $('#world').scrollTop = 0
+    world.scrollTop = page.top || 0
   }
   function create(theme) {
     const layout = themes[theme].layout
     const root = $('#map')
     root.dataset.theme = theme
     $('h1').textContent = themes[theme].title
-    for (const b of root.querySelectorAll('[data-map]')) {
-      b.setAttribute('aria-pressed', b.dataset.map === theme)
-      b.onclick = () => {
-        if (b.dataset.map === active) return
-        if (opening) {
-          queued = b.dataset.map
-          $('#close').click()
-        } else {
-          switchTo(b.dataset.map)
-          $('#themes [aria-pressed=true]').focus({ preventScroll: true })
-        }
-      }
-    }
+    $('#field').innerHTML = Object.entries(themes)
+      .map(([id, t]) => `<option value="${id}">${t.label}</option>`)
+      .join('')
+    $('#field').value = theme
     // Only render this map's nodes and edges, even if the catalog grows.
     const visible = lessons.filter((c) => layout[c.id])
     const links = relations.filter((r) => layout[r.from] && layout[r.to])
@@ -100,74 +114,25 @@ export function mountMap() {
         return
       }
       const term = search.value.normalize('NFKC').trim().toLowerCase()
-      const results = (term ? lessons : concepts)
-        .filter((c) =>
-          [c.key, c.label, c.q, c.intro, c.tags, c.id]
-            .join(' ')
-            .normalize('NFKC')
-            .toLowerCase()
-            .includes(term),
-        )
-        .sort(
-          (a, b) =>
-            Number(
-              [b.id, b.key, b.label, b.id === 'mean' ? '平均' : b.id].some(
-                (x) => x.toLowerCase() === term,
-              ),
-            ) -
-            Number(
-              [a.id, a.key, a.label, a.id === 'mean' ? '平均' : a.id].some(
-                (x) => x.toLowerCase() === term,
-              ),
-            ),
-        )
+      if (term) {
+        list.innerHTML = searchResults(term)
+        return
+      }
+      const results = concepts
         .map(
           (c) =>
             `<a href="#${c.id}" style="--c:${c.color || positions[c.id]?.color || 'var(--mint)'}"><b>${c.key}</b>${c.q}</a>`,
         )
         .join('')
-      const seen = new Set()
-      const matches = term
-        ? lessons
-            .flatMap((c) =>
-              c.properties.map((id) => {
-                const p = properties.get(id)
-                if (
-                  seen.has(id) ||
-                  ![p.title, p.aliases || ''].some((s) =>
-                    s.normalize('NFKC').toLowerCase().includes(term),
-                  )
-                )
-                  return ''
-                seen.add(id)
-                return `<a href="#${c.id}/${id}" style="--c:${c.color || positions[c.id]?.color || 'var(--mint)'}"><b>${c.key}</b>${p.title}</a>`
-              }),
-            )
-            .join('')
-        : ''
-      const related = (term ? relations : links).filter(
-        (r) => !term || [r.question, r.summary, r.kind].some((s) => s.toLowerCase().includes(term)),
-      )
       list.innerHTML =
-        results + (matches ? '<h3>性質から探す</h3>' + matches : '') ||
-        '該当なし。「割合」「ゼロ」などで検索できます。'
-      if (related.length) {
-        if (!results && !matches) list.innerHTML = ''
-        list.innerHTML +=
-          '<h3>関係から探す</h3>' +
-          related.map((r) => `<a href="#${r.href}"><b>${r.kind}</b>${r.question}</a>`).join('')
-      }
+        results +
+        '<h3>関係から探す</h3>' +
+        links.map((r) => `<a href="#${r.href}"><b>${r.kind}</b>${r.question}</a>`).join('')
     }
     $('#graph').onclick = () => mode(false)
     $('#questions').onclick = () => {
       search.value = ''
       mode(true)
-    }
-    search.onkeydown = (e) => {
-      if (!e.isComposing && e.key === 'Enter') {
-        e.preventDefault()
-        $('#list a')?.click()
-      }
     }
     function paint(c) {
       sky.style.setProperty('--active', c?.color || '#8fdacc')
@@ -185,7 +150,10 @@ export function mountMap() {
     return {
       root,
       query: '',
-      input: () => mode(true),
+      input: () => {
+        mode(!!search.value.trim())
+        world.scrollTop = 0
+      },
       node(id) {
         return sky.querySelector('[href="#' + id + '"]')
       },
@@ -203,25 +171,28 @@ export function mountMap() {
       },
     }
   }
-  switchTo(themeOf(location.hash.slice(1).split('/')[0]))
+  const [first, section] = location.hash.slice(1).split('/')
+  switchTo(
+    first === 'map' && Object.hasOwn(themes, section)
+      ? section
+      : lessons.some((c) => c.id === first)
+        ? themeOf(first)
+        : 'home',
+  )
   return {
     node: (id) => pages.get(active).node(id),
-    select(id) {
-      if (id && !opening) {
-        origin = active
-        opening = true
+    select(id, page, closing) {
+      const next = id ? themeOf(id) : page
+      const changed = active !== next
+      if (changed) {
+        if (closing || id) pages.get(active).select()
+        switchTo(next)
       }
-      const prior = active
-      const target = id ? themeOf(id) : queued || origin || active
-      if (target !== active) {
-        pages.get(active).select()
-        switchTo(target)
-      }
-      if (id || (opening && target === prior)) pages.get(active).select(id)
-      if (!id) {
-        opening = false
-        queued = null
-        origin = null
+      const layer = pages.get(active)
+      if (id || (!changed && closing)) layer.select(id)
+      if (changed && !closing && !id) {
+        const target = next === 'home' ? layer.last : $('#field')
+        target?.focus({ preventScroll: true })
       }
     },
   }

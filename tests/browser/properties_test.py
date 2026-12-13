@@ -8,7 +8,7 @@ URL = os.getenv("ATLAS_URL", (Path(__file__).resolve().parents[2]/"public/index.
 def inspect(t, width):
     errors = []
     t.on("pageerror", lambda e: errors.append(str(e)))
-    t.goto(URL, timeout=60000)
+    t.goto(URL+'#map/forecasting', timeout=60000)
     t.set_default_timeout(6000)
     t.wait_for_selector(".node")
     def tab(k):

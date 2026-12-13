@@ -8,7 +8,7 @@ url = os.getenv("ATLAS_URL", (Path(__file__).resolve().parents[2] / "public/inde
 def inspect(page, width):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.goto(url, timeout=60000)
+    page.goto(url+'#map/forecasting', timeout=60000)
     page.set_default_timeout(4800)
     page.wait_for_selector(".node")
     def click(selector):
