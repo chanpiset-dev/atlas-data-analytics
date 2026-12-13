@@ -94,6 +94,11 @@ strong {
   font: 32px Georgia;
   color: var(--c);
 }
+select {
+  font-family: "Noto Sans CJK JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+  min-height: 44px;
+  line-height: 1.5;
+}
 #axis {
   font-size: 13px;
 }
@@ -133,7 +138,24 @@ details {
   border-top: 1px solid var(--line);
   padding: 10px 0;
 }
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+  margin: 0 10px 2px 2px;
+}
+details[open] > summary::before {
+  transform: rotate(45deg);
+}
 summary {
+  list-style: none;
   padding: 5px 0;
   font-size: 14px;
 }

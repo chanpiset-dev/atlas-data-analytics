@@ -30,6 +30,8 @@ def review(t, width):
     enter('mae')
     t.click('#reset')
     edit([100,0,100,1,100,2])
+    for control in ['#axis','#example']:
+        assert dims(control,'height')[0]>=44
     bars=dims('.mae .meter:not(.old) i')
     edit([10,20,40,35,100,100])
     tab('proof')
