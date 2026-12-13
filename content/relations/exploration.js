@@ -1,4 +1,5 @@
 import { bridges } from './descriptive.js'
+import { expansionPaths } from './descriptive-expansion.js'
 
 // Editorial order for the overview. Target IDs and experiment fields stay in bridges.
 const prompts = [
@@ -11,8 +12,10 @@ const prompts = [
   ['mape/P1', '商品別の率', '平均実績が同じでも、どの商品で1個外すかで誤差率が変わるのはなぜ？'],
   ['wape/W1', '平均実績', '平均で外れた個数を、全体の割合に直すには？'],
 ]
-export const paths = prompts.map(([source, caption, question]) => {
+const copyPaths = prompts.map(([source, caption, question]) => {
   const bridge = bridges.find((b) => b.source === source)
   if (!bridge) throw Error('Unknown source ' + source)
   return { ...bridge, from: source.split('/')[0], caption, question }
 })
+
+export const paths = [...copyPaths, ...expansionPaths]

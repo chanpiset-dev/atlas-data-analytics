@@ -263,3 +263,56 @@
 #series button:disabled {
   opacity: 0.45;
 }
+
+.summary-lab > label, .summary-lab .presets > label {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+.summary-lab .presets > label {
+  flex: 1;
+  min-width: 0;
+}
+.summary-lab select {
+  min-height: 44px;
+  max-width: 100%;
+}
+.grain-inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
+  gap: 6px;
+}
+.grain-inputs fieldset {
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 4px;
+}
+.grain-inputs legend {
+  font-size: 13px;
+}
+.summary-result {
+  margin-block: 12px;
+}
+.summary-table {
+  overflow-x: auto;
+}
+.summary-table table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+.summary-table caption {
+  font-weight: 600;
+  text-align: left;
+  padding-bottom: 6px;
+}
+.summary-table th, .summary-table td {
+  padding: 5px;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.summary-table th:first-child {
+  text-align: left;
+}

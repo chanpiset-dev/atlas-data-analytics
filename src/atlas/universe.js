@@ -212,6 +212,6 @@ export function createUniverse(root, search) {
     query: '',
     input,
     select: redraw,
-    node: (id) => root.querySelector(`.star[href="#${id}"]`),
+    node: (id) => root.querySelector(`.star[href="#${id}"], .constellations .index-entry[href="#${id}"]`),
   }
 }

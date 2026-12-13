@@ -12,6 +12,8 @@ import { lesson } from '../../src/components/worked.js'
 import { definition, proof, practice } from '../../src/components/lesson.js'
 import { descriptiveRelations, bridges } from '../../content/relations/descriptive.js'
 import { sets } from '../../src/experiments/series.js'
+import { expansionExamples } from '../../src/experiments/descriptive-expansion.js'
+import { expansionRelations } from '../../content/relations/descriptive-expansion.js'
 import { kinds, relations } from '../../content/relations/forecasting.js'
 const concepts = [...byId.values()]
 
@@ -31,7 +33,8 @@ test('Content, proof, map, quiz and scenario links', () => {
       if (item.calculation) assert.ok(examples[item.calculation])
       else assert.ok(c.properties.includes(item.ref || c.lead))
     }
-    assert.ok((c.theme ? sets : examples)[c.application.preset])
+    const presets = expansionExamples[c.id] ?? (c.theme ? sets : examples)
+    assert.ok(presets[c.application.preset], c.id)
     assert.ok(c.properties.includes(c.lead))
     assert.ok(c.properties.includes(c.challenge.ref))
     assert.ok(c.challenge.choices[c.challenge.answer])
@@ -39,6 +42,7 @@ test('Content, proof, map, quiz and scenario links', () => {
       used.add(key)
       const entry = properties.get(key)
       assert.ok(entry.claim && entry.proof.length && entry.example)
+      if (entry.series) assert.ok(presets[entry.series], key)
       for (const [value] of entry.tests ?? []) {
         assert.ok(examples[value] || ['ten', 'shift'].includes(value))
       }
@@ -116,7 +120,7 @@ test('Property prerequisites, 7 roles, atlas destinations and link targets', () 
       href,
     )
   }
-  for (const { from, to, href, question, summary } of [...relations, ...descriptiveRelations]) {
+  for (const { from, to, href, question, summary } of [...relations, ...descriptiveRelations, ...expansionRelations]) {
     check(href)
     assert.ok([from, to].includes(href.split('/')[0]))
     assert.ok(question && summary)

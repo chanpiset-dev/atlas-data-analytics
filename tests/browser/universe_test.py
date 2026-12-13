@@ -26,27 +26,25 @@ def check(t, width):
     t.goto(base)
     t.evaluate('document.fonts.ready')
     fits()
-    stars = t.locator('.star')
-    assert stars.count() == 9 and t.locator('.sector').count() == 2
-    assert t.locator('#directory .index-entry').count() == 9
-    assert t.locator('#path-picker [data-path]').count() == 8
-    boxes = stars.evaluate_all("xs=>xs.map(x=>x.getBoundingClientRect().toJSON())")
-    for i, a in enumerate(boxes):
-        assert min(a['width'],a['height']) >= 44
-        for b in boxes[:i]:
-            assert (a['right'] <= b['left'] or b['right'] <= a['left'] or
-                    a['bottom'] <= b['top'] or b['bottom'] <= a['top']), (width,i,a,b)
-    arc = t.locator('#arc path').first.get_attribute('d')
-    assert arc, width
-    print(width, 'initial arc', bool(arc), flush=True)
-    click('.star[href="#mae"]')
+    endpoints = t.locator('.constellations a.index-entry')
+    assert endpoints.count() == 2
+    fields = t.locator('.constellations .domain [data-map]')
+    field_ids = fields.evaluate_all("els=>els.map(e=>e.dataset.map)")
+    assert {'forecasting', 'descriptive', 'aggregation', 'distribution'} <= set(field_ids)
+    by_domain = t.locator('#directory .domain a.index-entry').evaluate_all("els=>els.map(e=>e.hash)")
+    assert len(by_domain) == len(set(by_domain)) and len(by_domain) >= 16
+    assert t.locator('#path-picker [data-path]').count() >= len(routes)
+    for box in endpoints.evaluate_all("els=>els.map(e=>e.getBoundingClientRect().toJSON())"):
+        assert min(box['width'], box['height']) >= 44
+    first = '.constellations a[href="#mae"]'
+    click(first)
     assert t.inner_text('#value') == '6.67 個',t.inner_text('#value')
     click('#edit summary')
     t.locator('#edit input').first.fill('23')
     t.select_option('#axis','auto')
     t.keyboard.press('Escape')
     closed()
-    assert t.locator('.star[href="#mae"]:focus').count()
+    assert t.locator(first + ':focus').count()
     click('#cross button')
     fits()
     t.keyboard.press('Escape')
@@ -54,7 +52,7 @@ def check(t, width):
     for i in (range(7,-1,-1) if width == 1363 else [2,0]):
         click('#cross button')
         click('[data-path="'+str(i)+'"]')
-        assert t.locator('.chosen.star').count() == 2
+        assert t.locator('.constellations .chosen').count() == 2
         assert t.get_attribute('#cross a','href') == '#'+routes[i]
     click('#cross a')
     assert t.url.endswith('#mae/A4')
@@ -94,7 +92,7 @@ def check(t, width):
     t.press('#search','Escape')
     assert t.is_visible('#directory')
     click('[data-view=sky]')
-    click('.sector [data-map=forecasting]')
+    click('.constellations [data-map=forecasting]')
     assert t.url.endswith('#map/forecasting') and t.locator('.node').count()==6
     fits()
     t.select_option('#field','descriptive')
@@ -109,11 +107,11 @@ def check(t, width):
     closed()
     assert t.input_value('#search')=='ＭＡＥ' and t.input_value('#field')=='descriptive'
     click('#themes a')
-    t.wait_for_selector('.star')
+    endpoints.first.wait_for()
     assert t.url == base, t.url
-    click('.sector [data-map=descriptive]')
+    click('.constellations [data-map=descriptive]')
     t.go_back()
-    t.wait_for_selector('.star')
+    endpoints.first.wait_for()
     fits()
     t.goto('about:blank')
     t.goto(base+'#mae/A2')
@@ -122,7 +120,7 @@ def check(t, width):
     closed()
     assert t.url.endswith('#map/forecasting')
     click('#themes a')
-    t.wait_for_selector('.star')
+    endpoints.first.wait_for()
     fits()
     print(width, 'search, hierarchy, back, deep link OK',flush=True)
 

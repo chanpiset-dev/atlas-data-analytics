@@ -6,6 +6,7 @@ import { proof, initProperties } from './properties.js'
 export { proof }
 export function symbols(k) {
   const c = byId.get(k)
+  if (c.experiment === 'summary') return prose(c.definition.symbols)
   if (c.theme === 'descriptive')
     return (
       prose(notation) +
@@ -55,7 +56,7 @@ export function definition(k) {
 }
 export function practice(k) {
   const { goal, example, reading, limit, preset, comparison } = byId.get(k).application
-  if (byId.get(k).theme === 'descriptive')
+  if (byId.get(k).theme === 'descriptive' || byId.get(k).experiment === 'summary')
     return (
       title(goal) +
       prose(example) +

@@ -1,4 +1,5 @@
 import { mountSeries } from './series.js'
+import { mountSummary } from './descriptive-expansion.js'
 import { copySeries, fieldNames } from '../experiments/series.js'
 import { bridges } from '../../content/relations/descriptive.js'
 import { byId, themeOf, neighbors } from '../core/registry.js'
@@ -15,17 +16,20 @@ export function mountDrawer(map, lab) {
     world = $('#world'),
     narrow = matchMedia('(max-width:1020px)')
   const series = mountSeries()
+  const summary = mountSummary()
   let trial = null,
     back = null,
     activeTab
   const descriptive = () => current?.theme === 'descriptive'
+  const hasSummary = () => current?.experiment === 'summary'
+  const seriesExperiment = () => hasSummary() ? summary : series
   function showTab(name, source, enter) {
     activeTab = name
     for (const b of document.querySelectorAll('[data-tab]')) {
       b.setAttribute('aria-pressed', String(b.dataset.tab === name))
       $('#' + b.dataset.tab).hidden = b.dataset.tab !== name
     }
-    $('#experiment').hidden = descriptive() || !['lab', 'worked'].includes(name)
+    $('#experiment').hidden = descriptive() || hasSummary() || !['lab', 'worked'].includes(name)
     $('#returnLab').hidden = !trial || !['lab', 'worked'].includes(name)
     $('#returnBottom').hidden = !trial || name !== 'lab'
     $('#scroll').scrollTop = 0
@@ -33,6 +37,9 @@ export function mountDrawer(map, lab) {
     if (descriptive()) {
       if (name === 'worked') $('#worked').innerHTML = ''
       series.show(current.id, name, source, enter)
+    } else if (hasSummary()) {
+      if (name === 'worked') $('#worked').innerHTML = ''
+      summary.show(current.id, name, !!enter)
     } else lab.show(current.id, name)
     setSection(name === 'proof' ? current.lead : name)
   }
@@ -47,11 +54,11 @@ export function mountDrawer(map, lab) {
     if (b.id === 'restore' || b.classList.contains('back-study')) {
       const origin = trial
       trial = null
-      if (origin?.series) series.restore(origin.series)
+      if (origin?.series) seriesExperiment().restore(origin.series)
       else if (origin) lab.restore(origin.data)
       if (b.id === 'restore' || !origin) {
         showTab('lab')
-        $(descriptive() ? '#series select' : '#example').focus({ preventScroll: true })
+        $(descriptive() || hasSummary() ? '#series select' : '#example').focus({ preventScroll: true })
         return
       }
       showTab(origin.tab)
@@ -66,13 +73,13 @@ export function mountDrawer(map, lab) {
         top: $('#scroll').scrollTop,
         button: b,
         property: b.closest('.property')?.id.slice(5),
-        series: series.snapshot(),
+        series: seriesExperiment().snapshot(),
       }
       $('#returnLab .back-study').textContent =
         activeTab === 'use' ? '← 応用に戻る' : '← 性質に戻る'
       $('#returnBottom').textContent = $('#returnLab .back-study').textContent
       showTab('lab')
-      series.example(b.dataset.series)
+      seriesExperiment().example(b.dataset.series)
       $('#returnLab .back-study').focus({ preventScroll: true })
     }
     if (b.dataset.try) {

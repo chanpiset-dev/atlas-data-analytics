@@ -38,8 +38,21 @@ const descriptive = {
     path: 'M3 30H37M5 10H25V30H5ZM27 22H35V30H27ZM15 5V8',
   },
 }
-export const layout = { ...forecasting, ...descriptive }
+const aggregation = {
+  'weighted-mean': { color: '#66e8d3', x: 26, y: 42, path: 'M5 29H35M11 29V15M20 29V10M29 29V4' },
+  'aggregation-grain': { color: '#ffca80', x: 75, y: 60, path: 'M7 7H33V33H7ZM7 20H33M20 7V33' },
+}
+const distribution = {
+  'empirical-distribution': { color: '#66e8d3', x: 26, y: 16, path: 'M5 33H14V24H24V15H35V7' },
+  quantile: { color: '#bea5ff', x: 74, y: 16, path: 'M6 29H34M22 29V9M18 13L22 9L26 13' },
+  iqr: { color: '#ffca80', x: 74, y: 53, path: 'M4 20H36M12 11H28V29H12Z' },
+  'standard-deviation': { color: '#66e8d3', x: 26, y: 53, path: 'M4 30H36M12 18V32M20 8V32M28 18V32' },
+  'standard-score': { color: '#bea5ff', x: 46, y: 84, path: 'M5 21H35M20 11V31M31 16V26' },
+}
+export const layout = { ...forecasting, ...descriptive, ...aggregation, ...distribution }
 export const themes = {
   forecasting: { label: '予測評価', title: '予測のずれを測る', layout: forecasting },
   descriptive: { label: '記述統計', title: 'データを一つの数で表す', layout: descriptive },
+  aggregation: { label: '集計と重み', title: 'どの単位でまとめるか', layout: aggregation },
+  distribution: { label: '記述分布', title: '順位と散らばりを測る', layout: distribution },
 }
