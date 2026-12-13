@@ -40,8 +40,8 @@ with sync_playwright() as p:
   t.click('#close');hidden()
   enter('mape');lab('実績ゼロ');assert read('#value')=='定義不可'
   t.click('#chart summary');assert '21.43' in read('#chart')
-  t.click('#edit summary');t.fill('[aria-label="B の実績"]','-1');assert '停止' in read('#message')
-  t.fill('[aria-label="B の実績"]','40');lab('相殺')
+  t.click('#edit summary');t.fill('[aria-label="商品Bの実績"]','-1');assert '停止' in read('#message')
+  t.fill('[aria-label="商品Bの実績"]','40');lab('相殺')
   tab('worked');t.click('#worked button[data-item="1"]')
   assert t.locator('#edit tr.lit').get_attribute('data-item')=='1'
   assert t.locator('#chart tr.lit').first.get_attribute('data-item')=='1'

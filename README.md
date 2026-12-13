@@ -61,6 +61,8 @@ npm run test:browser
 
 既存の Chromium を使う場合は環境変数 CHROMIUM_PATH で実行ファイルを指定できます。[Phase 2.8の検証記録](docs/reviews/phase-2.8-verification.md)
 
+命名・モデル比較・性質の枠・地図の差分検査はビルド後に `python tests/browser/prototype_test.py` を実行します。作業手順は [AGENTS.md](AGENTS.md) を参照してください。
+
 ## 開発資料
 
 [構成と依存](docs/architecture.md) · [教材の執筆](docs/authoring-guide.md) · [数学の規約](docs/mathematical-standards.md) · [デザイン](docs/design-system.md) · [レビュー一覧](docs/reviews/)

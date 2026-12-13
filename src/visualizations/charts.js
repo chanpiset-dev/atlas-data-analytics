@@ -30,7 +30,7 @@ function chart(k, m, ref = null, floor = 0) {
             : `<td>${part((k === 'mape' ? mp : wp)[i].part, k)}</td>`
           const zero =
             rate === null
-              ? `<tr class="zero-note"><td colspan="${both ? 5 : 4}"><details data-zero="${i}"><summary>${name}の実績は0個。${data.total ? 'WAPEへの寄与 ' + fmt(wp[i].part) + ' pt の求め方' : 'どちらも未定義の理由'}</summary>${data.total ? '商品の率は未定義。絶対誤差を総実績で割ります。' + data.abs[i] + ' ÷ ' + data.total + ' × 100 ' + (wp[i].part === +fmt(wp[i].part) ? '＝' : '≈') + ' ' + fmt(wp[i].part) + ' pt。' : 'MAPEは商品ごとに、WAPEは合計で分母が0になります。'}</details></td></tr>`
+              ? `<tr class="zero-note"><td colspan="${both ? 5 : 4}"><details data-zero="${i}"><summary>商品${name}の実績は0個。${data.total ? 'WAPEへの寄与 ' + fmt(wp[i].part) + ' pt の求め方' : 'どちらも未定義の理由'}</summary>${data.total ? '商品の率は未定義。絶対誤差を総実績で割ります。' + data.abs[i] + ' ÷ ' + data.total + ' × 100 ' + (wp[i].part === +fmt(wp[i].part) ? '＝' : '≈') + ' ' + fmt(wp[i].part) + ' pt。' : 'MAPEは商品ごとに、WAPEは合計で分母が0になります。'}</details></td></tr>`
               : ''
           return `<tr data-item="${i}"><td><button>${name}</button></td><td>${rate === null ? '—' : fmt(rate)}</td><td>${ratio}</td>${parts}</tr>${zero}`
         })
@@ -80,7 +80,7 @@ function chart(k, m, ref = null, floor = 0) {
         rmse: m.abs[i] + '² = ' + m.sq[i],
       }[k]
       const old = ref ? '<span class="meter old">' + mark(ref, i) + '</span>' : ''
-      return `<button data-item="${i}" class="mark"><span>${l}</span><span class="pair">${old}<span class="meter">${mark(m, i)}</span></span><span>${val}</span></button>`
+      return `<button data-item="${i}" class="mark"><span>商品${l}</span><span class="pair">${old}<span class="meter">${mark(m, i)}</span></span><span>${val}</span></button>`
     })
     .join('')
   const scale =

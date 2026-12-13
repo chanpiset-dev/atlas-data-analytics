@@ -122,7 +122,7 @@ small {
 /* Share the physical drawing region, including the widest label, across products. */
 .plot:not(.rmse) {
   display: grid;
-  grid-template-columns: 20px minmax(0, 1fr) max-content;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
   column-gap: 10px;
 }
 .plot:not(.rmse) .mark {

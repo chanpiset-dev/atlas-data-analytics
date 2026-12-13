@@ -16,7 +16,7 @@ const concepts = [...byId.values()]
 test('Content, proof, map, quiz and scenario links', () => {
   assert.deepEqual([...byId.keys()], ['error', 'me', 'mae', 'rmse', 'mape', 'wape'])
   assert.equal(relations.length, 8)
-  for (const edge of relations) assert.ok(kinds.includes(edge[4]))
+  for (const edge of relations) assert.ok(kinds.includes(edge.kind))
   const used = new Set()
   for (const c of concepts) {
     assert.ok(layout[c.id] && neighbors.get(c.id).length)
@@ -88,7 +88,7 @@ test('Chart scales and worked examples (' + cases.length * concepts.length + ' p
 })
 
 import { kinds as labels } from '../../content/glossary/kinds.js'
-import { paths } from '../../content/relations/forecasting.js'
+
 test('Property prerequisites, 7 roles, 8 atlas destinations and link targets', () => {
   assert.equal(properties.size, 28)
   assert.deepEqual(
@@ -102,11 +102,11 @@ test('Property prerequisites, 7 roles, 8 atlas destinations and link targets', (
       href,
     )
   }
-  assert.equal(paths.length, relations.length)
-  paths.forEach(([href], i) => {
+  for (const { from, to, href, question, summary } of relations) {
     check(href)
-    assert.ok(relations[i].slice(0, 2).includes(href.split('/')[0]))
-  })
+    assert.ok([from, to].includes(href.split('/')[0]))
+    assert.ok(question && summary)
+  }
   for (const p of properties.values()) {
     const seen = new Set()
     assert.ok(p.level && p.priority)

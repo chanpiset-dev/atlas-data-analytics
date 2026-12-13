@@ -93,9 +93,11 @@ export function mountDrawer(map, lab) {
     if (!c) {
       world.scrollTop = savedTop
       if (opener?.isConnected) opener.focus({ preventScroll: true })
+      else if (opener?.matches('a') && !$('#connection').hidden)
+        $('#connection a')?.focus({ preventScroll: true })
       return
     }
-    panel.style.setProperty('--c', positions[c.id].color)
+    panel.style.setProperty('--c', positions[c.id]?.color || 'var(--mint)')
     $('#title').innerHTML = c.key + '<small>' + c.label + '</small>'
     $('#question').textContent = c.q
     $('#desc').textContent = c.motive
@@ -106,7 +108,7 @@ export function mountDrawer(map, lab) {
         .get(c.id)
         .map(
           ([d, text, type, [link, summary]]) =>
-            `<div class="related"><a href="#${link}" title="${text}"><small>${type}</small><span>${summary} ↗</span></a><a href="#${d.id}"><b style="--c:${positions[d.id].color}">${d.key} →</b></a></div>`,
+            `<div class="related"><a href="#${link}" title="${text}"><small>${type}</small><span>${summary} ↗</span></a><a href="#${d.id}"><b style="--c:${positions[d.id]?.color || 'var(--mint)'}">${d.key} →</b></a></div>`,
         )
         .join('')
     teach(c.id)

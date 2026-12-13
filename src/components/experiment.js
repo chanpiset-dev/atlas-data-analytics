@@ -27,7 +27,7 @@ export function mountExperiment() {
   $('#edit tbody').innerHTML = labels
     .map(
       (l, i) =>
-        `<tr data-item="${i}"><td><button>${l}</button></td>${['実績', '予測'].map((s, j) => `<td><input type="number" aria-label="${l} の${s}" min="0" max="9999" step="1" required inputmode="numeric" data-col="${j}"></td>`).join('')}<td></td></tr>`,
+        `<tr data-item="${i}"><td><button>${l}</button></td>${['実績', '予測'].map((s, j) => `<td><input type="number" aria-label="商品${l}の${s}" min="0" max="9999" step="1" required inputmode="numeric" data-col="${j}"></td>`).join('')}<td></td></tr>`,
     )
     .join('')
   const fields = [...document.querySelectorAll('#edit tbody input')]
@@ -50,11 +50,12 @@ export function mountExperiment() {
       if (el.matches('button')) el.setAttribute('aria-pressed', String(+el.dataset.item === i))
     })
     if (m && current === 'error') {
-      $('#name').textContent = labels[i] + ' の誤差'
+      $('#name').textContent = '商品' + labels[i] + 'の誤差'
       $('#value').textContent = signed(m.e[i]) + ' 個'
       $('#note').textContent =
+        '商品' +
         labels[i] +
-        ' は ' +
+        'は ' +
         (m.e[i] === 0 ? '的中。' : m.abs[i] + ' 個の' + (m.e[i] > 0 ? '予測不足。' : '予測超過。'))
     }
     if (m && base && current === 'error')
@@ -145,7 +146,7 @@ export function mountExperiment() {
       common = example.value === '共通予測'
     special.hidden = !(flip || common)
     if (flip) {
-      special.innerHTML = '<button class="action" id="switchSign">Aの符号を反転</button>'
+      special.innerHTML = '<button class="action" id="switchSign">商品Aの符号を反転</button>'
       $('#switchSign').onclick = () => {
         if (m) {
           base = m

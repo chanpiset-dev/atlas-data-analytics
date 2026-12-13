@@ -64,7 +64,7 @@ def inspect(t, width):
     t.click("#graph")
     enter("error")
     t.click("#edit summary")
-    field='[aria-label="B の実績"]'
+    field='[aria-label="商品Bの実績"]'
     for original,test,expected in [(1000,"shift",1010),(9989,"shift",9999),(9990,"shift",9990),(999,"ten",9990),(1000,"ten",1000)]:
         tab("lab")
         t.fill(field,str(original))
@@ -107,7 +107,7 @@ def inspect(t, width):
     value=t.input_value(field)
     table=t.locator(".pair-case [role=status]")
     assert all(x in table.inner_text() for x in ["15%","22.5%","19.09%","8.18%"])
-    t.fill('[aria-label="甲 の予測 B"]',"100")
+    t.fill('[aria-label="Model Xの商品Bの予測"]',"100")
     assert "0.91%" in table.inner_text()
     t.click("[data-reset-model]")
     assert "19.09%" in table.inner_text() and t.input_value(field)==value

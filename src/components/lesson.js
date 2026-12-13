@@ -51,7 +51,7 @@ export function practice(k) {
     prose(example) +
     (comparison ? modelTable(comparison) : k === 'mae' ? costTable() : '') +
     (comparison
-      ? `<details><summary>初期値で${k === 'mape' ? '甲を選ぶ決め手は、どちらの商品の誤差率？' : '乙を選ぶ決め手は、どちらの商品の修正数？'}</summary>${prose(reading)}</details><a class="action" href="#${k === 'mape' ? 'wape' : 'mape'}/use">同じ予測を${k === 'mape' ? 'WAPE' : 'MAPE'}で見る →</a>`
+      ? `<details><summary>初期値で${k === 'mape' ? 'Model X を選ぶ決め手は、どちらの商品の誤差率？' : 'Model Y を選ぶ決め手は、どちらの商品の修正数？'}</summary>${prose(reading)}</details><a class="action" href="#${k === 'mape' ? 'wape' : 'mape'}/use">同じ予測を${k === 'mape' ? 'WAPE' : 'MAPE'}で見る →</a>`
       : sub(k === 'mae' ? '差が生まれる条件' : 'どう読み取るか') + prose(reading)) +
     sub('判断の前に') +
     prose(limit) +

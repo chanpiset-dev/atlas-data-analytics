@@ -20,8 +20,7 @@
   font-weight: bold;
 }
 .property {
-  border-top: 1px solid var(--line);
-  padding: 12px 0;
+  padding: 9px 0;
   scroll-margin-top: 8px;
 }
 .property h3 {
@@ -80,12 +79,6 @@
 .claim {
   color: #edf4ff;
   font-weight: 600;
-}
-.takeaway {
-  border-left: 3px solid var(--c);
-  padding: 6px 12px;
-  background: #ffffff08;
-  margin: 12px 0;
 }
 .property p {
   margin: 10px 0;
@@ -276,13 +269,6 @@
   }
 }
 
-.takeaway {
-  width: 100%;
-  text-align: left;
-  padding: 9px 12px;
-  color: #e4edfb;
-  font-size: 14px;
-}
 .dispersion {
   color: var(--c);
   font-size: 14px;
@@ -380,5 +366,173 @@
   }
   .cost-case input {
     flex-basis: 100%;
+  }
+}
+
+.statement {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px 17px 8px;
+  background: #0c192c;
+}
+.statement:has(.prop-title[aria-expanded='true']) {
+  background: linear-gradient(125deg, color-mix(in srgb, var(--c) 6%, #0b172a), #091528);
+  border-color: color-mix(in srgb, var(--c) 48%, #203249);
+  box-shadow: inset 3px 0 var(--c);
+}
+.statement .kind {
+  background: transparent;
+  border: 0;
+  padding: 2px 0;
+  min-height: 32px;
+  font-weight: 600;
+}
+.statement .claim {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.8;
+  margin: 4px 0 10px;
+}
+.statement p:not(.claim) {
+  font-size: 13.5px;
+  color: #c2d2e5;
+}
+.statement .eq {
+  padding: 7px 0;
+}
+.statement .prop-title {
+  padding-top: 0;
+}
+.statement .witness {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.support {
+  padding: 4px 2px 8px;
+}
+.support .observation {
+  margin: 12px 0 10px;
+  color: #d3deee;
+}
+.observation b {
+  color: var(--c);
+  margin-right: 12px;
+}
+.consequence {
+  border-top: 1px solid var(--line);
+  width: 100%;
+  padding: 12px 0 0;
+  margin-top: 6px;
+}
+.pair-case caption {
+  font-size: 15px;
+  color: #edf4ff;
+  font-weight: 600;
+  padding-bottom: 6px;
+}
+.pair-case caption small {
+  float: right;
+  margin-top: 2px;
+}
+.pair-case td,
+.pair-case th {
+  padding: 7px 8px;
+}
+.pair-case th:first-child {
+  white-space: nowrap;
+}
+.forecasts td,
+.forecasts th:not(:first-child) {
+  text-align: center;
+}
+.forecasts td {
+  width: 36%;
+}
+.forecasts input {
+  width: 100%;
+  max-width: 122px;
+  text-align: center;
+  font-size: 16px;
+  padding: 6px;
+  min-height: 40px;
+}
+.forecasts input:focus {
+  border-color: var(--c);
+}
+.forecasts td small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+}
+.actuals {
+  background: #1c304a;
+}
+.actuals :is(th, td) {
+  color: #ecf4ff;
+  font-weight: 600;
+}
+.actuals td {
+  font-size: 17px;
+}
+.model-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.model-actions button {
+  color: var(--c);
+  font-size: 13px;
+  min-height: 44px;
+  padding: 3px;
+}
+.model-actions button:last-child {
+  color: var(--dim);
+}
+.pair-case td small {
+  overflow-wrap: anywhere;
+}
+.ranking {
+  table-layout: fixed;
+}
+.ranking .best {
+  color: var(--mint);
+  font-weight: 600;
+  background: #15333e;
+}
+.ranking :is(th, td) {
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.pair-case [role] p {
+  font-size: 14px;
+  margin: 12px 0 0;
+}
+@media (max-width: 670px) {
+  .statement {
+    padding: 9px 12px 6px;
+  }
+  .statement .eq {
+    font-size: clamp(13px, 4vw, 15px);
+  }
+  .statement .claim {
+    font-size: 14px;
+  }
+  .pair-case caption,
+  .pair-case caption small {
+    font-size: 12px;
+  }
+  .pair-case th,
+  .pair-case td {
+    font-size: 12px;
+    padding: 6px 2px;
+  }
+  .forecasts td small {
+    font-size: 11px;
+  }
+  .ranking th {
+    font-size: 11px;
+  }
+  .model-actions button {
+    font-size: 12px;
   }
 }

@@ -8,6 +8,7 @@ export const signedProperties = [
     title: '予測が多いと、誤差はどちら向き？',
     example: '実績10個に対し、予測を8、10、12個にすると、誤差は順に＋2、0、−2個。',
     claim: '実績から予測を引くと、正なら予測不足、負なら予測超過。0のときだけ的中する。',
+    statementSymbols: t`商品番号を @i@、実績を @y_i@、予測を @\hat y_i@、誤差を @e_i@ とする。`,
     formula: t`e_i=y_i-\hat y_i`,
     notation: true,
     proof: [
@@ -23,9 +24,9 @@ export const signedProperties = [
     priority: '補',
     level: '初',
     type: 'Proposition',
-    title: '両方に10個足すと、ずれも増える？',
+    title: '同じ量を足しても予測誤差は変わらない',
     example: '実績10個・予測20個でも、実績20個・予測30個でも、誤差は−10個。',
-    claim: '同じ量を足しても差は変わらない。両方が非負に保たれる範囲で考える。',
+    claim: '実績と予測に同じ量を足し、両方が非負のままなら、実績から予測を引いた差は変わらない。',
     proof: [
       '足す量を @b@ とし、変換後の誤差にダッシュを付ける。',
       t`=e_i'=(y_i+b)-(\hat y_i+b)`,
@@ -39,7 +40,7 @@ export const signedProperties = [
     priority: '補',
     level: '初',
     type: 'Proposition',
-    title: '数える単位を変えると？',
+    title: '単位換算と誤差の倍率',
     example: '10個のずれを1個10本入りで換算すると、100本のずれになる。',
     claim: '実績と予測に同じ正の倍率を掛けると、誤差・ME・MAE・RMSEも同じ倍率で変わる。',
     proof: [
@@ -71,7 +72,7 @@ export const signedProperties = [
     level: '初',
     from: 'E1',
     type: 'Proposition',
-    title: '平均が0なら、合計は合っている？',
+    title: 'MEがゼロになる条件',
     example: '初期例は実績も予測も合計150個で、MEは0個。',
     claim: '同じ商品を1件ずつ数えると、MEが0になるのは実績と予測の合計が等しいときに限る。',
     proof: [
@@ -89,7 +90,7 @@ export const signedProperties = [
     from: 'M1',
     type: 'Counterexample',
     title: 'MEが0なら、全商品が的中？',
-    example: 'Aの予測超過10個とBの予測不足10個が打ち消し合う。',
+    example: '商品Aの予測超過10個と商品Bの予測不足10個が打ち消し合う。',
     claim: 'MEが0でも、個別の商品は外れていることがある。',
     proof: [
       '3商品の誤差を −10、＋10、0 個とする。',
@@ -108,7 +109,7 @@ export const signedProperties = [
     priority: '補',
     level: '中',
     type: 'Proposition',
-    title: '相殺でどれだけ小さく見える？',
+    title: 'MEの絶対値とMAEの大小関係',
     example: '−10、＋10、0個なら、MEは0個、MAEは約6.67個。',
     claim:
       '同じ対象の符号付き平均の大きさは、絶対誤差の平均以下。正負が混在しないときに限り等しい。0は混ざってもよい。',

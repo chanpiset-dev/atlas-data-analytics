@@ -9,8 +9,9 @@ export const comparisons = {
   'model-ranking': {
     actual: [10, 100],
     models: [
-      ['甲', 11, 120],
-      ['乙', 14, 105],
+      ['Model X', 11, 120],
+      ['Model Y', 14, 105],
+      ['Model Z', 12, 111],
     ],
   },
 }

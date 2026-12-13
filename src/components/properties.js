@@ -40,34 +40,40 @@ function property(p, k, open) {
     ? `<div class="mini" data-demo="${p.demo}">
  <div class="mini-top"><b>3商品の誤差</b><small>実績は各40個</small></div>
  <div class="mini-plot"></div>
- ${p.demo === 'spread' ? '<label>集中度<input type="range" min="0" max="10" value="10"><output></output></label>' : '<button class="flip" aria-pressed="false">Aの符号を反転</button>'}
+ ${p.demo === 'spread' ? '<label>集中度<input type="range" min="0" max="10" value="10"><output></output></label>' : '<button class="flip" aria-pressed="false">商品Aの符号を反転</button>'}
  <div class="mini-result" aria-live="polite"></div></div>`
     : ''
   const consequence = p.next
-    ? `<button class="takeaway" data-jump="${p.next}">${p.summary} ↗</button>`
+    ? `<button class="jump consequence" data-jump="${p.next}">系　${properties.get(p.next).title} →</button>`
     : ''
+  const witness = type === 'Counterexample'
+  const notation = (p.notation ? note(p) : '') + (p.symbols ? prose(p.symbols) : '')
   const theory =
-    (p.notation ? note(p) : '') +
-    (p.symbols ? prose(p.symbols) : '') +
-    (p.formula ? eq(p.formula) : '')
+    (p.statementSymbols ? prose(p.statementSymbols) : notation) + (p.formula ? eq(p.formula) : '')
   const links = (p.links || [])
     .map(([href, label]) => `<a class="jump" href="#${href}">${label} ↗</a>`)
     .join('')
   return `<section class="property" id="prop-${id}">
+ <div class="statement" data-kind-name="${type}">
  <div class="prop-head">${badge(p)}${p.priority === '深' ? '<small>発展</small>' : ''}</div>
- <h3><button class="prop-title" data-toggle="${id}" aria-controls="body-${id}" aria-expanded="${open}">${title}</button></h3>
+ <h3><button class="prop-title" data-toggle="${id}" aria-controls="body-${id} more-${id}" aria-expanded="${open}">${title}</button></h3>
  <div id="body-${id}" ${open ? '' : 'hidden'}>
- <div class="observation">${p.example}</div>
- ${p.demo ? consequence + preview : ''}
- ${p.demo ? '' : '<p class="claim">' + claim + '</p>'}
- ${p.demo ? '' : theory}
- ${p.compare ? '<button class="jump" data-go="use">次は評価する基準を変えて、甲・乙を選ぶ →</button>' : ''}
+ <p class="claim">${claim}</p>
+ ${theory}
+ ${witness ? `<p class="witness">${p.example}</p>` : ''}
+ </div></div>
+ <div id="more-${id}" class="support" ${open ? '' : 'hidden'}>
+ ${witness ? '' : `<div class="observation"><b>${p.demo ? '実験' : '例'}</b>${p.example}</div>`}
+ ${preview}
+ ${p.compare ? '<button class="jump" data-go="use">モデルの選び方を比較する →</button>' : ''}
  <div class="actions">${(p.tests || []).map((args) => act(...args)).join('')}</div>
  <details class="derive"><summary aria-label="${kinds[type][2]}　${title}">${p.demo ? 'なぜ？　数式と証明を見る' : kinds[type][2]}</summary>
- ${p.demo ? prose(claim) + (p.intuition ? prose(p.intuition) : '') + theory + '<div class="dispersion"></div>' : ''}
+ ${p.demo ? (p.intuition ? prose(p.intuition) : '') + notation + '<div class="dispersion"></div>' : ''}
  ${!p.notation && p.proof.some((s) => s.includes('@') || s.includes('\\sum')) ? note(p) : ''}
- ${source}${proofSteps(p.proof)}
- ${p.next ? `<button class="jump" data-jump="${p.next}">続き　大小と等号の条件 →</button>` : ''}${links}</details></div></section>`
+ ${source}${proofSteps(p.proof)}${links}
+ </details>
+ ${consequence}
+ </div></section>`
 }
 export function proof(k) {
   const c = byId.get(k)
@@ -142,7 +148,8 @@ export function initProperties(root) {
 function toggleProperty(b, open) {
   setSection(open ? b.dataset.toggle : null)
   b.setAttribute('aria-expanded', String(open))
-  document.getElementById(b.getAttribute('aria-controls')).hidden = !open
+  for (const id of b.getAttribute('aria-controls').split(' '))
+    document.getElementById(id).hidden = !open
 }
 export function revealProperty(id) {
   const b = document.querySelector('[data-toggle="' + id + '"]')

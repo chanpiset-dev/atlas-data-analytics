@@ -5,42 +5,64 @@ import { comparisons } from '../../content/concepts/forecasting/index.js'
 const savedForecasts = new Map()
 export function modelTable(id) {
   const { actual, models } = comparisons[id]
-  return `<div class="pair-case card"><small>実績　A ${actual[0]} 個 ／ B ${actual[1]} 個</small>
- <table><caption>予測を編集して比較（個）</caption><thead><tr><th>モデル</th><th>A</th><th>B</th></tr></thead>
- <tbody>${models.map(([name, ...values]) => `<tr><th>${name}</th>${values.map((v, i) => `<td><input type="number" aria-label="${name} の予測 ${'AB'[i]}" required min="0" max="9999" value="${v}"></td>`).join('')}</tr>`).join('')}</tbody></table>
- <div role="status"></div><button class="action" data-reset-model>事例をリセット</button></div>`
+  return `<div class="pair-case card">
+  <table class="forecasts"><caption>実績と予測（個）<small>予測は編集できます</small></caption>
+  <thead><tr><th scope="col">数量</th><th scope="col">商品A</th><th scope="col">商品B</th></tr></thead>
+  <tbody><tr class="actuals"><th scope="row">実績</th>${actual.map((v) => `<td>${v}</td>`).join('')}</tr>
+  ${models.map(([name, ...values], index) => `<tr data-model ${index === 2 ? 'hidden' : ''}><th scope="row">${name}</th>${values.map((v, i) => `<td><input type="number" aria-label="${name}の商品${'AB'[i]}の予測" inputmode="numeric" required min="0" max="9999" value="${v}"><small></small></td>`).join('')}</tr>`).join('')}</tbody></table>
+  <div class="model-actions"><button data-toggle-model aria-pressed="false">＋ Model Z を追加</button><button data-reset-model>初期値に戻す</button></div>
+  <div role="status"></div></div>`
 }
 export function mountModels(root, id) {
   const box = root.querySelector('.pair-case')
   if (!box) return
   const { actual, models } = comparisons[id]
   const result = box.querySelector('[role=status]')
+  const rows = [...box.querySelectorAll('[data-model]')]
   const inputs = [...box.querySelectorAll('input')]
-  inputs.forEach((el, i) => (el.value = savedForecasts.get(id)?.[i] ?? el.defaultValue))
+  const toggle = box.querySelector('[data-toggle-model]')
+  const previous = savedForecasts.get(id)
+  let expanded = previous?.expanded ?? false
+  inputs.forEach((el, i) => (el.value = previous?.values[i] ?? el.defaultValue))
   function update() {
-    savedForecasts.set(
-      id,
-      inputs.map((el) => el.value),
-    )
-    if (inputs.some((el) => !el.validity.valid)) {
-      result.textContent = '0〜9999の整数を入力してください。'
+    rows[2].hidden = !expanded
+    toggle.setAttribute('aria-pressed', String(expanded))
+    toggle.textContent = expanded ? '− Model Z を隠す' : '＋ Model Z を追加'
+    savedForecasts.set(id, { expanded, values: inputs.map((el) => el.value) })
+    const visible = rows.filter((row) => !row.hidden)
+    for (const [i, el] of inputs.entries()) {
+      const y = actual[i % actual.length]
+      el.nextElementSibling.textContent = el.validity.valid
+        ? '絶対誤差率 ' + fmt((100 * Math.abs(el.valueAsNumber - y)) / y) + '%'
+        : '範囲外'
+    }
+    if (visible.some((row) => row.querySelector(':invalid'))) {
+      result.textContent = '予測は0〜9999の整数で入力してください。'
       return
     }
-    const scores = models.map((_, i) =>
-      comparePair(
+    const scores = visible.map((row, i) => ({
+      name: models[i][0],
+      ...comparePair(
         actual,
-        inputs.slice(i * 2, i * 2 + 2).map((el) => el.valueAsNumber),
+        [...row.querySelectorAll('input')].map((el) => el.valueAsNumber),
       ),
-    )
-    const winner = (k) =>
-      scores[0][k] === scores[1][k] ? '同点' : scores[0][k] < scores[1][k] ? '甲' : '乙'
-    result.innerHTML = `<table><caption>絶対誤差と評価（小さい方が良い）</caption>
- <tr><th>モデル</th><th>率（A・B）<br>絶対誤差計</th><th>MAPE</th><th>WAPE</th></tr>
- ${scores.map(({ abs, mape, wape }, i) => `<tr><th>${models[i][0]}</th><td>${abs.map((a, j) => fmt((100 * a) / actual[j]) + '%').join('・')}<br>${abs[0] + abs[1]} 個</td><td>${fmt(mape)}%</td><td>${fmt(wape)}%</td></tr>`).join('')}</table>
- <p>各商品の率を等しく評価すると<b>${winner('mape')}</b>、ずれの合計で評価すると<b>${winner('wape')}</b>。</p>`
+    }))
+    const best = (k) => Math.min(...scores.map((s) => s[k]))
+    const leaders = (k) => scores.filter((s) => s[k] === best(k)).map((s) => s.name)
+    const winner = (k) => leaders(k).join('・') + (leaders(k).length > 1 ? '（同点）' : '')
+    const cell = (s, k) => `<td class="${s[k] === best(k) ? 'best' : ''}">${fmt(s[k])}%</td>`
+    result.innerHTML = `<table class="ranking"><caption>指標別の比較　<small>小さいほど良い</small></caption>
+   <thead><tr><th scope="col">モデル</th><th scope="col">絶対誤差計</th><th scope="col">MAPE</th><th scope="col">WAPE</th></tr></thead>
+   <tbody>${scores.map((s) => `<tr><th scope="row">${s.name}</th><td>${s.abs[0] + s.abs[1]} 個</td>${cell(s, 'mape')}${cell(s, 'wape')}</tr>`).join('')}</tbody></table>
+   <p>商品別の率を等しく見ると <b>${winner('mape')}</b>、ずれの合計で見ると <b>${winner('wape')}</b> が最小です。</p>`
   }
   box.oninput = update
-  box.querySelector('button').onclick = () => {
+  toggle.onclick = () => {
+    expanded = !expanded
+    update()
+  }
+  box.querySelector('[data-reset-model]').onclick = () => {
+    expanded = false
     inputs.forEach((el) => (el.value = el.defaultValue))
     update()
   }
@@ -49,8 +71,8 @@ export function mountModels(root, id) {
 
 export function costTable() {
   return `<div class="card cost-case">
- <label>Cの修正単価 <output></output><input aria-label="Cの修正単価（円）" type="range" min="100" max="400" step="50" value="100"></label>
- <small>A・B は1個100円で固定</small>
+ <label>商品Cの修正単価 <output></output><input aria-label="商品Cの修正単価（円）" type="range" min="100" max="400" step="50" value="100"></label>
+ <small>商品A・商品Bは1個100円で固定</small>
  <table><thead><tr><th>修正数（A・B・C）</th><th>総費用</th></tr></thead>
  <tbody><tr><td>10・10・10 個</td><td></td></tr><tr><td>0・0・30 個</td><td></td></tr></tbody></table>
  <div role="status"></div></div>`
@@ -67,7 +89,7 @@ export function mountCosts(box) {
     box.querySelector('[role]').textContent =
       unit === 100
         ? '単価が同じなので、どちらも30個分の費用です。'
-        : 'Cに集中すると、追加の20個分で ' + money(20 * (unit - 100)) + ' 高くなります。'
+        : '商品Cに集中すると、追加の20個分で ' + money(20 * (unit - 100)) + ' 高くなります。'
   }
   price.oninput = update
   update()

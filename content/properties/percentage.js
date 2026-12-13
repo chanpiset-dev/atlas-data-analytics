@@ -34,7 +34,7 @@ export const percentageProperties = [
     level: '初',
     from: 'E3',
     type: 'Proposition',
-    title: '単位を変えると率も変わる？',
+    title: '単位換算とMAPEの不変性',
     example: '初期例は全て10倍にしてもMAPEは約41.67%。',
     claim:
       '全実績が正なら、実績と予測に同じ正の倍率を掛けてもMAPEは変わらない。全商品が的中したときに限り0になる。',
@@ -75,8 +75,8 @@ export const percentageProperties = [
     level: '初',
     type: 'Counterexample',
     title: '百分率なら最大100%？',
-    example: '実績1個に対して予測11個なら、絶対誤差率は1,000%。',
-    claim: '全ての実績が正でも、MAPEは100%を超える。',
+    example: '実績1個で予測11個なら誤差率は1,000%。残り2商品の率が25%と0%なら、MAPEは約341.67%。',
+    claim: '全商品の実績が正でも、MAPEは100%を超えることがある。',
     proof: [
       '実績1、40、100個、予測11、30、100個なら、絶対誤差は10、10、0個。',
       t`=\frac{1000+25+0}{3}\approx341.67`,
@@ -105,7 +105,7 @@ export const percentageProperties = [
     priority: '核',
     level: '初',
     type: 'Proposition',
-    title: '個数のずれを、全体の何％と読める？',
+    title: '平均実績を使ったMAEからWAPEへの変換',
     example: '平均実績50個に対してMAEが約6.67個なら、WAPEは約13.33%。',
     claim:
       '総実績が正なら、MAEを平均実績で割って100倍するとWAPEになる。実績0の商品があってもよい。',
@@ -129,7 +129,7 @@ export const percentageProperties = [
     level: '初',
     type: 'Corollary',
     from: 'W1',
-    title: 'MAEとWAPEでモデル順位は変わる？',
+    title: 'MAEとWAPEのモデル順位が一致する条件',
     example: '初期例と大外れの例で、実績はどちらも合計150個。',
     claim:
       '総実績が正の同じ実績集合なら、MAEとWAPEの順位は同じ。共通の正倍率による単位換算でもWAPEは不変。',
@@ -150,8 +150,8 @@ export const percentageProperties = [
     priority: '核',
     level: '中',
     type: 'Proposition',
-    title: 'どの商品の率が強く効く？',
-    example: '初期例のAは100%、Bは25%。WAPEへの寄与はどちらも約6.67ポイント。',
+    title: '実績構成比による重み付け',
+    example: '初期例の商品Aは100%、商品Bは25%。WAPEへの寄与はどちらも約6.67ポイント。',
     claim: '全ての実績が正のとき、WAPEは実績構成比を重みにした商品別絶対誤差率の平均になる。',
     proof: [
       rates,
@@ -174,13 +174,13 @@ export const percentageProperties = [
     level: '初',
     type: 'Counterexample',
     title: '実績0の商品は無視できる？',
-    example: 'Aの実績0個・予測20個。総実績140個ならAだけで約14.29ポイントになる。',
+    example: '商品Aの実績0個・予測20個。総実績140個なら商品Aだけで約14.29ポイントになる。',
     claim: '総実績が正なら、実績0で予測が正の商品もWAPEに寄与する。総実績が0ならWAPEは未定義。',
     proof: [
-      '実績0、40、100個、予測20、30、100個。Aの率は未定義。重みと率の積を使わず、各絶対誤差を総実績で割る。',
+      '実績0、40、100個、予測20、30、100個。商品Aの率は未定義。重みと率の積を使わず、各絶対誤差を総実績で割る。',
       t`=100\frac{20}{140}\approx14.29`,
       t`=100\frac{20+10+0}{140}\approx21.43`,
-      'Aの予測だけを0に直せば、WAPEは約7.14%。',
+      '商品Aの予測だけを0に直せば、WAPEは約7.14%。',
     ],
     tests: [
       ['実績ゼロ', '予測20個'],
@@ -195,10 +195,10 @@ export const percentageProperties = [
     level: '中',
     type: 'Corollary',
     from: 'W3',
-    title: '二つの率はいつ一致する？',
+    title: 'MAPEとWAPEが一致する条件',
     example: '実績10、20、30個、予測9、16、27個なら、商品別の率は10%、20%、10%。両指標は約13.33%。',
     claim:
-      '全実績が正なら、実績比と均等な重みの差に各商品の率を掛け、その合計が0のとき、かつそのときだけ一致する。',
+      '全実績が正なら、実績比と均等な重みの差に各商品の率を掛け、その合計が0のとき、かつそのときだけMAPEとWAPEが一致する。',
     proof: [
       rates,
       t`実績比を @w_i@ とする。百分率で表したWAPEからMAPEを引くと、`,
@@ -219,16 +219,18 @@ export const percentageProperties = [
     level: '中',
     type: 'Counterexample',
     title: 'WAPEはいつもMAPEより小さい？',
-    example: '10個のずれを少量品から大量品に移すと、MAPEは約33.33%から約3.33%に変わる。',
-    claim: '両指標に固定の大小関係はない。商品の実績と、どこで外れたかによって逆転する。',
+    example:
+      '実績10・40・100個で10個のずれを商品Aから商品Cに移すと、MAPEは約33.33%から約3.33%へ。WAPEはどちらも約6.67%。',
+    claim:
+      '全商品の実績が正でも、MAPEとWAPEに固定の大小関係はない。商品の実績と、どこで外れたかによって逆転する。',
     proof: [
       '実績を10、40、100個に固定する。合計のずれは10個なので、WAPEの百分率の数値はどちらも同じ。',
       t`=100\frac{10}{150}\approx6.67`,
-      'Aだけ10個外すとMAPEは100%の3分の1。Cだけなら10%の3分の1。前者はWAPEより大きく、後者は小さい。',
+      '商品Aだけ10個外すとMAPEは100%の3分の1。商品Cだけなら10%の3分の1。前者はWAPEより大きく、後者は小さい。',
     ],
     tests: [
-      ['小口に10個', 'Aで10個'],
-      ['大口に10個', 'Cで10個'],
+      ['小口に10個', '商品Aで10個'],
+      ['大口に10個', '商品Cで10個'],
     ],
   },
 ]

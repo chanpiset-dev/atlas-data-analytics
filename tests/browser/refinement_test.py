@@ -185,7 +185,7 @@ def review(t, width):
     assert '73.33' in t.inner_text('#value') and not t.inner_text('#delta')
     t.click('#returnLab .back-study')
     tab('use')
-    field='[aria-label="甲 の予測 B"]'
+    field='[aria-label="Model Xの商品Bの予測"]'
     t.fill(field,'100')
     t.click('#use a[href="#wape/use"]')
     assert t.url.endswith('#wape/use'),t.url
