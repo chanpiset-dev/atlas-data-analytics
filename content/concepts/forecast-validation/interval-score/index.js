@@ -9,7 +9,7 @@ export default {
   definition: {
     text: '区間の幅に、実績が区間外に出た距離への罰則を加える。小さい値を良いとする。',
     symbols: t`実績を @y@、区間を @[\ell,u]@ とし、@\ell\le u@。名目被覆水準を @1-\alpha@、区間外の水準を @0<\alpha<1@ とする。@v_+=\max(v,0)@ と置き、スコアを @S_\alpha@ と書く。`,
-    formula: t`S_\alpha=(u-\ell)+\frac{2}{\alpha}(\ell-y)_++\frac{2}{\alpha}(y-u)_+`,
+    formula: t`S_\alpha=(u-\ell)+\frac{2}{\alpha}(\ell-y)_{+}+\frac{2}{\alpha}(y-u)_{+}`,
     reading:
       '区間内と両端では罰則が0で、スコアは幅だけ。外れた場合は近い端までの距離に比例する罰則が加わる。同じ名目水準・対象で平均を比較する。',
   },
