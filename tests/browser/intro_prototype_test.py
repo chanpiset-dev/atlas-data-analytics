@@ -17,14 +17,19 @@ with sync_playwright() as p:
         page = browser.new_page(viewport={'width': width, 'height': 844})
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
+        tabs = page.locator('#tabs button')
         for key, anchors in CASES.items():
             page.goto(f'{BASE}#{key}')
             expect(page.locator('#lab')).to_be_visible()
             expect(page.locator('.entry-intro')).to_have_count(0)
+            expect(tabs.first).to_have_attribute('data-tab', 'lab')
 
             page.goto(f'{BASE}?intro=1#{key}')
             intro = page.locator('.entry-intro')
             expect(intro).to_be_visible()
+            expect(tabs.nth(0)).to_have_attribute('data-tab', 'definition')
+            expect(tabs.nth(1)).to_have_attribute('data-tab', 'lab')
+            assert tabs.nth(0).bounding_box()['x'] < tabs.nth(1).bounding_box()['x']
             expect(page.locator('#lab')).to_be_hidden()
             expect(intro.get_by_role('figure')).to_be_visible()
             expect(page.locator('#definition .eq').last).to_be_visible()
@@ -47,7 +52,8 @@ with sync_playwright() as p:
             page.reload()
             expect(page.locator('#lab')).to_be_visible()
 
-        page.goto(f'{BASE}?intro=1#median')
+        page.evaluate("location.hash = '#median'")
+        expect(tabs.first).to_have_attribute('data-tab', 'lab')
         expect(page.locator('#lab')).to_be_visible()
         expect(page.locator('.entry-intro')).to_have_count(0)
         assert not errors, (width, errors)

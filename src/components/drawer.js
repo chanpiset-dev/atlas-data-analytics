@@ -16,9 +16,12 @@ export function mountDrawer(map, lab) {
     opener = null
   const panel = $('#panel'),
     world = $('#world'),
+    tabs = $('#tabs'),
     narrow = matchMedia('(max-width:1020px)')
   const series = mountSeries()
   const summary = mountSummary()
+  const definitionTab = tabs.querySelector('[data-tab=definition]')
+  const experimentTab = tabs.querySelector('[data-tab=lab]')
   $('#see-related').onclick = () => {
     const first = $('#links .orbit-node')
     first?.focus()
@@ -231,6 +234,8 @@ export function mountDrawer(map, lab) {
             )
             .join(''),
       )
+    const firstTab = hasIntroPreview(c.id) ? definitionTab : experimentTab
+    if (tabs.firstElementChild !== firstTab) tabs.prepend(firstTab)
     teach(c.id)
     const jump = c.properties.includes(target)
     showTab(
