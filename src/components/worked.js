@@ -1,4 +1,4 @@
-import { tex, eq, prose, sub } from './formula.js'
+import { aligned, typeset, tex, eq, prose, sub } from './formula.js'
 import { byId } from '../core/registry.js'
 import { symbols } from './lesson.js'
 import { labels } from '../experiments/scenarios.js'
@@ -8,35 +8,32 @@ const par = (x) => (x < 0 ? '(' + x + ')' : String(x))
 const ratio = (a, b) => tex`\frac{${a}}{${b}}`
 export function lesson(m, k) {
   const fail = reason(m, k)
-  const steps = labels
-    .map((l, i) => {
-      const v = m.e[i],
-        a = m.abs[i],
-        y = m.y[i]
-      const transform = {
-        error: '',
-        me: '',
-        mae: tex`\quad|${v}|=${a}`,
-        rmse: tex`\quad${par(v)}^2=${m.sq[i]}`,
-        mape: y ? tex`\quad\frac{|${v}|}{${y}}=${ratio(a, y)}` : '',
-        wape: tex`\quad|${v}|=${a}`,
-      }[k]
-      return (
-        '<button class="calc" data-item="' +
-        i +
-        '"><b>' +
-        l +
-        '</b>' +
-        (transform && Math.max(y, m.f[i]) >= 1000
-          ? '<span class="long-calc">' +
-            eq(y + '-' + m.f[i] + '=' + v) +
-            eq(transform.replace('\\quad', '')) +
-            '</span>'
-          : eq(y + '-' + m.f[i] + '=' + v + transform)) +
-        '</button>'
-      )
-    })
-    .join('')
+  const split = Math.max(...m.y, ...m.f) >= 1000
+  const two = !['me', 'error'].includes(k)
+  const steps =
+    '<div class="calculations ' +
+    (two ? 'double ' : '') +
+    (split ? 'stacked' : '') +
+    '">' +
+    labels
+      .map((l, i) => {
+        const v = m.e[i],
+          y = m.y[i],
+          a = m.abs[i]
+        const transform =
+          k === 'rmse'
+            ? [par(v) + '^2', String(m.sq[i])]
+            : k === 'mape'
+              ? y
+                ? [ratio('|' + v + '|', y), ratio(a, y)]
+                : null
+              : ['|' + v + '|', String(a)]
+        const cells = ([lhs, rhs]) =>
+          `<span class="lhs">${typeset(lhs)}</span><span class="equals">${typeset('=')}</span><span>${typeset(rhs)}</span>`
+        return `<button class="calc" data-item="${i}"><b>${l}</b>${cells([y + '-' + m.f[i], String(v)])}${!two ? '' : transform ? cells(transform) : '<span class="undef">実績0・率なし</span>'}</button>`
+      })
+      .join('') +
+    '</div>'
   const { operation, aggregate, interpret } = byId.get(k).worked
   const start =
     '<details><summary>一般式を確認</summary>' +
@@ -76,14 +73,31 @@ export function lesson(m, k) {
   }[k]
   // Long sums of eight-digit squares are already shown item by item.
   if (k === 'rmse' && m.sq.join('+').length > 22) raw.splice(1, 1)
+  if (k === 'rmse' && split && raw.length > 1) raw.shift()
+  if (k === 'mae' && split) raw.shift()
   if (k === 'mape') {
     raw.push(tex`\frac{100}{3}\times${ratio(...sumRates(m))}`)
   }
   return (
     start +
+    (k === 'wape' && m.y[0] === 0
+      ? sub('商品Aの寄与（ポイント）') +
+        eq(
+          prod +
+            ratio(m.abs[0], m.total) +
+            (m.contributions[0] === +fmt(m.contributions[0]) ? '=' : tex`\approx`) +
+            fmt(m.contributions[0]),
+        )
+      : '') +
     sub('2　' + aggregate) +
-    raw.map((v, i) => eq((i ? '=' : '') + v)).join('') +
-    eq(exact + fmt(m[k])) +
+    '<div class="calculation-chain' +
+    (Math.max(...m.y, ...m.f) >= 100 ? ' large-values' : '') +
+    '">' +
+    aligned(tex`\mathrm{${k.toUpperCase()}}` + (k.endsWith('ape') ? tex`_{\%}` : ''), [
+      ...raw.map((v) => '=' + v),
+      exact + fmt(m[k]),
+    ]) +
+    '</div>' +
     sub('3　結果の解釈') +
     prose(k.toUpperCase() + ' は ' + display(m, k) + '。' + interpret({ m, sum, display })) +
     '<small>途中では丸めず、表示時に丸めます。</small>'

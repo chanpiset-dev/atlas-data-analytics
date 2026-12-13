@@ -1,4 +1,11 @@
 import { byId } from './registry.js'
+// One history entry per open drawer. Keep the shareable section in sync.
+export function setSection(section) {
+  const [id] = location.hash.split('/')
+  if (!byId.has(id.slice(1))) return
+  const next = id + (section && section !== 'lab' ? '/' + section : '')
+  if (location.hash !== next) history.replaceState(history.state, '', next)
+}
 export function startRouter(onRoute) {
   let current
   function route() {

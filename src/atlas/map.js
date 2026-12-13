@@ -1,3 +1,4 @@
+import { properties } from '../core/registry.js'
 import { mountLegend } from './legend.js'
 import { paths, prompts } from '../../content/relations/forecasting.js'
 import { layout } from './layout.js'
@@ -61,17 +62,38 @@ export function mountMap() {
       return
     }
     const term = search.value.normalize('NFKC').trim().toLowerCase()
+    const results = concepts
+      .filter((c) =>
+        [c.key, c.label, c.q, c.intro, c.tags, c.id]
+          .join(' ')
+          .normalize('NFKC')
+          .toLowerCase()
+          .includes(term),
+      )
+      .map((c) => `<a href="#${c.id}" style="--c:${c.color}"><b>${c.key}</b>${c.q}</a>`)
+      .join('')
+    const seen = new Set()
+    const matches = term
+      ? concepts
+          .flatMap((c) =>
+            c.properties.map((id) => {
+              const p = properties.get(id)
+              if (
+                seen.has(id) ||
+                ![p.title, p.aliases || ''].some((s) =>
+                  s.normalize('NFKC').toLowerCase().includes(term),
+                )
+              )
+                return ''
+              seen.add(id)
+              return `<a href="#${c.id}/${id}" style="--c:${c.color}"><b>${c.key}</b>${p.title}</a>`
+            }),
+          )
+          .join('')
+      : ''
     list.innerHTML =
-      concepts
-        .filter((c) =>
-          [c.key, c.label, c.q, c.intro, c.tags, c.id]
-            .join(' ')
-            .normalize('NFKC')
-            .toLowerCase()
-            .includes(term),
-        )
-        .map((c) => `<a href="#${c.id}" style="--c:${c.color}"><b>${c.key}</b>${c.q}</a>`)
-        .join('') || '該当なし。「割合」「平均」などで検索できます。'
+      results + (matches ? '<h3>性質から探す</h3>' + matches : '') ||
+      '該当なし。「割合」「ゼロ」などで検索できます。'
     if (!term)
       list.innerHTML +=
         '<h3>関係から探す</h3>' +

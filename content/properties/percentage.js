@@ -7,13 +7,15 @@ const unit = [
 export const percentageProperties = [
   {
     id: 'P1',
+    aliases: '小口 少量 小さい実績',
     priority: '核',
     level: '初',
     type: 'Fact',
     title: '同じ1個でも、どちらが大きく響く？',
-    example: '実績10個と100個なら、1個のずれはそれぞれ10%と1%。',
+    example:
+      '3商品で比べよう。1個のずれは実績10個なら10%、100個なら1%。MAPEの増加はそれぞれ約3.33ポイントと約0.33ポイント。',
     claim:
-      '全実績が正で、1商品の絶対誤差だけが1個増えると、実績の小さい商品ほどMAPEを大きく押し上げる。',
+      '全商品の実績を正の値に固定する。1商品の絶対誤差だけが1個増えると、実績の小さい商品ほどMAPEを大きく押し上げる。',
     proof: [
       rates,
       '商品の率の増加分を、商品数で割る。',
@@ -84,6 +86,7 @@ export const percentageProperties = [
   },
   {
     id: 'P5',
+    aliases: '実績0 ゼロ 0 未定義',
     priority: '核',
     level: '初',
     type: 'Remark',
@@ -166,6 +169,7 @@ export const percentageProperties = [
   },
   {
     id: 'W4',
+    aliases: '実績0 ゼロ 0 未定義',
     priority: '核',
     level: '初',
     type: 'Counterexample',
@@ -186,6 +190,7 @@ export const percentageProperties = [
   },
   {
     id: 'W5',
+    aliases: '等しい 一致 等号',
     priority: '深',
     level: '中',
     type: 'Corollary',
@@ -208,6 +213,7 @@ export const percentageProperties = [
   },
   {
     id: 'W6',
+    aliases: '小口 大口 順位',
     compare: true,
     priority: '補',
     level: '中',

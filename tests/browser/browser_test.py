@@ -64,7 +64,7 @@ with sync_playwright() as p:
     answers=[]
     for btn in question.locator(':scope > button').all():
      btn.click()
-     answers.append(question.locator('[role]').inner_text().startswith('正解。'))
+     answers.append(question.locator('[role]').inner_text().startswith('○ 正解'))
     assert sum(answers)==1
    t.click('#close');hidden()
   assert not errors,errors

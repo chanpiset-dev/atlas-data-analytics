@@ -1,4 +1,5 @@
-import { revealProperty } from './properties.js'
+import { setSection } from '../core/router.js'
+import { revealProperty, trialSettings } from './properties.js'
 import { teach } from './lesson.js'
 import { neighbors } from '../core/registry.js'
 import { layout as positions } from '../atlas/layout.js'
@@ -10,18 +11,18 @@ export function mountDrawer(map, lab) {
   const panel = $('#panel'),
     world = $('#world'),
     narrow = matchMedia('(max-width:1020px)')
-  let returnTo = null,
-    saved = null
+  let trial = null
   function showTab(name) {
     for (const b of document.querySelectorAll('[data-tab]')) {
       b.setAttribute('aria-pressed', String(b.dataset.tab === name))
       $('#' + b.dataset.tab).hidden = b.dataset.tab !== name
     }
     $('#experiment').hidden = !['lab', 'worked'].includes(name)
-    $('#returnLab').hidden = !saved || name !== 'lab'
-    $('#returnBottom').hidden = !returnTo || name !== 'lab'
+    $('#returnLab').hidden = !trial || !['lab', 'worked'].includes(name)
+    $('#returnBottom').hidden = !trial || name !== 'lab'
     $('#scroll').scrollTop = 0
     lab.show(current.id, name)
+    setSection(name === 'proof' ? current.lead : name)
   }
   panel.addEventListener('click', (e) => {
     const b = e.target.closest('button')
@@ -32,29 +33,35 @@ export function mountDrawer(map, lab) {
       revealProperty(b.dataset.property)
     }
     if (b.id === 'restore' || b.classList.contains('back-study')) {
-      if (saved) lab.restore(saved)
-      saved = null
-      const origin = returnTo
-      returnTo = null
+      const origin = trial
+      trial = null
+      if (origin) lab.restore(origin.data)
       if (b.id === 'restore' || !origin) {
         showTab('lab')
         $('#example').focus({ preventScroll: true })
         return
       }
       showTab(origin.tab)
+      if (origin.property) setSection(origin.property)
       $('#scroll').scrollTop = origin.top
       origin.button.focus({ preventScroll: true })
       return
     }
     if (b.dataset.try) {
-      const tab = b.closest('#use') ? 'use' : 'proof'
-      saved ??= lab.snapshot()
-      $('#returnLab .back-study').hidden = false
-      returnTo = { tab, top: $('#scroll').scrollTop, button: b }
-      $('#returnLab .back-study').textContent = tab === 'proof' ? '← 性質に戻る' : '← 応用に戻る'
+      const tab = b.closest('#quiz') ? 'quiz' : b.closest('#use') ? 'use' : 'proof'
+      const settings = trialSettings(b)
+      trial = {
+        tab,
+        top: $('#scroll').scrollTop,
+        button: b,
+        property: b.closest('.property')?.id.slice(5),
+        data: lab.snapshot(),
+      }
+      $('#returnLab .back-study').textContent =
+        tab === 'quiz' ? '← 問題に戻る' : tab === 'proof' ? '← 性質に戻る' : '← 応用に戻る'
       $('#returnBottom').textContent = $('#returnLab .back-study').textContent
-      showTab('lab')
-      lab.tryExample(b.dataset.try)
+      showTab(tab === 'quiz' ? 'worked' : 'lab')
+      lab.tryExample(b.dataset.try, settings)
       $('#returnLab .back-study').focus({ preventScroll: true })
     }
   })
@@ -72,10 +79,8 @@ export function mountDrawer(map, lab) {
   }
   narrow.onchange = layout
   return function show(c, target) {
-    if (c?.id !== current?.id) {
-      returnTo = null
-      $('#returnLab .back-study').hidden = true
-    }
+    // A new lesson replaces the source DOM. Keep the displayed data, retire its old return path.
+    trial = null
     if (c && !current) {
       savedTop = world.scrollTop
       opener = document.activeElement === document.body ? map.node(c.id) : document.activeElement
@@ -106,7 +111,9 @@ export function mountDrawer(map, lab) {
         .join('')
     teach(c.id)
     const jump = c.properties.includes(target)
-    showTab(jump ? 'proof' : target === 'definition' ? 'definition' : 'lab')
+    showTab(
+      jump ? 'proof' : ['definition', 'worked', 'quiz', 'use'].includes(target) ? target : 'lab',
+    )
     if (jump) {
       revealProperty(target)
       return

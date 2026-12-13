@@ -26,19 +26,21 @@ export const absoluteProperties = [
   },
   {
     id: 'A2',
+    aliases: 'ばらつき 分散 散らばり 集中',
     priority: '核',
     level: '中',
     from: 'L1',
     type: 'Theorem',
-    title: '同じ平均でも、1商品だけ大きく外れたら？',
+    title: '平均で10個外れるとき、1商品に集中すると？',
     next: 'A3',
     demo: 'spread',
-    example: '3商品のずれの合計を30個に固定して、配分を変えてみよう。',
+    summary: 'MAEはRMSE以下。等しいのは全てのずれが同じ大きさのときだけ。',
+    example: 'MAEは外れた個数の平均。RMSEは大きなずれを重く見る。合計30個の配分を変えてみよう。',
     claim: 'MAEが一定なら、ずれの大きさがばらつくほどRMSEは大きくなる。',
     intuition:
       'MAEはずれの大きさの平均。RMSEは誤差を二乗して平均し、平方根を取る。二乗すると、大きなずれほど強く効く。',
     notation: true,
-    symbols: t`絶対誤差を @a_i=|e_i|@ とする。その平均からの差を二乗して平均した値を、分散 @\operatorname{Var}_n(a)@ と書く。`,
+    symbols: t`絶対誤差を @a_i=|e_i|@ とする。平均からの差を偏差という。偏差の二乗を全商品で平均した値を分散 @\operatorname{Var}_n(a)@ と書く。`,
     formula: t`\mathrm{RMSE}^2=\mathrm{MAE}^2+\operatorname{Var}_n(a)`,
     proof: [
       ':1　なぜ二乗する？',
@@ -66,6 +68,7 @@ export const absoluteProperties = [
   },
   {
     id: 'A3',
+    aliases: '等しい 一致 等号',
     priority: '核',
     level: '初',
     type: 'Corollary',
@@ -143,6 +146,7 @@ export const absoluteProperties = [
   },
   {
     id: 'R2',
+    aliases: 'ばらつき 分散 散らばり 符号',
     priority: '核',
     level: '中',
     from: 'L1',
@@ -150,7 +154,9 @@ export const absoluteProperties = [
     title: '誤差の向きだけを変えると？',
     next: 'R3',
     demo: 'sign',
-    example: '大きさは全て10個のまま、Aだけ予測不足と予測超過を入れ替えよう。',
+    summary: '平均誤差（ME）の絶対値はRMSE以下。等しいのは符号付き誤差が全て同じときだけ。',
+    example:
+      'MEは向きを残した平均、MAEは大きさの平均。RMSEは二乗平均の平方根。Aの向きだけ変えて比べよう。',
     claim:
       '同じ対象を等しく数えると、RMSEの二乗は、符号付きの平均誤差の二乗と、誤差の分散の和になる。',
     notation: true,
@@ -170,6 +176,7 @@ export const absoluteProperties = [
   },
   {
     id: 'R3',
+    aliases: '等しい 一致 等号',
     priority: '補',
     level: '中',
     type: 'Corollary',

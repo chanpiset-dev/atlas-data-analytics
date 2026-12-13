@@ -17,17 +17,83 @@
 #definition .card .eq {
   color: var(--c);
 }
-.calc {
-  display: flex;
-  width: 100%;
+.calculations {
+  display: grid;
+  grid-template-columns: 24px 1fr max-content 1fr;
   align-items: center;
-  gap: 10px;
-  padding: 4px 9px;
-  border-radius: 8px;
+  column-gap: 7px;
+  font-size: 16px;
 }
-.calc .eq {
-  flex: 1;
-  font-size: 15px;
+.calculations.double:not(.stacked) {
+  grid-template-columns: 24px 1fr max-content max-content 1fr max-content 1fr;
+}
+.calc {
+  display: grid;
+  grid-column: 1/-1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  min-height: 54px;
+  row-gap: 6px;
+  padding: 10px;
+  border-radius: 9px;
+  text-align: left;
+}
+.calc .lhs {
+  text-align: right;
+}
+.calc b {
+  color: var(--c);
+  font: 18px Georgia;
+}
+.calc .equals {
+  color: #c0d1e9;
+}
+.calc .undef {
+  grid-column: span 3;
+  text-align: center;
+  color: var(--dim);
+  font-size: 12px;
+}
+.calculations.stacked.double b {
+  grid-row: span 2;
+}
+.calculation-chain {
+  background: #091629;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 7px 0;
+}
+.calculation-chain .eq {
+  color: #edf4ff;
+}
+.calculation-chain .mrel {
+  color: var(--c);
+}
+@media (max-width: 540px) {
+  .calculations {
+    font-size: 13px;
+    column-gap: 4px;
+  }
+  .calc {
+    padding: 8px 5px;
+  }
+  .calc b {
+    font-size: 15px;
+  }
+  .calculation-chain.large-values .eq {
+    font-size: clamp(13px, 3.85vw, 15px);
+  }
+}
+@media (max-width: 375px) {
+  .calculations.double:not(.stacked) {
+    grid-template-columns: 18px 1fr max-content 1fr;
+  }
+  .calculations.double b {
+    grid-row: span 2;
+  }
+  .calculation-chain.large-values .eq {
+    font-size: 12px;
+  }
 }
 .action,
 #quiz button {
@@ -36,10 +102,6 @@
 }
 #use li {
   margin: 10px 0;
-}
-.long-calc {
-  flex: 1;
-  min-width: 0;
 }
 #worked:before {
   content: '具体計算';
@@ -53,9 +115,6 @@
 }
 #worked .calc {
   margin-block: 3px;
-}
-#worked .calc .eq {
-  padding-block: 9px;
 }
 .symbol {
   position: relative;

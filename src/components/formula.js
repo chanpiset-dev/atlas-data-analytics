@@ -28,4 +28,10 @@ const prose = (s) =>
 const title = (s) => '<h3>' + s + '</h3>'
 const sub = (s) => '<h4>' + s + '</h4>'
 const act = (id, s) => '<button class="action" data-try="' + id + '">' + s + ' →</button>'
-export { tex, eq, prose, title, sub, act }
+// Keep the relation in a single alignment column, even for approximate results.
+export function aligned(left, rows) {
+  return eq(
+    tex`\begin{aligned}${left}${rows.map((row) => '&' + row).join(tex`\\[.45em]`)}\end{aligned}`,
+  )
+}
+export { typeset, tex, eq, prose, title, sub, act }

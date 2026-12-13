@@ -1,6 +1,6 @@
 import { tex, eq, prose, title, sub, act } from './formula.js'
 import { byId } from '../core/registry.js'
-import { modelTable, mountModels } from './application.js'
+import { modelTable, mountModels, costTable, mountCosts } from './application.js'
 import { proof, initProperties } from './properties.js'
 export { proof }
 export function symbols(k) {
@@ -45,14 +45,19 @@ export function definition(k) {
   )
 }
 export function practice(k) {
-  const { goal, example, limit, preset, comparison } = byId.get(k).application
+  const { goal, example, reading, limit, preset, comparison } = byId.get(k).application
   return (
     title(goal) +
-    sub(comparison ? '2商品でモデルを選ぶ' : '独立した例') +
-    (comparison ? modelTable(comparison) : prose(example)) +
+    prose(example) +
+    (comparison ? modelTable(comparison) : k === 'mae' ? costTable() : '') +
+    (comparison
+      ? `<details><summary>初期値で${k === 'mape' ? '甲を選ぶ決め手は、どちらの商品の誤差率？' : '乙を選ぶ決め手は、どちらの商品の修正数？'}</summary>${prose(reading)}</details><a class="action" href="#${k === 'mape' ? 'wape' : 'mape'}/use">同じ予測を${k === 'mape' ? 'WAPE' : 'MAPE'}で見る →</a>`
+      : sub(k === 'mae' ? '差が生まれる条件' : 'どう読み取るか') + prose(reading)) +
     sub('判断の前に') +
     prose(limit) +
-    (comparison ? '' : act(preset, '事例を試す'))
+    (comparison
+      ? ''
+      : act(preset, k === 'mae' || k === 'rmse' ? '配分を変えて指標を見る' : '事例を試す'))
   )
 }
 const $ = (s) => document.querySelector(s)
@@ -65,6 +70,7 @@ export function teach(k) {
   initProperties($('#proof'))
   const c = byId.get(k)
   mountModels($('#use'), c.application.comparison)
+  if (k === 'mae') mountCosts($('#use .cost-case'))
   $('#quiz').innerHTML =
     '<small>確認問題 · 実験データとは独立</small>' +
     [c.quiz, c.challenge]
@@ -76,15 +82,44 @@ export function teach(k) {
   $('#quiz')
     .querySelectorAll('.exercise')
     .forEach((section, i) => {
-      const { answer, why, ref } = i ? c.challenge : c.quiz
-      const pid = ref || c.lead
-      section.querySelectorAll('button').forEach(
-        (b, j) =>
-          (b.onclick = () => {
-            section.querySelector('[role]').innerHTML =
-              (j === answer ? '正解。' : 'もう一度確認。') +
-              why +
-              `<br><button data-property="${pid}">理由と実験を見る →</button>`
+      const { answer, why, ref, calculation, hint, choices } = i ? c.challenge : c.quiz
+      const status = section.querySelector('[role]')
+      const buttons = [...section.querySelectorAll('button')]
+      const explore = calculation
+        ? `<button data-try="${calculation}">同じ数値で計算を追う →</button>`
+        : `<button data-property="${ref || c.lead}">性質と実験を見る →</button>`
+      buttons.forEach(
+        (button, j) =>
+          (button.onclick = () => {
+            buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)))
+            const correct = j === answer
+            const badge = correct ? '<strong>○ 正解</strong>' : '<strong>× 不正解</strong>'
+            section.dataset.result = correct ? 'correct' : 'incorrect'
+            function explain() {
+              status.innerHTML =
+                badge +
+                '<span>' +
+                (correct ? '' : '答えは「' + choices[answer] + '」。') +
+                why +
+                '</span>' +
+                explore
+            }
+            if (correct) return explain()
+            status.innerHTML =
+              badge +
+              '<span>ヒント　' +
+              hint +
+              '</span><button class="retry">もう一度</button><button class="explain">解説を見る</button>'
+            status.querySelector('.retry').onclick = () => {
+              buttons.forEach((b) => b.removeAttribute('aria-pressed'))
+              delete section.dataset.result
+              status.replaceChildren()
+              buttons[0].focus()
+            }
+            status.querySelector('.explain').onclick = () => {
+              explain()
+              status.querySelector('button').focus({ preventScroll: true })
+            }
           }),
       )
     })

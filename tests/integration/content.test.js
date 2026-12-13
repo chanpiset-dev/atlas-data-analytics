@@ -21,6 +21,11 @@ test('Content, proof, map, quiz and scenario links', () => {
   for (const c of concepts) {
     assert.ok(layout[c.id] && neighbors.get(c.id).length)
     assert.ok(c.quiz.choices[c.quiz.answer])
+    for (const item of [c.quiz, c.challenge]) {
+      assert.ok(item.hint && item.why)
+      if (item.calculation) assert.ok(examples[item.calculation])
+      else assert.ok(c.properties.includes(item.ref || c.lead))
+    }
     assert.ok(examples[c.application.preset])
     assert.ok(c.properties.includes(c.lead))
     assert.ok(c.properties.includes(c.challenge.ref))

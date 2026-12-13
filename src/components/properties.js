@@ -1,7 +1,8 @@
+import { setSection } from '../core/router.js'
 import { byId, properties } from '../core/registry.js'
 import { kinds } from '../../content/glossary/kinds.js'
 import { proofNotation } from '../../content/glossary/symbols.js'
-import { eq, prose, sub, act, tex } from './formula.js'
+import { aligned, eq, prose, sub, act, tex } from './formula.js'
 import { allocation, signedTrial } from '../experiments/scenarios.js'
 import { metrics, variance } from '../mathematics/metrics.js'
 import { fmt, signed } from '../core/format.js'
@@ -9,6 +10,22 @@ import { fmt, signed } from '../core/format.js'
 const note = (p) => prose(proofNotation + (p.id === 'E1' ? '' : tex` @\sum_i@ は全商品の合計。`))
 const section = (s) =>
   s.startsWith('=') ? eq(s.slice(1)) : s.startsWith(':') ? sub(s.slice(1)) : prose(s)
+function proofSteps(steps) {
+  let result = ''
+  for (let i = 0; i < steps.length; i++) {
+    const line = steps[i]
+    if (line.startsWith('=') && steps[i + 1]?.startsWith('==')) {
+      const expr = line.slice(1)
+      const pos = expr.indexOf('=')
+      const rows = pos > 0 ? [expr.slice(pos)] : [expr]
+      while (steps[i + 1]?.startsWith('==')) rows.push(steps[++i].slice(1))
+      // Start long derivations on their own line, then align continuations.
+      result +=
+        pos > 0 ? aligned(expr.slice(0, pos), rows) : eq(rows[0]) + aligned('', rows.slice(1))
+    } else result += section(line)
+  }
+  return result
+}
 const badge = (p) =>
   `<button class="kind" aria-haspopup="dialog" data-kind="${p.id}">${kinds[p.type][0]} <span>${p.type}</span> <i>?</i></button>`
 function property(p, k, open) {
@@ -26,7 +43,13 @@ function property(p, k, open) {
  ${p.demo === 'spread' ? '<label>集中度<input type="range" min="0" max="10" value="10"><output></output></label>' : '<button class="flip" aria-pressed="false">Aの符号を反転</button>'}
  <div class="mini-result" aria-live="polite"></div></div>`
     : ''
-  const consequence = p.next ? `<div class="takeaway">${properties.get(p.next).claim}</div>` : ''
+  const consequence = p.next
+    ? `<button class="takeaway" data-jump="${p.next}">${p.summary} ↗</button>`
+    : ''
+  const theory =
+    (p.notation ? note(p) : '') +
+    (p.symbols ? prose(p.symbols) : '') +
+    (p.formula ? eq(p.formula) : '')
   const links = (p.links || [])
     .map(([href, label]) => `<a class="jump" href="#${href}">${label} ↗</a>`)
     .join('')
@@ -35,16 +58,15 @@ function property(p, k, open) {
  <h3><button class="prop-title" data-toggle="${id}" aria-controls="body-${id}" aria-expanded="${open}">${title}</button></h3>
  <div id="body-${id}" ${open ? '' : 'hidden'}>
  <div class="observation">${p.example}</div>
- ${preview}
- <p class="claim">${claim}</p>${consequence}
- ${p.intuition ? prose(p.intuition) : ''}
- ${p.notation ? note(p) : ''}${p.symbols ? prose(p.symbols) : ''}
- ${p.formula ? eq(p.formula) : ''}
- ${p.compare ? '<button class="jump" data-go="use">甲・乙の予測を比較する →</button>' : ''}
+ ${p.demo ? consequence + preview : ''}
+ ${p.demo ? '' : '<p class="claim">' + claim + '</p>'}
+ ${p.demo ? '' : theory}
+ ${p.compare ? '<button class="jump" data-go="use">次は評価する基準を変えて、甲・乙を選ぶ →</button>' : ''}
  <div class="actions">${(p.tests || []).map((args) => act(...args)).join('')}</div>
- <details class="derive"><summary aria-label="${kinds[type][2]}　${title}">${kinds[type][2]}</summary>
+ <details class="derive"><summary aria-label="${kinds[type][2]}　${title}">${p.demo ? 'なぜ？　数式と証明を見る' : kinds[type][2]}</summary>
+ ${p.demo ? prose(claim) + (p.intuition ? prose(p.intuition) : '') + theory + '<div class="dispersion"></div>' : ''}
  ${!p.notation && p.proof.some((s) => s.includes('@') || s.includes('\\sum')) ? note(p) : ''}
- ${source}${p.proof.map(section).join('')}
+ ${source}${proofSteps(p.proof)}
  ${p.next ? `<button class="jump" data-jump="${p.next}">続き　大小と等号の条件 →</button>` : ''}${links}</details></div></section>`
 }
 export function proof(k) {
@@ -55,6 +77,16 @@ export function proof(k) {
       .map((id) => property(properties.get(id), k, id === c.lead))
       .join('')
   )
+}
+export function trialSettings(button) {
+  const key = button.dataset.try
+  const root = button.closest('#proof')
+  if (!root) return {}
+  const level = root.querySelector('[data-demo=spread] input')
+  const sign = root.querySelector('[data-demo=sign] .flip')
+  if (key === '誤差を配分' && level) return { level: +level.value }
+  if (key === '符号を反転' && sign) return { reverse: sign.getAttribute('aria-pressed') === 'true' }
+  return {}
 }
 function drawMini(el) {
   const spread = el.dataset.demo === 'spread'
@@ -72,9 +104,12 @@ function drawMini(el) {
     e = variance(m.e)
   el.querySelector('.mini-result').innerHTML =
     `<small>${spread ? '破線は平均10個　右端30個' : '中央が0個　両端は±10個'}</small>
- <div class="measures">${['me', 'mae', 'rmse'].map((k) => `<span>${k.toUpperCase()} <b>${fmt(m[k])}</b> 個</span>`).join('')}</div>
+ <div class="measures">${(spread ? ['mae', 'rmse'] : ['me', 'mae', 'rmse']).map((k) => `<span>${k.toUpperCase()} <b>${fmt(m[k])}</b> 個</span>`).join('')}</div>
  <div class="finding">${spread ? (a ? '均等ならRMSEは10個。今はMAEより大きい。' : '全て10個で、MAEとRMSEが一致。') : reverse ? '大きさは同じ。向きが混ざり、MEだけが低下。' : '向きも大きさも同じ。3指標が一致。'}</div>
- <small>${spread ? '絶対誤差の分散 ' + fmt(a) + ' 個²　（偏差の二乗和 ' + fmt(3 * a) + ' 個²）' : '分散　符号付き ' + fmt(e) + ' 個² ／ 絶対値 ' + fmt(a) + ' 個²'}</small>`
+ `
+  el.closest('.property').querySelector('.dispersion').textContent = spread
+    ? '現在の配分　偏差の二乗和 ' + fmt(3 * a) + ' 個² ÷ 3 ＝ 分散 ' + fmt(a) + ' 個²'
+    : '現在の分散　符号付き ' + fmt(e) + ' 個² ／ 絶対値 ' + fmt(a) + ' 個²'
 }
 export function initProperties(root) {
   root.querySelectorAll('.mini').forEach((el) => {
@@ -105,6 +140,7 @@ export function initProperties(root) {
   }
 }
 function toggleProperty(b, open) {
+  setSection(open ? b.dataset.toggle : null)
   b.setAttribute('aria-expanded', String(open))
   document.getElementById(b.getAttribute('aria-controls')).hidden = !open
 }

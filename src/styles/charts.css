@@ -118,3 +118,108 @@ small {
 .rmse .old i[style*='width:0%;'] {
   outline: none;
 }
+
+/* Share the physical drawing region, including the widest label, across products. */
+.plot:not(.rmse) {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) max-content;
+  column-gap: 10px;
+}
+.plot:not(.rmse) .mark {
+  grid-column: 1/-1;
+  grid-template-columns: subgrid;
+  column-gap: inherit;
+}
+.plot .mark > span:last-child {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 670px) {
+  .plot:not(.rmse) {
+    column-gap: 5px;
+  }
+  .error .pair {
+    grid-row: 2;
+    grid-column: 2/-1;
+  }
+  .error .mark > span:last-child {
+    grid-area: 1/2/2/-1;
+  }
+  .error .mark > span:first-child {
+    grid-row: 1/3;
+  }
+}
+
+.rate-compare[open] + .single {
+  display: none;
+}
+.totals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 6px 0 9px;
+  font-size: 13px;
+}
+.totals span {
+  padding: 6px 7px;
+  background: #15243c;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.totals b {
+  display: block;
+  color: var(--c);
+  font-size: 17px;
+}
+.totals span:first-child b {
+  color: #76e3d2;
+}
+.rates .bar.mape {
+  background: #76e3d2;
+}
+.rates .zero-note td {
+  color: #ffcf92;
+  line-height: 1.5;
+  padding: 6px 2px;
+  text-align: left;
+}
+.rates th:first-child {
+  width: 13%;
+}
+.rates th:nth-child(3) {
+  width: 26%;
+}
+.rates th:last-child {
+  width: 20.333%;
+}
+.rates .bar.wape {
+  background: #bda2ff;
+}
+.totals span:last-child b {
+  color: #bda2ff;
+}
+.rates th,
+.rates td {
+  font-variant-numeric: tabular-nums;
+}
+#chart .rates .zero-note summary {
+  color: inherit;
+  cursor: pointer;
+}
+.single .rates th:nth-child(3) {
+  width: 32%;
+}
+.rates td:nth-last-child(-n + 2):has(.bar),
+.rates th:nth-last-child(-n + 2) {
+  text-align: right;
+}
+.rates .bar {
+  margin-left: auto;
+}
+#chart summary {
+  padding: 8px 0;
+  color: var(--c);
+}
+#chart .prior summary {
+  color: var(--dim);
+  font-size: 13px;
+}

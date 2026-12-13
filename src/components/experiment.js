@@ -75,24 +75,34 @@ export function mountExperiment() {
   function write([y, f]) {
     fields.forEach((el, i) => (el.value = (i % 2 ? f : y)[Math.floor(i / 2)]))
   }
-  let compareOpen = false
+  let compareOpen = false,
+    previousOpen = false
   function updateChart() {
     if (!m) return
     const k = current,
       lock = fixed.value === 'fixed'
     if (lock) ceilings[k] = Math.max(ceilings[k] || 0, extent(m, k), base ? extent(base, k) : 0)
-    const prior = $('#chart details')
+    const openRows = [...document.querySelectorAll('#chart [data-zero][open]')].map(
+      (el) => el.dataset.zero,
+    )
+    const prior = $('#chart .rate-compare')
+    previousOpen = $('#chart .prior')?.open ?? previousOpen
     if (prior) compareOpen = prior.open
     const focused = $('#chart').contains(document.activeElement) ? document.activeElement : null
     const item = focused?.closest('[data-item]')?.dataset.item
     $('#chart').innerHTML = chart(k, m, lock ? base : null, lock ? ceilings[k] : 0)
-    const alt = $('#chart details')
+    const alt = $('#chart .rate-compare')
+    if ($('#chart .prior')) $('#chart .prior').open = previousOpen
     if (alt) alt.open = compareOpen
+    document
+      .querySelectorAll('#chart [data-zero]')
+      .forEach((el) => (el.open = openRows.includes(el.dataset.zero)))
     if (focused) {
       const container = prior?.contains(focused) ? alt : $('#chart')
       const selector = item === undefined ? 'summary' : '[data-item="' + item + '"] button'
       container?.querySelector(selector)?.focus({ preventScroll: true })
     }
+    const varianceOpen = $('.lab-variance')?.open
     $('#delta').textContent = base ? '変更前 ' + display(base, k) + ' → ' + display(m, k) : ''
 
     if (['符号を反転', '誤差を配分', '共通予測'].includes(example.value)) {
@@ -105,10 +115,11 @@ export function mountExperiment() {
         display(m, 'me')
       if (example.value !== '共通予測')
         $('#delta').innerHTML +=
-          '<br>分散（個²）　絶対誤差 ' +
+          '<details class="lab-variance"><summary>ばらつきを数値で見る</summary>平均との差を二乗して平均した値を分散と呼びます。<br>分散（個²）　絶対誤差 ' +
           fmt(variance(m.abs)) +
           ' ／ 符号付き誤差 ' +
-          fmt(variance(m.e))
+          fmt(variance(m.e)) +
+          '</details>'
     }
     if (example.value === '符号を反転')
       $('#delta').innerHTML +=
@@ -122,9 +133,11 @@ export function mountExperiment() {
     if (k.endsWith('ape') && base)
       $('#delta').innerHTML +=
         '<div>MAE ' + display(base, 'mae') + ' → ' + display(m, 'mae') + '</div>'
+    if (varianceOpen && $('.lab-variance')) $('.lab-variance').open = true
     highlight(selected)
   }
   function calculate() {
+    $('#shiftOnly').hidden = true
     const invalid = fields.some((el) => !el.validity.valid)
     const split = example.value === '誤差を配分'
     const special = $('#special')
@@ -160,6 +173,7 @@ export function mountExperiment() {
     }
     $('#move').hidden = split || flip || common
     $('#spread').hidden = !split
+    $('#even').hidden = !split
     $('#spread output').textContent = spread.value + ' / 10'
     message.textContent = invalid
       ? '全欄に 0〜9999 の整数を入力してください。計算を停止中です。'
@@ -185,7 +199,11 @@ export function mountExperiment() {
       .querySelectorAll('#edit tbody td:last-child')
       .forEach((el, i) => (el.textContent = signed(m.e[i])))
     $('#value').textContent = display(m, k)
-    $('#worked').innerHTML = tab === 'worked' ? lesson(m, k) : ''
+    if (tab === 'worked') {
+      const wasOpen = $('#worked details')?.open
+      $('#worked').innerHTML = lesson(m, k)
+      if (wasOpen) $('#worked details').open = true
+    }
     $('#all').innerHTML =
       comparison(m) +
       [reason(m, 'mape'), reason(m, 'wape')]
@@ -194,15 +212,30 @@ export function mountExperiment() {
         .join('')
     $('#note').textContent =
       reason(m, k) || byId.get(k).observation?.({ m, sum, fmt, display }) || ''
+    if (
+      ['mae', 'rmse'].includes(k) &&
+      fmt(m.mae) === fmt(m.rmse) &&
+      m.abs.some((a) => a !== m.abs[0])
+    ) {
+      const difference = variance(m.abs) / (m.rmse + m.mae)
+      $('#note').textContent =
+        '小数第2位までの表示は同じですが、RMSEの方が約 ' + fmt(difference) + ' 個大きくなります。'
+    }
     updateChart()
   }
-  function preset(name) {
+  function preset(name, { level = 0, reverse = false } = {}) {
     example.value = name
     selected = 0
-    spread.value = 0
+    spread.value = level
     base = null
     ceilings = standard()
-    write(examples[name])
+    write(
+      name === '誤差を配分'
+        ? allocation(level)
+        : name === '符号を反転'
+          ? signedTrial(reverse)
+          : examples[name],
+    )
     calculate()
     if (name === '符号を反転' || name === '共通予測') base = m
     if (name === '誤差を配分') {
@@ -229,13 +262,17 @@ export function mountExperiment() {
     example.value = '編集中'
     calculate()
   }
+  $('#even').onclick = () => {
+    spread.value = 0
+    spread.oninput()
+  }
   spread.oninput = () => {
     write(allocation(+spread.value))
     calculate()
   }
   example.onchange = () => preset(example.value)
   fixed.onchange = updateChart
-  function transform(op) {
+  function transform(op, afterOnly = false) {
     if (!m) {
       $('#edit').open = true
       return
@@ -244,21 +281,28 @@ export function mountExperiment() {
       fields.map((el) => Number(el.value)),
       op,
     )
-    if (current.endsWith('ape') && m[current] === null) {
-      message.textContent = reason(m, current) + '入力を保持しました。'
-      return
-    }
     if (!values) {
       message.textContent = '変換後に上限の 9999 個を超えます。'
       return
     }
-    base = m
+    if (!afterOnly && current.endsWith('ape') && m[current] === null) {
+      message.textContent =
+        reason(m, current) +
+        (op === 'shift'
+          ? '加算前の率がないため前後比較はできません。'
+          : '10倍しても分母は0です。') +
+        '入力を保持しました。'
+      $('#shiftOnly').hidden = op !== 'shift'
+      return
+    }
+    base = afterOnly ? null : m
     ceilings = {}
     fixed.value = 'fixed'
     fields.forEach((el, i) => (el.value = values[i]))
     example.value = '編集中'
     calculate()
   }
+  $('#shiftOnly').onclick = () => transform('shift', true)
   $('#scale').onclick = () => transform('ten')
   $('#reset').onclick = () => {
     fixed.value = 'fixed'
@@ -281,7 +325,8 @@ export function mountExperiment() {
         scenario: example.value,
         spread: spread.value,
         axis: fixed.value,
-        compare: $('#chart details')?.open ?? compareOpen,
+        compare: $('#chart .rate-compare')?.open ?? compareOpen,
+        previous: $('#chart .prior')?.open ?? previousOpen,
         edit: $('#edit').open,
         all: $('#compareAll').open,
       }
@@ -294,18 +339,20 @@ export function mountExperiment() {
       example.value = s.scenario
       spread.value = s.spread
       fixed.value = s.axis
+      previousOpen = s.previous
+      if ($('#chart .prior')) $('#chart .prior').open = s.previous
       compareOpen = s.compare
-      if ($('#chart details')) $('#chart details').open = s.compare
+      if ($('#chart .rate-compare')) $('#chart .rate-compare').open = s.compare
       $('#edit').open = s.edit
       $('#compareAll').open = s.all
       calculate()
     },
-    tryExample(test) {
+    tryExample(test, settings) {
       if (test === 'ten' || test === 'shift') transform(test)
       else {
         fixed.value = 'fixed'
-        preset(test)
-        if (current.endsWith('ape')) $('#chart details').open = true
+        preset(test, settings)
+        if (current.endsWith('ape')) $('#chart .rate-compare').open = true
       }
     },
   }

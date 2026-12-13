@@ -4,6 +4,8 @@
 
 予測誤差と5つの評価指標を、同じ週の架空の3商品で比較できる地図。地図下の問いから線を選び、定義や性質を直接開けます。MAEでは外れた個数の合計を保って配分を変え、RMSEを観察できます。
 
+[同じMAEで調整費を比べる](https://atlas-data-analytics-piset.vercel.app/#mae/use) · [計算を追う](https://atlas-data-analytics-piset.vercel.app/#mae/worked) · [確認問題](https://atlas-data-analytics-piset.vercel.app/#mae/quiz)
+
 ## どこを編集するか
 
 | 目的 | 入口 |

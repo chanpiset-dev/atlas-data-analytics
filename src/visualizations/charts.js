@@ -13,52 +13,47 @@ function chart(k, m, ref = null, floor = 0) {
   const limit = Math.max(1, floor, actualMax, ref ? extent(ref, k) : 0)
   const pct = (v) => (100 * v) / limit
   if (k.endsWith('ape')) {
-    const render = (data, key) =>
-      shares(data, key)
-        .map(({ rate, weight, part }, i) => {
-          const weightText =
-            weight === null ? '—' : key === 'mape' ? '1/3' : data.y[i] + '/' + data.total
-          return `<tr data-item="${i}"><td><button>${labels[i]}</button></td><td>${rate === null ? '—' : fmt(rate)}</td><td>${weightText}</td><td>${part === null ? '—' : fmt(part) + '<i class="bar" style="width:' + pct(part) + '%"></i>'}</td></tr>`
+    const part = (value, key) =>
+      value === null ? '—' : `${fmt(value)}<i class="bar ${key}" style="width:${pct(value)}%"></i>`
+    const other = k === 'mape' ? 'wape' : 'mape'
+    const table = (data, both) => {
+      const mp = shares(data, 'mape'),
+        wp = shares(data, 'wape')
+      const headers = both ? '<th>MAPE</th><th>WAPE</th>' : '<th>寄与 (pt)</th>'
+      const weight = !both && k === 'mape' ? '重み' : '実績構成比'
+      const rows = labels
+        .map((name, i) => {
+          const rate = mp[i].rate
+          const ratio = weight === '重み' ? '1/3' : data.total ? data.y[i] + '/' + data.total : '—'
+          const parts = both
+            ? `<td>${part(mp[i].part, 'mape')}</td><td>${part(wp[i].part, 'wape')}</td>`
+            : `<td>${part((k === 'mape' ? mp : wp)[i].part, k)}</td>`
+          const zero =
+            rate === null
+              ? `<tr class="zero-note"><td colspan="${both ? 5 : 4}"><details data-zero="${i}"><summary>${name}の実績は0個。${data.total ? 'WAPEへの寄与 ' + fmt(wp[i].part) + ' pt の求め方' : 'どちらも未定義の理由'}</summary>${data.total ? '商品の率は未定義。絶対誤差を総実績で割ります。' + data.abs[i] + ' ÷ ' + data.total + ' × 100 ' + (wp[i].part === +fmt(wp[i].part) ? '＝' : '≈') + ' ' + fmt(wp[i].part) + ' pt。' : 'MAPEは商品ごとに、WAPEは合計で分母が0になります。'}</details></td></tr>`
+              : ''
+          return `<tr data-item="${i}"><td><button>${name}</button></td><td>${rate === null ? '—' : fmt(rate)}</td><td>${ratio}</td>${parts}</tr>${zero}`
         })
         .join('')
-    const table = (data, key, show = true) =>
-      `<table class="rates">${show ? '<caption>' + key.toUpperCase() + '　' + display(data, key) + '</caption>' : ''}<thead><tr><th>商品<th>率 (%)<th>${key === 'wape' ? '実績構成比' : '重み'}<th>寄与 (pt)</tr></thead><tbody>${render(data, key)}</tbody></table>`
-    const alt = k === 'mape' ? 'wape' : 'mape'
-    return (
-      table(m, k, false) +
-      (ref ? '<small>変更前の寄与（同じ目盛り）</small>' + table(ref, k) : '') +
-      '<details><summary>' +
-      alt.toUpperCase() +
-      ' と比較</summary>' +
-      table(m, alt) +
-      (ref ? '<small>変更前の寄与（同じ目盛り）</small>' + table(ref, alt) : '') +
-      '<small>' +
-      reason(m, alt) +
-      '</small></details>' +
-      '<small>率は絶対誤差率。寄与は丸める前に合計。棒の上限 ' +
-      fmt(limit) +
-      ' pt。</small>' +
-      (m.y.includes(0)
-        ? '<p>— は定義不可。' +
-          (m.total
-            ? m.y
-                .map((y, i) =>
-                  y
-                    ? ''
-                    : labels[i] +
-                      ' のWAPEへの寄与は ' +
-                      m.abs[i] +
-                      ' ÷ ' +
-                      m.total +
-                      ' × 100 で ' +
-                      fmt(m.contributions[i]) +
-                      ' pt。',
-                )
-                .join('') + '実績0では率と重みの積は使えません。'
-            : '総実績が0のため、両指標とも計算できません。') +
-          '</p>'
-        : '')
-    )
+      return `<table class="rates"><thead><tr><th>商品</th><th>率 (%)</th><th>${weight}</th>${headers}</tr></thead><tbody>${rows}</tbody></table>`
+    }
+    const totals = ['mape', 'wape']
+      .map((key) => {
+        const delta =
+          ref && ref[key] !== null && m[key] !== null
+            ? `<small>${signed(m[key] - ref[key])} pt</small>`
+            : ''
+        return `<span>${key.toUpperCase()} <b>${display(m, key)}</b> ${delta}</span>`
+      })
+      .join('')
+    const prev = ref
+      ? `<details class="prior"><summary>変更前の内訳</summary><small>MAPE ${display(ref, 'mape')} ／ WAPE ${display(ref, 'wape')}</small>${table(ref, true)}</details>`
+      : ''
+    return `<details class="rate-compare"><summary>${other.toUpperCase()} と比較</summary>
+    <div class="totals">${totals}</div>
+    <small>商品別の寄与（pt）　MAPEは均等に1/3ずつ</small>
+    ${table(m, true)}${reason(m, other) ? '<small>' + reason(m, other) + '</small>' : ''}
+    </details><div class="single">${table(m, false)}</div><small>率は絶対誤差率。棒の上限 ${fmt(limit)} pt。</small>${prev}`
   }
   const caption = {
     error: '販売数（個）　灰は実績、色は予測',

@@ -60,6 +60,18 @@ export const commonPrediction = (q) => [
   [q, q, q],
 ]
 Object.assign(examples, {
+  問題の差: [
+    [8, 40, 100],
+    [12, 40, 100],
+  ],
+  問題の絶対誤差: [
+    [10, 40, 100],
+    [14, 36, 100],
+  ],
+  問題の総実績: [
+    [0, 10, 20],
+    [0, 10, 20],
+  ],
   符号を反転: signedTrial(),
   共通予測: commonPrediction(40),
   符号の境界: [
