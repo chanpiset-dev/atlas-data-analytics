@@ -7,6 +7,7 @@ import { byId, themeOf, neighbors } from '../core/registry.js'
 import { setSection } from '../core/router.js'
 import { revealProperty, trialSettings, miniValues } from './properties.js'
 import { teach } from './lesson.js'
+import { hasIntroPreview } from './intro-prototype.js'
 import { layout as positions } from '../atlas/layout.js'
 const $ = (s) => document.querySelector(s)
 export function mountDrawer(map, lab) {
@@ -48,12 +49,15 @@ export function mountDrawer(map, lab) {
       if (name === 'worked') $('#worked').innerHTML = ''
       summary.show(current.id, name, !!enter)
     } else lab.show(current.id, name)
-    setSection(name === 'proof' ? current.lead : name)
+    setSection(name === 'proof' ? current.lead : name, hasIntroPreview(current.id))
   }
   panel.addEventListener('click', (e) => {
     const b = e.target.closest('button')
     if (!b) return
-    if (b.dataset.tab || b.dataset.go) showTab(b.dataset.tab || b.dataset.go)
+    if (b.dataset.tab || b.dataset.go) {
+      showTab(b.dataset.tab || b.dataset.go)
+      if (b.closest('.entry-actions')) $(`#tabs [data-tab="${b.dataset.go}"]`).focus()
+    }
     if (b.dataset.property) {
       showTab('proof')
       revealProperty(b.dataset.property)
@@ -230,7 +234,9 @@ export function mountDrawer(map, lab) {
     teach(c.id)
     const jump = c.properties.includes(target)
     showTab(
-      jump ? 'proof' : ['definition', 'worked', 'quiz', 'use'].includes(target) ? target : 'lab',
+      jump ? 'proof' :
+        ['definition', 'worked', 'quiz', 'use', 'lab'].includes(target) ? target :
+          !target && !link?.dataset.copy && hasIntroPreview(c.id) ? 'definition' : 'lab',
       source,
       { share: fromSeries && !returning },
     )

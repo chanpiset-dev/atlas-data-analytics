@@ -2,10 +2,10 @@ import { byId, themeOf } from './registry.js'
 import { themes } from '../atlas/layout.js'
 
 // A drawer is a single history entry, even when the student follows a proof to another field.
-export function setSection(section) {
+export function setSection(section, explicitLab = false) {
   const [id] = location.hash.split('/')
   if (!byId.has(id.slice(1))) return
-  const next = id + (section && section !== 'lab' ? '/' + section : '')
+  const next = id + (section && (section !== 'lab' || explicitLab) ? '/' + section : '')
   if (location.hash !== next) history.replaceState(history.state, '', next)
 }
 export function startRouter(onRoute) {

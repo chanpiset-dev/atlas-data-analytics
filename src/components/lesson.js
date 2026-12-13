@@ -5,6 +5,7 @@ import { notation, average } from '../../content/concepts/descriptive/index.js'
 import { byId } from '../core/registry.js'
 import { modelTable, mountModels, costTable, mountCosts } from './application.js'
 import { proof, initProperties } from './properties.js'
+import { hasIntroPreview, introPreview } from './intro-prototype.js'
 export { proof }
 export function symbols(k) {
   const c = byId.get(k)
@@ -45,9 +46,11 @@ export function symbols(k) {
 }
 export function definition(k) {
   const definition = byId.get(k).definition
+  const opening = hasIntroPreview(k)
+    ? introPreview(k) + sub(k === 'central-limit-theorem' ? '定理の主張' : '正式な定義') + prose(definition.text)
+    : title(byId.get(k).q) + prose(definition.text)
   return (
-    title(byId.get(k).q) +
-    prose(definition.text) +
+    opening +
     sub('記号と前提') +
     symbols(k) +
     (k === 'error' ? '' : '<div class="card">' + eq(definition.formula) + '</div>') +

@@ -40,6 +40,31 @@ function parentPlot(kind, model) {
       : Array.from({ length: 61 }, (_, i) => [i / 12, Math.exp(-i / 12)])).map(([v, p]) => [x(v), y(p)]), 'actual'))
 }
 
+function binIndex(z) {
+  return z >= -4 && z < 4 ? Math.min(24, Math.floor((z + 4) / 0.32)) : -1
+}
+
+export function meanComparison() {
+  const sizes = [1, 64]
+  const means = simulateMeans(population('exponential'), repetitions, sizes.at(-1))
+  const densities = sizes.map((n) => {
+    const bins = Array(25).fill(0)
+    for (const z of means[n - 1]) {
+      const i = binIndex(z)
+      if (i >= 0) bins[i]++
+    }
+    return bins.map((count, i) => [-4 + (i + 0.5) * 0.32, count / (repetitions * 0.32)])
+  })
+  return plot({
+    xRange: [-4, 4], yRange: [0, 1], xTicks: [-4, -2, 0, 2, 4], yTicks: [0, 0.5, 1],
+    xLabel: '標準化した標本平均', yLabel: '密度',
+    title: '同じ母集団から1個ずつ取る場合と、64個ずつ取る場合',
+    note: '紫の破線は1個、緑の実線は64個、金色は標準正規分布。指数分布から抽出を繰り返し、毎回の平均を標準化して比べています。',
+  }, (x, y) => densities.map((points, i) =>
+    trace(points.map(([z, d]) => [x(z), y(d)]), i ? 'actual' : 'entry-small-sample')).join('') +
+    trace(Array.from({ length: 81 }, (_, i) => [x(-4 + i / 10), y(normal(-4 + i / 10))]), 'reference'))
+}
+
 export function meanResult(s) {
   const model = population(s.distribution, s)
   const caption = '区間 −1 < Z ≤ 1 の確率'
@@ -57,8 +82,9 @@ export function meanResult(s) {
   let central = 0, outside = 0
   for (const z of values) {
     if (z > -1 && z <= 1) central++
-    if (z < -4 || z >= 4) outside++
-    else bins[Math.min(24, Math.floor((z + 4) / 0.32))]++
+    const i = binIndex(z)
+    if (i < 0) outside++
+    else bins[i]++
   }
   const pct = fmt(100 * central / repetitions) + '%'
   const density = bins.map((n) => n / (repetitions * 0.32))
