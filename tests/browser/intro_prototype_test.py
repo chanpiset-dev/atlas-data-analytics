@@ -133,6 +133,16 @@ with sync_playwright() as p:
             expect(page.locator('#worked')).to_contain_text(WORKED_RESULT[key])
             if key == 'central-limit-theorem':
                 expect(page.locator('#worked h3')).to_have_text('倉庫の処理時間を監視する')
+                formulas = page.locator('#worked .eq annotation').all_text_contents()
+                assert r'\frac{\sigma}{\sqrt n}' in formulas[0]
+                assert r'\frac{a-\mu}{\mathrm{SE}_n}' in formulas[1]
+                assert r'\frac{12}{\sqrt{64}}' in formulas[2] and r'1-\Phi(2)' in formulas[2]
+                assert r'\frac{12}{\sqrt{16}}' in formulas[3] and r'1-\Phi(1)' in formulas[3]
+                expect(page.locator('#worked')).to_contain_text('普段と同じ処理状況')
+                expect(page.locator('#worked')).to_contain_text('100回中約2回、16件なら約16回')
+                assert page.locator('#worked .eq').evaluate_all(
+                    'equations => equations.every(e => e.scrollWidth - e.clientWidth <= 2)'
+                )
             expect(page.locator('#series')).to_be_hidden()
             expect(page.locator('#experiment')).to_be_hidden()
             expect(page.locator('#worked :is(input, select, .learning-figure)')).to_have_count(0)
