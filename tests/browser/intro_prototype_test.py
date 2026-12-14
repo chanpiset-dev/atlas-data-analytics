@@ -118,7 +118,9 @@ with sync_playwright() as p:
             if key == 'central-limit-theorem':
                 expect(page.locator('#use h3')).to_have_text('調査に必要な件数を決める')
                 expect(page.locator('#use')).to_contain_text('0.2〜2.6分')
-                expect(page.locator('#use')).to_contain_text('1分をまたぐ')
+                expect(page.locator('#use > p').first).to_contain_text('信頼区間はその推定の不確かさを示す範囲')
+                expect(page.locator('#use')).to_contain_text('採用基準の1分をまたぎます')
+                expect(page.locator('#use')).to_contain_text('1分未満の短縮幅も含まれるため、1分以上の改善を支持するには追加調査を検討')
             elif key == 'weighted-mean':
                 expect(page.locator('#use h3')).to_have_text('全体の納期を見積もる')
                 expect(page.locator('#use')).to_contain_text('全体平均は5.5日')
