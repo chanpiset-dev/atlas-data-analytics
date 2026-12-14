@@ -101,7 +101,7 @@ def check_overview(page, width):
         for concept, partners, summaries in [
             ('mase', ['naive-forecast', 'rolling-origin'], [
                 '学習期間で測ったナイーブ予測のずれの大きさの平均',
-                'それぞれの起点までに得られたデータで計算する',
+                '各起点までのデータだけを使い',
             ]),
             ('quantile-forecast', ['pinball-loss', 'interval-coverage'], [
                 '上下の分位予測で作った区間に、実績が入った割合を見る。',
@@ -193,6 +193,13 @@ def check_overview(page, width):
 
 
 EXPANDED_FIELDS = {
+    'aggregation': [('weighted-mean', 'aggregation-grain')],
+    'forecast-validation': [
+        ('naive-forecast', 'chronological-split'), ('chronological-split', 'rolling-origin'),
+        ('naive-forecast', 'mase'), ('rolling-origin', 'mase'),
+        ('quantile-forecast', 'pinball-loss'), ('quantile-forecast', 'interval-coverage'),
+        ('interval-coverage', 'interval-score'), ('pinball-loss', 'interval-score'),
+    ],
     'forecasting': [
         ('error', 'me'), ('error', 'mae'), ('error', 'rmse'), ('me', 'mae'),
         ('mae', 'rmse'), ('mae', 'mape'), ('mae', 'wape'), ('mape', 'wape'),
@@ -280,6 +287,16 @@ def check_expanded_fields(page, width):
         expect(detail).to_be_focused()
         print(f'{width}px {field}: {len(names)} stars, {2 * len(edges)} directions, labels and return', flush=True)
 
+    for field, edges in EXPANDED_FIELDS.items():
+        page.goto(TRIAL + '#map/' + field)
+        hits = page.locator('#sky .hit')
+        expect(hits).to_have_count(len(edges))
+        for hit in hits.all():
+            hit.evaluate('line => line.onclick()')
+            link = page.locator('#connection a')
+            target = link.get_attribute('href').split('/')[-1]
+            expect(link).to_have_text(('定義' if target == 'definition' else '性質') + 'を見る →')
+
     page.goto(BASE + '#map/probability')
     expect(page.locator('#sky .node')).to_have_count(8)
     page.goto(TRIAL + '#conditional-probability/PC2')
@@ -302,4 +319,21 @@ with sync_playwright() as p:
         assert not errors, errors
         print(f'{width}px: expand, collapse, switch, detail, close, reload, back and direct URLs', flush=True)
         page.close()
+    # A tall card used to cover covariance and standard error on short screens.
+    page = browser.new_page(viewport={'width': 320, 'height': 568}, has_touch=True)
+    page.goto(TRIAL)
+    page.locator('[data-branch-toggle=sampling]').tap()
+    for concept in ('covariance', 'standard-error'):
+        star = page.locator(f'#branch-sampling [href="#{concept}"]')
+        star.tap()
+        card = page.locator('.overview-reasons')
+        expect(card.locator('ul')).to_have_attribute('tabindex', '0')
+        for endpoint in page.locator('.overview-relation.is-related').evaluate_all(
+            "(lines) => [...new Set(lines.flatMap(l => [l.dataset.from, l.dataset.to]))]"
+        ):
+            label = page.locator(f'#branch-sampling [href="#{endpoint}"] b')
+            expect(label).to_be_in_viewport(ratio=1)
+            box = label.bounding_box()
+            assert box['y'] + box['height'] <= card.bounding_box()['y']
+    page.close()
     browser.close()

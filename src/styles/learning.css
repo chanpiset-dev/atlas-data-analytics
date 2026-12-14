@@ -300,8 +300,9 @@
   font-size: 11px;
   color: #c5dcef;
 }
-.branch-stacked .overview-reasons-dense ul {
-  max-height: min(30vh, 210px);
+.branch-stacked .overview-reasons ul {
+  /* Reserve space for the longest span between linked stars on short phones. */
+  max-height: clamp(88px, 100dvh - 468px, 210px);
   overflow-y: auto;
   padding-inline-end: 8px;
 }

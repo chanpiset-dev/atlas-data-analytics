@@ -80,6 +80,6 @@ export const relations = [
     reverse: '各商品を等しく扱う',
     href: 'wape/W6',
     question: 'MAPEとWAPEはどちらが大きい？',
-    summary: 'すべての実績が正なら、MAPEは各商品の誤差率を等しく平均し、WAPEは実績が大きい商品の誤差率をより重く見る。',
+    summary: '全商品の実績が正なら、絶対誤差率をMAPEは等しく、WAPEは実績で重み付けして平均するため、どちらが大きいかは商品ごとの誤差率による。',
   },
 ]

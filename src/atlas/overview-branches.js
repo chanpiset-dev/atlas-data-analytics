@@ -84,10 +84,19 @@ export function mountOverviewBranches(workspace) {
     const first = Math.min(...bounds.map(rect => rect.top))
     const last = Math.max(...bounds.map(rect => rect.bottom))
     if (last - first > bottom - top) {
-      selected.scrollIntoView({ block: 'center' })
+      world.scrollTop += Math.max(bounds[0].bottom - bottom, Math.min(0, bounds[0].top - top))
       return
     }
     world.scrollTop += Math.max(last - bottom, Math.min(0, first - top))
+  }
+
+  function fitReasons() {
+    if (reasons.hidden) return
+    const list = reasons.querySelector('ul')
+    const clipped = list.scrollHeight > list.clientHeight
+    reasons.classList.toggle('overview-reasons-dense', clipped)
+    if (clipped) list.setAttribute('tabindex', '0')
+    else list.removeAttribute('tabindex')
   }
 
   function choose(id, reveal = false) {
@@ -110,11 +119,7 @@ export function mountOverviewBranches(workspace) {
     )
     reasons.querySelector('strong').textContent = byId.get(id).key
     const list = reasons.querySelector('ul')
-    const dense = explanations.length > 3
-    reasons.classList.toggle('overview-reasons-dense', dense)
     reasons.querySelector('.overview-scroll-hint').textContent = `全${explanations.length}件・スクロールで続きを読む`
-    if (dense) list.setAttribute('tabindex', '0')
-    else list.removeAttribute('tabindex')
     list.replaceChildren(...explanations.map(({ from, to, summary }) => {
       const line = document.createElement('li')
       const other = document.createElement('b')
@@ -122,6 +127,7 @@ export function mountOverviewBranches(workspace) {
       line.append(other, `　${summary}`)
       return line
     }))
+    fitReasons()
     list.scrollTop = 0
     detail.href = '#' + id
     detail.dataset.overviewBranch = expanded
@@ -205,6 +211,7 @@ export function mountOverviewBranches(workspace) {
     workspace.classList.toggle('branch-stacked', stacked)
     workspace.classList.toggle('branch-left', left)
     arrangeOrbit(stacked, left)
+    fitReasons()
     drawBranches(stacked, left)
   }
 

@@ -16,7 +16,7 @@ export const descriptiveRelations = [
     forward: '平均との差を二乗する',
     reverse: '偏差の基準を確認する',
     question: '平均との差をそのまま足すと？',
-    summary: '分散は、各データが算術平均からどれだけ離れているかを、平均との差の二乗の平均で表す。',
+    summary: '各データから算術平均を引いた差を足すと0になるので、分散では差を二乗してから平均し、散らばりを測る。',
     href: 'variance/definition',
   },
   {

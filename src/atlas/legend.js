@@ -44,7 +44,7 @@ export function mountLegend(sky, links) {
     const pair = [from, to].map((id) => byId.get(id).key).join(i < 2 ? ' → ' : ' ・ ')
     info.innerHTML = `<div><button aria-label="関係の説明を閉じる">×</button><b>${pair}</b></div>
     <h3>${question}</h3><p>${summary}</p>
-    <div class="row"><a href="#${href}">${i === 0 ? '定義' : '性質と実験'}を見る →</a>
+    <div class="row"><a href="#${href}">${href.endsWith('/definition') ? '定義' : '性質'}を見る →</a>
     ${matches.length > 1 ? `<button class="next">次の関係　${matches.indexOf(index) + 1} / ${matches.length} ›</button>` : ''}</div>`
     info.querySelector('button').onclick = () => {
       choose(-1)

@@ -80,7 +80,18 @@ export function mountMap() {
     // Only render this map's nodes and edges, even if the catalog grows.
     const visible = lessons.filter((c) => layout[c.id])
     const links = relations.filter((r) => layout[r.from] && layout[r.to])
-    const points = fieldOrbit(visible.map((c) => c.id))
+    // Keep the reading and tab order intact while separating crossing chords.
+    const ids = visible.map(c => c.id)
+    const order = {
+      forecasting: ['error', 'me', 'mape', 'wape', 'mae', 'rmse'],
+      probability: ['event-probability', 'conditional-probability', 'event-independence', 'bayes-theorem',
+        'distribution-variance', 'expectation', 'discrete-distribution', 'random-variable'],
+      sampling: ['joint-distribution', 'pearson-correlation', 'covariance', 'standard-error',
+        'central-limit-theorem', 'sampling-distribution', 'random-sample'],
+      'forecast-validation': ['interval-coverage', 'naive-forecast', 'chronological-split', 'rolling-origin',
+        'mase', 'quantile-forecast', 'pinball-loss', 'interval-score'],
+    }[theme]
+    const points = fieldOrbit(order?.length === ids.length && ids.every(id => order.includes(id)) ? order : ids)
     const concepts = visible.map((c) => ({ ...c, ...layout[c.id], ...points[c.id] }))
     let current
     const sky = $('#sky'),
@@ -94,7 +105,10 @@ export function mountMap() {
         .map(({ from: a, to: b, kind }) => {
           const p = points[a],
             q = points[b]
-          const line = `M${p.x} ${p.y} L${q.x} ${q.y}`
+          // Route diameters around the central field label.
+          const segment = theme === 'aggregation' ? 'Q96 50'
+            : a === 'me' && b === 'mae' ? 'Q72 64' : 'L'
+          const line = `M${p.x} ${p.y} ${segment} ${q.x} ${q.y}`
           return `<path class="edge t${kinds.indexOf(kind)}" d="${line}"/><path class="hit" d="${line}"/>`
         })
         .join('') +
