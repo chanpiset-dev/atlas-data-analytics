@@ -140,9 +140,21 @@ with sync_playwright() as p:
                 assert r'\frac{12}{\sqrt{16}}' in formulas[3] and r'1-\Phi(1)' in formulas[3]
                 expect(page.locator('#worked')).to_contain_text('普段と同じ処理状況')
                 expect(page.locator('#worked')).to_contain_text('100回中約2回、16件なら約16回')
-                assert page.locator('#worked .eq').evaluate_all(
-                    'equations => equations.every(e => e.scrollWidth - e.clientWidth <= 2)'
-                )
+            elif key == 'weighted-mean':
+                formulas = page.locator('#worked .eq annotation').all_text_contents()
+                assert r'\sum_{i=1}^n w_ix_i' in formulas[0]
+                assert r'2\times4+6\times6' in formulas[1] and '5.5' in formulas[1]
+                expect(page.locator('#worked')).to_contain_text('納品1件を一票')
+            else:
+                formulas = page.locator('#worked .eq annotation').all_text_contents()
+                assert r'\sum_{i=1}^n |e_i|' in formulas[0]
+                assert '24-30=-6' in formulas[1]
+                assert '6+3+0' in formulas[2]
+                expect(page.locator('#worked')).to_contain_text('的中した商品も分母の3件')
+            page.evaluate('document.fonts.ready')
+            assert page.locator('#worked .eq').evaluate_all(
+                'equations => equations.every(e => e.scrollWidth - e.clientWidth <= 2)'
+            )
             expect(page.locator('#series')).to_be_hidden()
             expect(page.locator('#experiment')).to_be_hidden()
             expect(page.locator('#worked :is(input, select, .learning-figure)')).to_have_count(0)

@@ -5,6 +5,8 @@ import { metrics } from '../mathematics/metrics.js'
 import { meanComparison } from './mean-lab.js'
 import { eq, prose, sub, tex, title } from './formula.js'
 import { cltApplication } from '../../content/concepts/sampling/central-limit-theorem/index.js'
+import weightedMean from '../../content/concepts/aggregation/weighted-mean/index.js'
+import mae from '../../content/concepts/forecasting/mae/index.js'
 
 const previews = {
   'central-limit-theorem': {
@@ -79,19 +81,41 @@ export function introComparison(id) {
   return `<details class="entry-comparison"><summary>比較例を見る</summary>${figure()}${prose(hint)}</details>`
 }
 
-const workedExamples = {
-  'weighted-mean': [
-    '2グループの平均納期をまとめる',
-    '2件の平均納期が4日、別の6件の平均納期が6日でした。納品1件を同じ重さで数えると、重みは各グループの件数です。',
-    tex`\frac{2\times4+6\times6}{2+6}=5.5`,
-    '全8件の平均納期は5.5日です。納品件数の多いグループの平均に近くなります。',
-  ],
-  mae: [
-    '3件の予測からMAEを計算する',
-    '実績から予測を引いた結果が、順に−6個、+3個、0個だったとします。各誤差の絶対値を足し、予測した3件で割ります。',
-    tex`\frac{|-6|+|3|+|0|}{3}=\frac{9}{3}=3`,
-    'MAEは3個です。的中した1件も分母に含めるため、全3件についての平均になります。',
-  ],
+function weightedMeanWorked() {
+  return title('全体の平均納期を求める') +
+    prose('同じ月に、取引先Aからの納品は2件で平均4日、取引先Bからは6件で平均6日でした。納品1件を一票として、全8件の平均納期を求めます。') +
+    sub('使う式') +
+    prose(tex`取引先の番号を @i@、取引先の数を @n@、その取引先の平均納期を @x_i@、納品件数を @w_i@ とします。各平均に件数を掛けて足し、合計件数で割ると全件の加重平均 @m_w@ が求まります。`) +
+    eq(weightedMean.definition.formula) +
+    sub('件数を重みにする') +
+    prose(tex`Aを @i=1@、Bを @i=2@ とすると、@n=2@ です。Aは @x_1=4@ 日、@w_1=2@ 件、Bは @x_2=6@ 日、@w_2=6@ 件です。`) +
+    eq(tex`\begin{aligned}
+m_w &= \frac{2\times4+6\times6}{2+6} \\
+    &= \frac{44}{8}=5.5\ \text{日}
+\end{aligned}`) +
+    sub('結果の意味') +
+    prose('全8件をまとめると、1件あたりの平均納期は5.5日です。6件を占めるBの納品が結果に強く効くので、平均はBの6日に近づきます。取引先を一票として平均する場合は5日になり、取引先1社あたりの平均納期を表します。')
+}
+
+function maeWorked() {
+  return title('予測のずれを測る') +
+    prose('店の担当者が、ある週の販売個数の予測を振り返ります。同じ週に予測した3商品について、1商品あたり平均で何個外れたかを求めます。') +
+    sub('使う式') +
+    prose(tex`商品番号を @i@、商品数を @n@、実績を @y_i@、予測を @\hat y_i@ とします。誤差 @e_i=y_i-\hat y_i@ の絶対値を足し、商品数で割った値がMAEです。`) +
+    eq(mae.definition.formula) +
+    sub('実績と予測から計算する') +
+    prose(tex`今回は @n=3@ です。商品1・2・3の実績 @y_i@ は順に24・18・12個、予測 @\hat y_i@ は30・15・12個でした。`) +
+    eq(tex`\begin{aligned}
+e_1 &= 24-30=-6 \\
+e_2 &= 18-15=+3 \\
+e_3 &= 12-12=0
+\end{aligned}`) +
+    eq(tex`\begin{aligned}
+\mathrm{MAE} &= \frac{|-6|+|+3|+|0|}{3} \\
+             &= \frac{6+3+0}{3}=3\ \text{個}
+\end{aligned}`) +
+    sub('結果の意味') +
+    prose('MAEは3個です。予測が実績から外れた大きさを、商品1件あたりで平均した値です。過大予測も過小予測も大きさとして足し、的中した商品も分母の3件に含めます。')
 }
 
 function cltWorked() {
@@ -122,6 +146,6 @@ z_{16}(43)&=\frac{43-40}{3}=1\\
 
 export function introWorked(id) {
   if (id === 'central-limit-theorem') return cltWorked()
-  const [heading, given, calculation, ...explanation] = workedExamples[id]
-  return title(heading) + prose(given) + eq(calculation) + explanation.map(prose).join('')
+  if (id === 'weighted-mean') return weightedMeanWorked()
+  return maeWorked()
 }
