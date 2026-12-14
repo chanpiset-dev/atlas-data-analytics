@@ -49,7 +49,11 @@ export function createUniverse(root, search) {
   root.dataset.theme = 'home'
   const diagram = overviewBranchesEnabled
     ? `<div class="overview-workspace">${chart()}${overviewBranchPanels(fields, colors)}
-      <svg class="overview-connector" aria-hidden="true" hidden></svg></div>`
+      <svg class="overview-connector" aria-hidden="true" hidden></svg>
+      <aside class="overview-reasons" aria-label="選んだ概念の関係" hidden>
+        <div role="status" id="overview-relation-reasons"><strong></strong><ul></ul></div>
+        <a class="overview-detail-link">詳細を開く →</a>
+      </aside></div>`
     : chart()
   root.innerHTML = `<div class="overview-title"><h1>全分野</h1><small>${fields.length} 分野　/　${lessons.length} 概念</small></div>
     ${diagram}<div id="directory" hidden>${directory()}</div><div class="list" id="list" hidden></div>`

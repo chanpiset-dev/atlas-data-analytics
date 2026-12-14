@@ -40,7 +40,48 @@ export function mountOverviewBranches(workspace) {
   const nodes = [...orbitMap.querySelectorAll('[data-orbit-field]')]
   const fields = nodes.map(node => node.dataset.orbitField)
   const buttons = nodes.filter(node => node.matches('[data-branch-toggle]'))
-  let expanded = null, previousLayout
+  const reasons = workspace.querySelector('.overview-reasons')
+  const detail = reasons.querySelector('.overview-detail-link')
+  let expanded = null, picked = null, previousLayout
+
+  function highlightPaths() {
+    connector.classList.toggle('has-selection', !!picked)
+    for (const line of connector.querySelectorAll('path')) {
+      const { from, to } = line.dataset
+      line.classList.toggle('is-related', !!picked && (from === picked || to === picked))
+    }
+  }
+
+  function choose(id) {
+    if (id === picked) return
+    picked = id
+    const panel = expanded && workspace.querySelector(`#branch-${expanded}`)
+    const selected = panel && [...panel.querySelectorAll('.overview-child')].find(star => star.hash === '#' + id)
+    for (const star of workspace.querySelectorAll('.overview-child')) {
+      star.toggleAttribute('data-selected', star === selected)
+      if (star === selected) star.setAttribute('aria-describedby', 'overview-relation-reasons')
+      else star.removeAttribute('aria-describedby')
+    }
+    reasons.hidden = !selected
+    highlightPaths()
+    if (!selected) return
+
+    const neighbors = new Set([...panel.querySelectorAll('.overview-child')].map(star => star.hash.slice(1)))
+    const explanations = relations.filter(({ from, to }) =>
+      (from === id && neighbors.has(to)) || (to === id && neighbors.has(from))
+    )
+    reasons.querySelector('strong').textContent = byId.get(id).key
+    reasons.querySelector('ul').replaceChildren(...explanations.map(({ from, to, summary }) => {
+      const line = document.createElement('li')
+      const other = document.createElement('b')
+      other.textContent = byId.get(from === id ? to : from).key
+      line.append(other, `　${summary}`)
+      return line
+    }))
+    detail.href = '#' + id
+    detail.dataset.overviewBranch = expanded
+    detail.setAttribute('aria-label', `${byId.get(id).key}の詳細を開く`)
+  }
 
   function arrangeOrbit(stacked, left) {
     const mode = (expanded || '') + (stacked ? '/vertical' : '/horizontal')
@@ -55,6 +96,10 @@ export function mountOverviewBranches(workspace) {
       node.style.setProperty('--y', y + '%')
     }
     orbitMap.querySelector('svg').innerHTML = spokes(points)
+  }
+
+  function membership(id, d) {
+    return `<path class="overview-membership" data-to="${id}" d="${d}"/>`
   }
 
   function drawBranches(stacked, left) {
@@ -79,7 +124,7 @@ export function mountOverviewBranches(workspace) {
         radius: star.width / 2,
       }]
     }))
-    const paths = [...stars.values()].map(({ x, y, radius }) => {
+    const paths = [...stars].map(([id, { x, y, radius }]) => {
       const angle = Math.atan2(y - parentY, x - parentX)
       const startX = parentX + Math.cos(angle) * parent.width / 2
       const startY = parentY + Math.sin(angle) * parent.height / 2
@@ -87,13 +132,13 @@ export function mountOverviewBranches(workspace) {
         const start = startY
         const end = y - radius
         const spread = (end - start) * .45
-        return `M${startX} ${start} C${startX} ${start + spread} ${x} ${end - spread} ${x} ${end}`
+        return membership(id, `M${startX} ${start} C${startX} ${start + spread} ${x} ${end - spread} ${x} ${end}`)
       }
       const side = left ? -1 : 1
       const start = startX
       const end = x - side * radius
       const spread = (end - start) * .45
-      return `M${start} ${startY} C${start + spread} ${startY} ${end - spread} ${y} ${end} ${y}`
+      return membership(id, `M${start} ${startY} C${start + spread} ${startY} ${end - spread} ${y} ${end} ${y}`)
     })
     connector.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`)
     const related = relations.filter(({ from, to }) => stars.has(from) && stars.has(to)).map(({ from, to }) => {
@@ -102,7 +147,8 @@ export function mountOverviewBranches(workspace) {
       const dx = Math.cos(angle), dy = Math.sin(angle)
       return `<path class="overview-relation" data-from="${from}" data-to="${to}" d="M${a.x + a.radius * dx} ${a.y + a.radius * dy} L${b.x - b.radius * dx} ${b.y - b.radius * dy}"/>`
     })
-    connector.innerHTML = paths.map(d => `<path class="overview-membership" d="${d}"/>`).concat(related).join('')
+    connector.innerHTML = paths.concat(related).join('')
+    highlightPaths()
   }
 
   function updateLayout() {
@@ -117,6 +163,7 @@ export function mountOverviewBranches(workspace) {
   function setBranch(id) {
     const next = isOverviewBranch(id) ? id : null
     if (next !== expanded) {
+      choose(null)
       expanded = next
       workspace.classList.toggle('branch-expanded', !!expanded)
       for (const button of buttons) {
@@ -132,10 +179,22 @@ export function mountOverviewBranches(workspace) {
 
   function change(id) {
     setBranch(id)
-    history.replaceState({ ...history.state, overviewField: expanded }, '')
+    history.replaceState({ ...history.state, overviewField: expanded, overviewSelection: picked }, '')
   }
 
   workspace.addEventListener('click', (event) => {
+    const star = event.target.closest('.overview-child')
+    if (star && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey) {
+      const id = star.hash.slice(1)
+      if (id !== picked) {
+        event.preventDefault()
+        choose(id)
+        history.replaceState({ ...history.state, overviewSelection: id }, '')
+        if (star.getBoundingClientRect().bottom > reasons.getBoundingClientRect().top - 8) {
+          star.scrollIntoView({ block: 'center' })
+        }
+      }
+    }
     const toggle = event.target.closest('[data-branch-toggle]')
     if (toggle) {
       const id = toggle.dataset.branchToggle
@@ -156,10 +215,11 @@ export function mountOverviewBranches(workspace) {
   resize.observe(orbitMap)
   document.fonts?.ready.then(updateLayout)
   setBranch(history.state?.overviewBranch || history.state?.overviewField)
+  choose(history.state?.overviewConcept || history.state?.overviewSelection || null)
   return {
     setBranch,
     select(id) {
-      for (const link of workspace.querySelectorAll('[data-overview-branch]')) {
+      for (const link of workspace.querySelectorAll('.overview-child')) {
         if (id && link.hash === '#' + id) link.setAttribute('aria-current', 'true')
         else link.removeAttribute('aria-current')
       }

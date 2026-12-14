@@ -24,7 +24,6 @@ def check_star_links(page, branch, count, related):
         expect(path).to_have_attribute('d', re.compile(r'^M.* C'))
     assert len({path.get_attribute('d').split(' C')[0] for path in paths.all()}) == count
 
-
     icons = branch.locator('.overview-child-star svg path').evaluate_all("(paths) => paths.map(path => path.getAttribute('d'))")
     assert len(set(icons)) == count
     colors = branch.locator('.overview-child-star').evaluate_all("(stars) => stars.map(star => getComputedStyle(star).color)")
@@ -59,6 +58,15 @@ def check_overview(page, width):
     expect(page.locator('.overview-connector')).to_be_visible()
     expect(orbit).to_be_visible()
     assert page.url == TRIAL
+    reasons = page.locator('.overview-reasons')
+    expect(reasons).to_be_hidden()
+    weighted = group.get_by_role('link', name='加重平均', exact=True)
+    press(weighted, touch)
+    expect(reasons).to_contain_text('店舗単位と販売1個単位では平均単価が異なる。')
+    expect(page.locator('.overview-relation.is-related')).to_have_count(1)
+    expect(page.locator('.overview-membership.is-related')).to_have_attribute('data-to', 'weighted-mean')
+    expect(page.locator('#panel')).to_be_hidden()
+    assert page.url == TRIAL
     press(aggregation, touch)
     expect(aggregation).to_have_attribute('aria-expanded', 'false')
     expect(group).to_be_hidden()
@@ -69,6 +77,7 @@ def check_overview(page, width):
     expect(aggregation).to_have_attribute('aria-expanded', 'false')
     expect(forecasting).to_have_attribute('aria-expanded', 'true')
     expect(group).to_be_hidden()
+    expect(reasons).to_be_hidden()
     expect(time).to_be_visible()
     expect(time.get_by_role('link')).to_have_count(8)
     check_star_links(page, time, 8, {
@@ -90,6 +99,17 @@ def check_overview(page, width):
 
     lesson = time.get_by_role('link', name='時系列分割')
     press(lesson, touch)
+    expect(reasons.locator('li')).to_have_count(2)
+    expect(reasons).to_contain_text('起点を動かし、各起点から同じ期間先を評価する。')
+    expect(lesson).to_have_attribute('data-selected', '')
+    assert lesson.bounding_box()['y'] + lesson.bounding_box()['height'] <= reasons.bounding_box()['y']
+    related = page.locator('.overview-relation.is-related')
+    expect(related).to_have_count(2)
+    assert related.evaluate_all("(edges) => edges.every(e => [e.dataset.from, e.dataset.to].includes('chronological-split'))")
+    expect(page.locator('.overview-relation:not(.is-related)')).to_have_count(6)
+    expect(page.locator('#panel')).to_be_hidden()
+    assert page.url == TRIAL
+    press(lesson, touch)
     expect(page.locator('#title')).to_contain_text('時系列分割')
     assert page.url.endswith('#chronological-split/definition')
     expect(time).to_be_visible()
@@ -102,6 +122,8 @@ def check_overview(page, width):
 
     if touch:
         last = time.get_by_role('link', name='区間スコア', exact=True)
+        press(last, touch)
+        expect(reasons).to_contain_text('区間スコアは幅と区間外への罰則の両方を加える。')
         last.scroll_into_view_if_needed()
         world = page.locator('#world')
         before = world.evaluate('node => node.scrollTop')
@@ -112,6 +134,9 @@ def check_overview(page, width):
         assert abs(world.evaluate('node => node.scrollTop') - before) <= 2
 
     press(lesson, touch)
+    details = reasons.get_by_role('link', name='時系列分割の詳細を開く')
+    expect(details).to_be_in_viewport()
+    press(details, touch)
     page.reload()
     expect(time).to_be_visible()
     expect(page.locator('#panel')).to_be_visible()
@@ -119,11 +144,14 @@ def check_overview(page, width):
     expect(page.locator('#panel')).to_be_hidden()
     expect(lesson).to_be_focused()
     expect(time).to_be_visible()
+    expect(reasons).to_be_visible()
+    expect(related).to_have_count(2)
 
     close_branch = time.get_by_role('button', name='時系列と分布予測の評価の枝を閉じる')
     press(close_branch, touch)
     expect(forecasting).to_be_focused()
     expect(time).to_be_hidden()
+    expect(reasons).to_be_hidden()
 
     press(orbit.locator('[data-map=forecasting]'), touch)
     expect(orbit).to_have_count(0)
@@ -144,7 +172,7 @@ def check_overview(page, width):
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
     for width in (320, 390, 1024, 1363):
-        page = browser.new_page(viewport={'width': width, 'height': 900}, has_touch=width < 500)
+        page = browser.new_page(viewport={'width': width, 'height': 700 if width == 320 else 900}, has_touch=width < 500)
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
         check_overview(page, width)

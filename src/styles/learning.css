@@ -128,11 +128,11 @@
 }
 .overview-workspace.branch-expanded:not(.branch-stacked) {
   grid-template-columns: minmax(0, 56fr) minmax(0, 44fr);
-  grid-template-areas: "orbit fan";
+  grid-template-areas: "orbit fan" "reasons reasons";
 }
 .overview-workspace.branch-expanded.branch-left {
   grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
-  grid-template-areas: "fan orbit";
+  grid-template-areas: "fan orbit" "reasons reasons";
 }
 .overview-workspace > .orbit-map { min-width: 0; }
 .overview-workspace.branch-expanded:not(.branch-stacked) > .orbit-map { grid-area: orbit; }
@@ -242,3 +242,55 @@
 }
 .overview-line-legend > span:nth-child(2)::before { border-block-start: 2px dashed #c5dcef; }
 .overview-workspace:not(.branch-stacked) #branch-forecast-validation .overview-line-legend { left: auto; right: 8px; }
+
+.overview-connector.has-selection path { opacity: .17; }
+.overview-connector.has-selection .overview-membership.is-related { opacity: .65; }
+.overview-connector.has-selection .overview-relation.is-related {
+  opacity: 1;
+  stroke: #f5f9ff;
+  stroke-width: 2.4;
+}
+.overview-child[data-selected] .overview-child-star {
+  outline: 2px solid var(--concept-color);
+  outline-offset: 3px;
+}
+.overview-child { scroll-margin-bottom: 175px; }
+.overview-reasons {
+  position: sticky;
+  z-index: 2;
+  bottom: 8px;
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px 20px;
+  justify-content: space-between;
+  width: min(100%, 680px);
+  margin: 8px auto 0;
+  padding: 12px 16px;
+  border: 1px solid #526983;
+  border-radius: 12px;
+  background: #111f34;
+}
+.overview-reasons strong { color: #f5f9ff; }
+.overview-reasons ul {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+.overview-reasons li + li { margin-top: 4px; }
+.overview-detail-link {
+  display: grid;
+  flex: none;
+  align-content: center;
+  min-height: 44px;
+  padding-inline: 10px;
+  border: 1px solid #526983;
+  border-radius: 8px;
+  color: #ddedff;
+  white-space: nowrap;
+}
+.branch-stacked .overview-reasons {
+  flex-wrap: wrap;
+  padding: 9px 12px;
+}
