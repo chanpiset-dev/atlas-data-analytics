@@ -4,7 +4,7 @@
 
 予測評価、記述統計、集計と重み、記述分布、確率の基礎、同時分布と標本、時系列と分布予測の評価の7分野・39概念を、星図と一覧から探索できます。分野名で[予測評価](https://atlas-data-analytics-piset.vercel.app/#map/forecasting)や[記述統計](https://atlas-data-analytics-piset.vercel.app/#map/descriptive)の地図、星で概念、分野をつなぐ問いで性質を開きます。検索はどの地図でも全分野が対象です。実績や誤差を別の地図へコピーして調べても、元の予測は変わりません。
 
-[算術平均](https://atlas-data-analytics-piset.vercel.app/#mean) · [中央値](https://atlas-data-analytics-piset.vercel.app/#median) · [分散（記述）](https://atlas-data-analytics-piset.vercel.app/#variance)
+[算術平均](https://atlas-data-analytics-piset.vercel.app/#mean) · [中央値](https://atlas-data-analytics-piset.vercel.app/#median) · [分散](https://atlas-data-analytics-piset.vercel.app/#variance)
 
 [同じMAEで調整費を比べる](https://atlas-data-analytics-piset.vercel.app/#mae/use) · [計算を追う](https://atlas-data-analytics-piset.vercel.app/#mae/worked) · [確認問題](https://atlas-data-analytics-piset.vercel.app/#mae/quiz)
 

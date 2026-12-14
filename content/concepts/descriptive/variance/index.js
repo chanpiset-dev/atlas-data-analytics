@@ -51,7 +51,7 @@ export default {
   },
   id: 'variance',
   key: '分散',
-  label: 'Variance（記述）',
+  label: 'Variance',
   tags: '散らばり ばらつき 広がり 偏差 二乗 大きな1件 記述分散',
   q: '平均が同じでも、ばらつきは違う？',
   motive: '絶対誤差の合計を30個に保ち、商品Cに集中させてみましょう。',
