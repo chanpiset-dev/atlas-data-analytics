@@ -11,7 +11,7 @@ with sync_playwright() as p:
   url=(Path(__file__).resolve().parents[2]/'public/index.html').as_uri()
   t.goto(url+'#map/forecasting')
   def enter(k):
-   t.click('#sky a[href="#'+k+'"]');t.wait_for_selector('#close')
+   t.click('#sky a[href="#'+k+'"]');t.wait_for_selector('#close');tab('lab')
   def lab(s):t.select_option('#example',label=s)
   def read(s):return t.inner_text(s)
   def tab(k):t.click('[data-tab="'+k+'"]')
@@ -42,7 +42,7 @@ with sync_playwright() as p:
   t.click('#chart summary');assert '21.43' in read('#chart')
   t.click('#edit summary');t.fill('[aria-label="商品Bの実績"]','-1');assert '停止' in read('#message')
   t.fill('[aria-label="商品Bの実績"]','40');lab('相殺')
-  tab('worked');t.click('#worked button[data-item="1"]')
+  t.click('#liveWorked');t.click('#worked button[data-item="1"]')
   assert t.locator('#edit tr.lit').get_attribute('data-item')=='1'
   assert t.locator('#chart tr.lit').first.get_attribute('data-item')=='1'
   t.click('#close');hidden()
@@ -59,7 +59,7 @@ with sync_playwright() as p:
     assert t.evaluate("[...document.querySelectorAll('#scroll,.eq,#panel,.rates,.box,.calc,.dock')].every(el=>!el.clientWidth || el.scrollWidth-el.clientWidth<=2)"),(w,k,pane)
     if pane in ('definition','worked','proof'):
      assert t.locator('#'+pane+' .katex-html').count()
-   assert t.locator('.exercise').count()==2
+   assert t.locator('.exercise').count()==(2 if k=='mae' else 3)
    for question in t.locator('.exercise').all():
     answers=[]
     for btn in question.locator(':scope > button').all():

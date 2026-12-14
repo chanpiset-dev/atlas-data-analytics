@@ -141,6 +141,7 @@ export function mountExperiment() {
     $('#shiftOnly').hidden = true
     const invalid = fields.some((el) => !el.validity.valid)
     const split = example.value === '誤差を配分'
+    $('#focusSpread').hidden = current !== 'rmse' || split || tab !== 'lab'
     const special = $('#special')
     const flip = example.value === '符号を反転',
       common = example.value === '共通予測'
@@ -302,6 +303,10 @@ export function mountExperiment() {
     fields.forEach((el, i) => (el.value = values[i]))
     example.value = '編集中'
     calculate()
+  }
+  $('#focusSpread').onclick = () => {
+    preset('誤差を配分')
+    spread.focus()
   }
   $('#shiftOnly').onclick = () => transform('shift', true)
   $('#scale').onclick = () => transform('ten')

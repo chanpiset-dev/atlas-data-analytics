@@ -14,6 +14,8 @@
 | application | 目的・独立例・限界・実験の preset。2商品の事例は共通の comparison ID で参照 |
 | quiz・challenge | prompt、choices、0始まりの answer、解説 why、戻り先の性質 ref。省略すると lead |
 
+展開した概念では同じ index.js の `readerLesson` に、冒頭の説明、固定比較、実験の注目点、固定の計算例、判断の事例、応用問題を置く。正式な定義・前提・性質の参照は既存欄を共有する。横幅の長い式は `aligned` などで、変形や比較の単位ごとに改行する。
+
 数式を含む説明は @ と @ の間にTeXを記述する。記号解説は [symbols.js](../content/glossary/symbols.js) の完全一致で引く。性質の原稿には次の約束を使う。
 
 - 概念の lead は最初に開く性質。残りは properties の順。共通の L1 は1か所に置く。priority（核・補・深）と level（初・中・上）は別に指定する。深の項目のみ発展と表示する。

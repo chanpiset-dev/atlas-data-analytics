@@ -6,7 +6,7 @@ import { bridges } from '../../content/relations/descriptive.js'
 import { byId, themeOf, neighbors } from '../core/registry.js'
 import { setSection } from '../core/router.js'
 import { revealProperty, trialSettings, miniValues } from './properties.js'
-import { teach } from './lesson.js'
+import { teach, symbols } from './lesson.js'
 import { hasIntroPreview, introWorked } from './intro-prototype.js'
 import { layout as positions } from '../atlas/layout.js'
 const $ = (s) => document.querySelector(s)
@@ -34,10 +34,14 @@ export function mountDrawer(map, lab) {
   const hasSummary = () => current?.experiment === 'summary'
   const seriesExperiment = () => hasSummary() ? summary : series
   function showTab(name, source, enter) {
+    const liveWorked = name === 'worked-live' && !descriptive() && !hasSummary()
+    if (name === 'worked-live') name = 'worked'
     summary.pause()
     activeTab = name
     const preview = hasIntroPreview(current.id)
-    const fixedWorked = preview && name === 'worked' && !trial
+    const fixedWorked = preview && name === 'worked' && !trial && !liveWorked
+    $('#worked').classList.toggle('fixed-example', fixedWorked)
+    $('#liveWorked').hidden = name !== 'lab'
     for (const b of document.querySelectorAll('[data-tab]')) {
       b.setAttribute('aria-pressed', String(b.dataset.tab === name))
       $('#' + b.dataset.tab).hidden = b.dataset.tab !== name
@@ -54,8 +58,8 @@ export function mountDrawer(map, lab) {
       if (name === 'worked') $('#worked').innerHTML = ''
       summary.show(current.id, fixedWorked ? 'definition' : name, !!enter)
     } else if (!fixedWorked) lab.show(current.id, name)
-    if (fixedWorked) $('#worked').innerHTML = introWorked(current.id)
-    setSection(name === 'proof' ? current.lead : name, preview)
+    if (fixedWorked) $('#worked').innerHTML = introWorked(current.id, symbols)
+    setSection(liveWorked ? 'worked-live' : name === 'proof' ? current.lead : name, preview)
   }
   panel.addEventListener('click', (e) => {
     const b = e.target.closest('button')
@@ -204,7 +208,7 @@ export function mountDrawer(map, lab) {
     $('#question').textContent = c.q
     $('#desc').textContent = hasIntroPreview(c.id) && c.id === 'central-limit-theorem'
       ? 'まず標本サイズを動かし、水色の棒の形と金色の曲線を見比べます。'
-      : c.motive
+      : c.readerLesson?.hint ?? c.motive
     $('#name').textContent = c.label
     $('#links').innerHTML =
       '<small>関連する概念</small>' +
@@ -242,11 +246,11 @@ export function mountDrawer(map, lab) {
       )
     const firstTab = hasIntroPreview(c.id) ? definitionTab : experimentTab
     if (tabs.firstElementChild !== firstTab) tabs.prepend(firstTab)
-    teach(c.id)
+    teach(c.id, link?.hasAttribute('data-model-comparison'))
     const jump = c.properties.includes(target)
     showTab(
       jump ? 'proof' :
-        ['definition', 'worked', 'quiz', 'use', 'lab'].includes(target) ? target :
+        ['definition', 'worked', 'worked-live', 'quiz', 'use', 'lab'].includes(target) ? target :
           !target && !link?.dataset.copy && hasIntroPreview(c.id) ? 'definition' : 'lab',
       source,
       { share: fromSeries && !returning },

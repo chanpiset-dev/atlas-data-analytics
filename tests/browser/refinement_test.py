@@ -14,6 +14,7 @@ def review(t, width):
     def enter(k):
         t.click('#sky a[href="#'+k+'"]')
         t.wait_for_selector('#panel')
+        tab('lab')
     def edit(values):
         if not t.locator('#edit[open]').count():
             t.click('#edit summary')
@@ -81,7 +82,7 @@ def review(t, width):
     t.click('#graph')
     enter('mae')
     t.click('#reset')
-    tab('worked')
+    t.click('#liveWorked')
     t.evaluate("document.fonts.ready")
     for j in [3,6]:
         same(dims(f'#worked .calc .equals:nth-child({j})','left'))
@@ -90,6 +91,7 @@ def review(t, width):
     assert len(signs)==4,signs
     same(signs)
     tab('use')
+    t.get_by_text('別の予測を比較する', exact=True).click()
     assert t.inner_text('.cost-case').count('3,000')==2
     for _ in range(2):
         t.press('.cost-case input','ArrowRight')
@@ -150,6 +152,7 @@ def review(t, width):
         assert values()==original
     t.click('#prop-R2 [data-try=符号を反転]')
     t.click('#links .related a[href="#mae"]')
+    tab('lab')
     t.wait_for_selector('.plot.mae')
     edit(original)
     tab('proof')
@@ -159,7 +162,7 @@ def review(t, width):
     close()
     enter('mape')
     t.click('#reset')
-    tab('worked')
+    t.click('#liveWorked')
     if not t.locator('#worked details[open]').count():
         t.click('#worked summary')
     if not t.locator('.rate-compare[open]').count():
@@ -185,6 +188,7 @@ def review(t, width):
     assert '73.33' in t.inner_text('#value') and not t.inner_text('#delta')
     t.click('#returnLab .back-study')
     tab('use')
+    t.get_by_text("別の予測を比較する", exact=True).click()
     field='[aria-label="Model Xの商品Bの予測"]'
     t.fill(field,'100')
     t.click('#use a[href="#wape/use"]')

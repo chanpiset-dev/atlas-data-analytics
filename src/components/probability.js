@@ -28,8 +28,9 @@ const labels = {
 }
 
 export function probabilityFields(s, id, input, select) {
-  const weights = s.weights.map((w, i) => input(cells[i], 'weights', w, 0, 9999, i))
-  const values = s.values?.map((v, i) => input(cells[i], 'values', v, -9999, 9999, i))
+  const names = ['遅延と欠品', '遅延のみ', '欠品のみ', 'どちらもなし']
+  const weights = s.weights.map((w, i) => input(names[i] + 'の重み', 'weights', w, 0, 9999, i))
+  const values = s.values?.map((v, i) => input(names[i] + 'の損益（円）', 'values', v, -9999, 9999, i))
   return (
     '<p>A は入荷遅延、B は欠品。4区分の相対的な起こりやすさを整数の重みで設定する。</p>' +
     `<fieldset><legend>区分ごとの重み</legend><div class="series-fields">${weights.join('')}</div></fieldset>` +
@@ -37,7 +38,7 @@ export function probabilityFields(s, id, input, select) {
       ? `<fieldset><legend>区分ごとの損益（円）</legend><div class="series-fields">${values.join('')}</div></fieldset>`
       : '') +
     (id === 'event-probability' ? select('事象', 'event', s.event, events) : '') +
-    (id === 'random-variable' ? select('結果', 'selected', s.selected, cells) : '')
+    (id === 'random-variable' ? select('結果', 'selected', s.selected, names) : '')
   )
 }
 

@@ -1,4 +1,4 @@
-"""Compare the opt-in introductory screens with the standard Atlas entry."""
+"""Regression checks for the six original definition-first lessons."""
 import os
 from pathlib import Path
 
@@ -118,11 +118,6 @@ with sync_playwright() as p:
         tabs = page.locator('#tabs button')
         for key, anchors in CASES.items():
             page.goto(f'{BASE}#{key}')
-            expect(page.locator('#lab')).to_be_visible()
-            expect(page.locator('.entry-intro')).to_have_count(0)
-            expect(tabs.first).to_have_attribute('data-tab', 'lab')
-
-            page.goto(f'{BASE}?intro=1#{key}')
             intro = page.locator('.entry-intro')
             expect(intro).to_be_visible()
             expect(tabs.nth(0)).to_have_attribute('data-tab', 'definition')
@@ -219,9 +214,8 @@ with sync_playwright() as p:
             expect(page.locator('#lab')).to_be_visible()
 
         page.evaluate("location.hash = '#variance'")
-        expect(tabs.first).to_have_attribute('data-tab', 'lab')
-        expect(page.locator('#lab')).to_be_visible()
-        expect(page.locator('.entry-intro')).to_have_count(0)
+        expect(tabs.first).to_have_attribute('data-tab', 'definition')
+        expect(page.locator('#definition .entry-example')).to_be_visible()
         assert not errors, (width, errors)
         print(f'{width}px: 6 comparisons, both paths, reload, unrelated lesson, layout', flush=True)
         page.close()

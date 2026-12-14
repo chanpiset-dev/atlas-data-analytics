@@ -27,7 +27,12 @@ def check(page, width):
         page.locator(f'[data-tab="{name}"]').click()
 
     def field(name, index=0):
-        return page.locator(f'#series [data-field="{name}"]').nth(index)
+        fields = page.locator(f'#series [data-field="{name}"]')
+        target = fields.locator(f'xpath=self::*[@data-index="{index}"]') if name in ('values', 'weights') else fields
+        folded = target.locator('xpath=ancestor::details[not(@open)]')
+        while folded.count():
+            folded.last.locator(':scope > summary').click()
+        return target
 
     def value(expected):
         expect(readout).to_have_text(expected)
@@ -57,21 +62,21 @@ def check(page, width):
 
     for cid, (_, expected, answer) in CASES.items():
         page.goto(BASE + '#' + cid)
+        expect(page.locator('#definition')).to_be_visible()
+        tab('lab')
         value(expected)
         tab('definition')
         assert page.locator('#definition .katex').count() > 0
         tab('worked')
-        expect(page.locator('#worked')).to_contain_text(expected)
+        expect(page.locator('#worked .katex').last).to_be_visible()
         tab('proof')
         page.locator('#proof [data-series]:visible').first.click()
         value('独立' if cid == 'event-independence' else expected)
         page.locator('#returnLab .back-study').click()
         expect(page.locator('#proof [data-series]:visible').first).to_be_focused()
         tab('use')
-        page.locator('#use [data-series]').click()
-        value(expected)
-        page.locator('#returnLab .back-study').click()
-        expect(page.locator('#use [data-series]')).to_be_focused()
+        page.locator('#use [data-go=worked]').click()
+        expect(page.locator('#worked .katex').last).to_be_visible()
         tab('quiz')
         exercise = page.locator('.exercise').first
         exercise.locator('button').nth(1 - answer).click()
@@ -116,14 +121,16 @@ def check(page, width):
             field('example').select_option('constant')
             value('0円²')
             tab('worked')
-            expect(page.locator('#worked')).to_contain_text('期待値は2円')
+            expect(page.locator('#worked')).to_contain_text('4分')
         fits()
 
-    page.goto(BASE + '#expectation')
+    page.goto(BASE + '#expectation/lab')
     value('1円')
     page.locator('#links .related a[href="#weighted-mean"]').click()
+    tab('lab')
     value('70個')
     page.locator('#backMap').click()
+    tab('lab')
     value('1円')
     page.keyboard.press('Escape')
     expect(page.locator('#panel')).to_be_hidden()

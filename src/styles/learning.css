@@ -306,3 +306,24 @@
   overflow-y: auto;
   padding-inline-end: 8px;
 }
+
+.entry-primary-controls {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.entry-primary-controls > label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.entry-primary-controls :is(input, select) {
+  max-width: 100%;
+  min-height: 44px;
+}
+#definition > .entry-example {
+  margin-bottom: 18px;
+}
+#definition > .entry-example :is(th, td) {
+  overflow-wrap: anywhere;
+}

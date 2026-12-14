@@ -280,6 +280,49 @@ function table({ rows, caption }) {
     </table></div>`
 }
 
+// Keep the comparison control next to the figure, while preserving the editable model.
+const primaryFields = {
+  'aggregation-grain': ['grain'],
+  'empirical-distribution': ['threshold'],
+  quantile: ['percentile'],
+  iqr: [['values', 3]],
+  'standard-deviation': ['scale'],
+  'standard-score': ['row'],
+  'event-probability': ['event'],
+  'event-independence': [['weights', 0]],
+  'bayes-theorem': [['weights', 2]],
+  'random-variable': ['selected'],
+  'discrete-distribution': [['values', 2]],
+  expectation: [['weights', 0]],
+  'distribution-variance': ['example'],
+  'joint-distribution': ['given'],
+  covariance: ['example'],
+  'pearson-correlation': ['example'],
+  'random-sample': ['mode'],
+  'sampling-distribution': ['mode', 'size'],
+  'standard-error': ['mode', 'size'],
+  'naive-forecast': ['period'],
+  'rolling-origin': ['horizon', 'period'],
+  mase: ['period'],
+  'quantile-forecast': ['percentile'],
+  'pinball-loss': ['observed', 'percentile'],
+  'interval-coverage': ['example'],
+  'interval-score': ['example', 'nominal'],
+}
+
+function prioritizeControls(root, fields) {
+  const controls = root.querySelector('.entry-primary-controls')
+  for (const [field, index] of fields) {
+    const indexSelector = index === undefined ? '' : `[data-index="${index}"]`
+    const label = root.querySelector(`[data-field="${field}"]${indexSelector}`).closest('label')
+    controls.append(label)
+  }
+  const extra = root.querySelector('[data-entry-presets]')
+  for (const group of extra.querySelectorAll('fieldset, .series-fields, .presets, details')) {
+    if (!group.querySelector('input, select, button')) group.remove()
+  }
+}
+
 export function mountSummary() {
   const root = document.querySelector('#series')
   const worked = document.querySelector('#worked')
@@ -338,16 +381,21 @@ export function mountSummary() {
         <button class="reset">↺ 初期値</button></div>`
     const result = '<div class="summary-result"></div>'
     const guided = tab === 'lab' && hasIntroPreview(id)
+    const primary = guided && primaryFields[id]
     const startWithControl = guided && ['conditional-probability', 'chronological-split'].includes(id)
     const body = compactMean()
       ? meanSizeField(state) + meanPlayback() + result + meanFields(state, input, select, false)
-      : startWithControl
+      : primary
+        ? `<div class="entry-primary-controls"></div>${id === 'standard-error' ? meanPlayback() : ''}${result}
+          <details data-entry-presets><summary>実験の条件と初期化</summary>${presets}${fields(state, id, guided)}</details>`
+        : startWithControl
         ? fields(state, id, guided) + result + `<details data-entry-presets><summary>例を切り替える</summary>${presets}</details>`
         : presets + fields(state, id, guided) + result
     const workedLabel = hasIntroPreview(id) ? '別の具体例で計算する →' : '今の値で計算する →'
     root.innerHTML = `<div class="box summary-lab">
       ${body}
       <button class="action" data-go="${tab === 'lab' ? 'worked' : 'lab'}">${tab === 'lab' ? workedLabel : '実験に戻る →'}</button></div>`
+    if (primary) prioritizeControls(root, primary.map(field => typeof field === 'string' ? [field] : field))
     const reset = root.querySelector('.reset')
     if (reset) reset.onclick = () => {
       example(key)
@@ -405,7 +453,10 @@ export function mountSummary() {
         }, 130)
       }
       root.querySelector('[data-pause]').onclick = pause
-      root.querySelector('[data-restart]').onclick = () => { pause(); update(1) }
+      root.querySelector('[data-restart]').onclick = () => {
+        pause()
+        update(id === 'standard-error' ? Number(examples[id][key].size) : 1)
+      }
     }
     render()
   }

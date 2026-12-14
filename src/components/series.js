@@ -99,7 +99,7 @@ export function mountSeries() {
     highlight(s.selected)
   }
   function mount() {
-    const guided = k === 'median' && hasIntroPreview(k) && tab === 'lab'
+    const guided = hasIntroPreview(k) && tab === 'lab'
     root.innerHTML = `<div class="box">
  <small>${s.name}${s.key === 'copy' ? 'のコピー' : '（例）'} · ${s.unit}</small>
  <div class="row"><b>${{ mean: '算術平均', median: '中央値', variance: '分散' }[k]}</b><strong class="readout" role="status"></strong></div>

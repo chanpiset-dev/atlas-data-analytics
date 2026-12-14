@@ -16,21 +16,21 @@
 </main></div>
 <article id="panel" aria-labelledby="title" hidden>
 <div class="dock"><div class="row"><h2 id="title"></h2><button id="close" aria-label="詳細を閉じる">×</button></div>
-<nav id="tabs" aria-label="詳細の切替"><button data-tab="lab">実験</button><button data-tab="definition">定義</button><button data-tab="worked">具体例</button><button data-tab="proof">性質</button><button data-tab="use">応用</button><button data-tab="quiz">問題</button></nav></div>
+<nav id="tabs" aria-label="詳細の切替"><button data-tab="definition">定義</button><button data-tab="lab">実験</button><button data-tab="worked">具体例</button><button data-tab="proof">性質</button><button data-tab="use">応用</button><button data-tab="quiz">問題</button></nav></div>
 <div id="scroll"><a class="action" id="backMap" hidden></a><div id="lab"><h3 id="question"></h3><p id="desc"></p><div class="lab-navigation"><button data-go="use">応用を見る</button><button id="see-related">関連概念の星図</button></div></div>
 <div id="returnLab" hidden><button class="back-study">← 性質に戻る</button><button id="restore">元のデータに戻す</button></div>
 <div id="worked" hidden></div><div id="series" hidden></div><div id="experiment">
 <div class="box">
 <div class="row"><div><small id="name"></small><br><strong id="value" aria-live="polite"></strong></div><select id="axis" aria-label="グラフの尺度"><option value="fixed">共通尺度</option><option value="auto">自動調整</option></select></div>
-<figure id="chart"></figure>
-<div id="delta"></div><label id="move">商品Aの予測<input type="range" min="0" max="50" value="20"><output></output></label>
-<label id="spread" hidden>誤差の集中度<input type="range" min="0" max="10" value="0"><output></output></label><button class="action" id="even" hidden>均等に戻す</button><div id="special" hidden></div><div class="presets"><select id="example" aria-label="実験条件"></select><button id="scale">全て ×10</button><button id="reset">↺ 初期値</button></div>
+<label id="move">商品Aの予測<input type="range" min="0" max="50" value="20"><output></output></label>
+<label id="spread" hidden>誤差の集中度<input type="range" min="0" max="10" value="0"><output></output></label><button class="action" id="focusSpread" hidden>外れの集中を比較する</button><button class="action" id="even" hidden>均等に戻す</button><div id="special" hidden></div><figure id="chart"></figure><div id="delta"></div><div class="presets"><select id="example" aria-label="実験条件"></select><button id="scale">全て ×10</button><button id="reset">↺ 初期値</button></div>
 <small id="message" role="status"></small><button class="action" id="shiftOnly" hidden>10個足した後の値だけ計算する</button>
 </div>
 <p id="note"></p>
 <details id="edit"><summary>データを編集</summary><table><caption>ある週の販売数（架空・個）　実績と予測を編集</caption><thead><tr><th>商品<th>実績<th>予測<th>誤差</tr></thead><tbody></tbody></table>
 </details>
 <details id="compareAll"><summary>5指標を比較</summary><div id="all"></div></details>
+<button class="action" id="liveWorked" data-go="worked-live">実験の値で計算を追う →</button>
 </div>
 <div id="definition" hidden></div><div id="proof" hidden></div><div id="use" hidden></div><div id="quiz" hidden></div>
 <button class="back-study action" id="returnBottom" hidden>← 性質に戻る</button><div id="links"></div></div></article>

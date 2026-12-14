@@ -19,6 +19,7 @@ def inspect(t, width):
     def enter(k):
         t.click('#sky a[href="#'+k+'"]')
         t.wait_for_selector("#close")
+        tab('lab')
     def expand(id):
         b = t.locator("#prop-"+id+" .prop-title")
         if b.get_attribute("aria-expanded")=="false":
@@ -104,6 +105,7 @@ def inspect(t, width):
     assert t.inner_text("#value")=="定義不可"
     t.click("#returnLab .back-study")
     tab("use")
+    t.get_by_text("別の予測を比較する", exact=True).click()
     value=t.input_value(field)
     table=t.locator(".pair-case [role=status]")
     assert all(x in table.inner_text() for x in ["15%","22.5%","19.09%","8.18%"])

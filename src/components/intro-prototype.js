@@ -1,3 +1,4 @@
+import { byId } from '../core/registry.js'
 import { expansionExamples } from '../experiments/descriptive-expansion.js'
 import { examples, labels } from '../experiments/scenarios.js'
 import { weightedAverage } from '../mathematics/descriptive-expansion.js'
@@ -80,20 +81,19 @@ function comparisonTable(caption, columns, rows, takeaway) {
   </figure>`
 }
 
-const enabled = new URLSearchParams(globalThis.location?.search).get('intro') === '1'
 export function hasIntroPreview(id) {
-  return enabled && Object.hasOwn(previews, id)
+  return Boolean(byId.get(id)?.readerLesson) || Object.hasOwn(previews, id)
 }
 
 export function introApplication(id) {
-  const { heading, introduction, exampleHeading, example, decision, limit } = previews[id].application
+  const { heading, introduction, exampleHeading, example, decision, limit } = (byId.get(id).readerLesson ?? previews[id]).application
   return title(heading) + prose(introduction) + sub(exampleHeading) +
     prose(example) + prose(decision) + prose(limit) +
     (id === 'central-limit-theorem' ? '' : '<div class="entry-actions"><button class="action" data-go="worked">具体例で計算を見る →</button></div>')
 }
 
 export function introPreview(id) {
-  const { summary } = previews[id]
+  const { summary } = byId.get(id).readerLesson ?? previews[id]
   return `<section class="entry-intro" aria-label="概念の導入">
     ${prose(summary)}
     <div class="entry-actions">
@@ -104,6 +104,8 @@ export function introPreview(id) {
 }
 
 export function introComparison(id) {
+  const lesson = byId.get(id).readerLesson
+  if (lesson) return comparisonTable(...lesson.comparison)
   const { figure, hint } = previews[id]
   return `<details class="entry-comparison"><summary>比較例を見る</summary>${figure()}${prose(hint)}</details>`
 }
@@ -171,7 +173,15 @@ z_{16}(43)&=\frac{43-40}{3}=1\\
     prose('毎回43分以上で調査を始めるルールなら、64件ずつ見る方が普段どおりの日に調査を始める頻度は下がります。実際に滞りがあったかは、当日の作業記録も合わせて判断します。とくに16件での近似精度は、処理時間の分布の形に依存します。')
 }
 
-export function introWorked(id) {
+export function introWorked(id, symbolsForWorked) {
+  const concept = byId.get(id)
+  if (concept.readerLesson) {
+    const worked = concept.readerLesson.worked
+    return title(worked.title) + sub('使う式と記号') +
+      symbolsForWorked(id) + eq(concept.definition.formula) +
+      sub('事例の値を入れる') + prose(worked.scenario) + eq(worked.equation) +
+      sub('結果の意味') + prose(worked.meaning)
+  }
   if (id === 'central-limit-theorem') return cltWorked()
   if (id === 'weighted-mean') return weightedMeanWorked()
   if (id === 'mae') return maeWorked()

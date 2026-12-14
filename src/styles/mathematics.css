@@ -103,7 +103,7 @@
 #use li {
   margin: 10px 0;
 }
-#worked:before {
+#worked:not(.fixed-example):before {
   content: '具体計算';
   font-size: 19px;
   font-weight: bold;

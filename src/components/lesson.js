@@ -52,6 +52,7 @@ export function definition(k) {
     : title(byId.get(k).q) + prose(definition.text)
   return (
     opening +
+    (preview ? introComparison(k) : '') +
     sub('記号と前提') +
     symbols(k) +
     (k === 'error' ? '' : '<div class="card">' + eq(definition.formula) + '</div>') +
@@ -60,12 +61,22 @@ export function definition(k) {
         prose(tex`矢印の @d@ は分布収束を表します。どの実数 @z@ についても、@Z_n@ が @z@ 以下に入る確率は、標準正規分布で同じ値以下に入る確率 @\Phi(z)@ に近づきます。`) +
         eq(definition.equivalent)
       : '') +
-    (preview ? introComparison(k) : sub('読み方') + prose(definition.reading)) +
+    (preview && !byId.get(k).readerLesson ? '' : sub('読み方') + prose(definition.reading)) +
     `<button class="action" data-go="worked">${preview ? '具体例で計算を見る' : '今のデータで計算する'} →</button>`
   )
 }
-export function practice(k) {
-  if (hasIntroPreview(k)) return introApplication(k)
+export function practice(k, openComparison) {
+  if (hasIntroPreview(k)) {
+    const { comparison } = byId.get(k).application
+    const examples = comparison ? modelTable(comparison) : k === 'mae' ? costTable() : ''
+    const relatedMetric = k === 'mape' ? 'wape' : 'mape'
+    const link = comparison
+      ? '<a class="action" data-model-comparison href="#' + relatedMetric + '/use">同じ予測を' + relatedMetric.toUpperCase() + 'で見る →</a>'
+      : ''
+    return introApplication(k) + (examples
+      ? '<details' + (openComparison ? ' open' : '') + '><summary>別の予測を比較する</summary>' + examples + link + '</details>'
+      : '')
+  }
   const { goal, example, reading, limit, preset, comparison } = byId.get(k).application
   const [comparisonPoint, decision] = applicationDecisions[k]
   const use = sub('何を比べるか') + prose(comparisonPoint) + sub('判断にどう使うか') + prose(decision)
@@ -99,20 +110,21 @@ export function practice(k) {
   )
 }
 const $ = (s) => document.querySelector(s)
-export function teach(k) {
+export function teach(k, openComparison) {
   $('#definition').innerHTML =
     definition(k) + '<button class="action" data-go="proof">性質を見る →</button>'
   $('#proof').innerHTML = proof(k)
-  $('#use').innerHTML = practice(k)
+  $('#use').innerHTML = practice(k, openComparison)
 
   initProperties($('#proof'))
   const c = byId.get(k)
   mountModels($('#use'), c.application.comparison)
   const costs = $('#use .cost-case')
   if (costs) mountCosts(costs)
+  const questions = [c.quiz, c.challenge, c.readerLesson?.question].filter(Boolean)
   $('#quiz').innerHTML =
     '<small>確認問題 · 実験データとは独立</small>' +
-    [c.quiz, c.challenge]
+    questions
       .map(
         ({ prompt, choices }, i) =>
           `<section class="exercise"><h3>${i + 1}　${inline(prompt)}</h3>${choices.map((o) => '<button>' + inline(o) + '</button>').join('')}<p role="status"></p></section>`,
@@ -121,10 +133,12 @@ export function teach(k) {
   $('#quiz')
     .querySelectorAll('.exercise')
     .forEach((section, i) => {
-      const { answer, why, ref, calculation, hint, choices } = i ? c.challenge : c.quiz
+      const { answer, why, ref, calculation, hint, choices } = questions[i]
       const status = section.querySelector('[role]')
       const buttons = [...section.querySelectorAll('button')]
-      const explore = calculation
+      const explore = c.readerLesson?.question === questions[i]
+        ? '<button data-go="use">応用を読み直す →</button>'
+        : calculation
         ? `<button data-try="${calculation}">同じ数値で計算を追う →</button>`
         : `<button data-property="${ref || c.lead}">性質と実験を見る →</button>`
       buttons.forEach(

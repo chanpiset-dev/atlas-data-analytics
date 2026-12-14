@@ -8,6 +8,8 @@
 
 [同じMAEで調整費を比べる](https://atlas-data-analytics-piset.vercel.app/#mae/use) · [計算を追う](https://atlas-data-analytics-piset.vercel.app/#mae/worked) · [確認問題](https://atlas-data-analytics-piset.vercel.app/#mae/quiz)
 
+全39概念は「定義」から開きます。定義の固定比較を読んでから実験や応用に進めます。具体例は実験中の入力とは独立したデータで計算を追います。
+
 ## どこを編集するか
 
 | 目的 | 入口 |
@@ -69,6 +71,8 @@ npm run test:browser
 星図・一覧・検索・履歴の検査はビルド後に `python tests/browser/universe_test.py` を実行します。
 
 記述統計と地図間の移動はビルド後に `node --test tests/unit/descriptive.test.js tests/integration/content.test.js` と `python tests/browser/expansion_test.py` で検査できます。
+
+全39概念の定義・実験・具体例・性質・応用・問題の導線は、ビルド後に `python tests/browser/reader_lessons_test.py` で検査できます。
 
 ## 開発資料
 
