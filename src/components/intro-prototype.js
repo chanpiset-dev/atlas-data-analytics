@@ -5,17 +5,18 @@ import { metrics } from '../mathematics/metrics.js'
 import { meanComparison } from './mean-lab.js'
 import { eq, prose, sub, tex, title } from './formula.js'
 import { cltApplication } from '../../content/concepts/sampling/central-limit-theorem/index.js'
-import weightedMean from '../../content/concepts/aggregation/weighted-mean/index.js'
-import mae from '../../content/concepts/forecasting/mae/index.js'
+import weightedMean, { weightedMeanApplication } from '../../content/concepts/aggregation/weighted-mean/index.js'
+import mae, { maeApplication } from '../../content/concepts/forecasting/mae/index.js'
 
 const previews = {
   'central-limit-theorem': {
     summary: '同じ母集団から独立に標本を取り直し、毎回の平均を並べます。1回に取る数を増やすと、条件のもとで標準化した平均の分布は標準正規分布に近づきます。',
     hint: '実験で標本サイズを動かし、母集団を同じに保ったまま、平均の分布が金色の曲線にどう近づくか見ます。',
     figure: meanComparison,
+    application: cltApplication,
   },
   'weighted-mean': {
-    application: '複数のグループの平均をまとめるとき、取引1件や商品1個など、何を同じ重さで数えるかを決めて全体の値を求めます。',
+    application: weightedMeanApplication,
     summary: '加重平均は、それぞれの値をどれだけ平均に効かせるか決められる平均です。大きい値の重みを増やすと、平均はその値に近づきます。',
     hint: '実験で商品Cの重みを3から1に下げ、実績を固定したまま平均が70個から50個に戻るのを見ます。',
     figure() {
@@ -28,7 +29,7 @@ const previews = {
     },
   },
   mae: {
-    application: '予測方法を比べるとき、1件あたりのずれが元の単位で平均どれくらいかを見て、どの方法を使うか判断します。',
+    application: maeApplication,
     summary: 'MAEは、予測が実績から1件あたり平均でどれだけ外れたかを表します。過大予測も過小予測も、ずれの大きさとして足します。',
     hint: '実験で商品Aの予測を実績に近づけ、Aのずれと全商品のMAEがどう小さくなるか見ます。',
     figure() {
@@ -57,12 +58,10 @@ export function hasIntroPreview(id) {
 }
 
 export function introApplication(id) {
-  if (id === 'central-limit-theorem') {
-    const { heading, introduction, exampleHeading, example, decision, limit } = cltApplication
-    return title(heading) + prose(introduction) + sub(exampleHeading) +
-      prose(example) + prose(decision) + prose(limit)
-  }
-  return prose(previews[id].application)
+  const { heading, introduction, exampleHeading, example, decision, limit } = previews[id].application
+  return title(heading) + prose(introduction) + sub(exampleHeading) +
+    prose(example) + prose(decision) + prose(limit) +
+    (id === 'central-limit-theorem' ? '' : '<div class="entry-actions"><button class="action" data-go="worked">具体例で計算を見る →</button></div>')
 }
 
 export function introPreview(id) {

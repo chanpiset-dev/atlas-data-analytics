@@ -18,8 +18,8 @@ WORKED_RESULT = {
 }
 APPLICATION = {
     'central-limit-theorem': '判断に必要な精度から調査件数',
-    'weighted-mean': '何を同じ重さで数えるか',
-    'mae': 'どの方法を使うか判断',
+    'weighted-mean': '何を一票とするか',
+    'mae': '1件あたりのずれを販売個数',
 }
 
 
@@ -119,7 +119,21 @@ with sync_playwright() as p:
                 expect(page.locator('#use h3')).to_have_text('調査に必要な件数を決める')
                 expect(page.locator('#use')).to_contain_text('0.2〜2.6分')
                 expect(page.locator('#use')).to_contain_text('1分をまたぐ')
+            elif key == 'weighted-mean':
+                expect(page.locator('#use h3')).to_have_text('全体の納期を見積もる')
+                expect(page.locator('#use')).to_contain_text('全体平均は5.5日')
+                expect(page.locator('#use')).to_contain_text('B社から')
+            else:
+                expect(page.locator('#use h3')).to_have_text('予測方法を選ぶ')
+                expect(page.locator('#use')).to_contain_text('現行のMAEは具体例で求めた3個')
+                expect(page.locator('#use')).to_contain_text('新方式を候補にし')
             expect(page.locator('#tabs [data-tab=use]')).to_be_focused()
+            if key != 'central-limit-theorem':
+                expect(page.locator('#use .eq')).to_have_count(0)
+                page.locator('#use').get_by_role('button', name='具体例で計算を見る').click()
+                expect(page.locator('#worked')).to_contain_text(WORKED_RESULT[key])
+                expect(page.locator('#tabs [data-tab=worked]')).to_be_focused()
+                page.locator('#tabs [data-tab=use]').click()
             page.reload()
             expect(page.locator('#use')).to_be_visible()
 
