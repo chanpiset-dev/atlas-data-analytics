@@ -302,7 +302,7 @@ const primaryFields = {
   'sampling-distribution': ['mode', 'size'],
   'standard-error': ['mode', 'size'],
   'naive-forecast': ['period'],
-  'rolling-origin': ['horizon', 'period'],
+  'rolling-origin': ['horizon'],
   mase: ['period'],
   'quantile-forecast': ['percentile'],
   'pinball-loss': ['observed', 'percentile'],

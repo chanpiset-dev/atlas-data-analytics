@@ -192,6 +192,50 @@ def check_overview(page, width):
     expect(orbit).to_have_count(0)
 
 
+def check_switch_lesson(page, width):
+    touch = width < 500
+    page.goto(TRIAL)
+    press(page.locator('[data-branch-toggle=descriptive]'), touch)
+    variance = page.locator('#branch-descriptive [href="#variance"]')
+    median = page.locator('#branch-descriptive [href="#median"]')
+    press(variance, touch)
+    expect(page.locator('#panel')).to_be_hidden()
+    press(variance, touch)
+    expect(page.locator('#title')).to_contain_text('分散')
+    page.locator('[data-tab=worked]').click()
+
+    if touch:
+        # The full-screen drawer exposes concepts through its related-concepts links.
+        page.locator('#links .concept-orbit [href="#median"]').tap()
+    elif width == 1363:
+        median.click()
+    else:
+        median.press('Enter')
+    expect(page.locator('#panel')).to_be_visible()
+    expect(page.locator('#title')).to_contain_text('中央値')
+    expect(page.locator('#definition')).to_be_visible()
+    expect(page.locator('.overview-reasons strong')).to_have_text('中央値')
+    expect(median).to_have_attribute('aria-current', 'true')
+    expect(variance).not_to_have_attribute('aria-current', 'true')
+    assert page.url.endswith('#median/definition')
+
+    if not touch:
+        page.locator('#close').click()
+        expect(median).to_be_focused()
+        page.go_forward()
+        expect(page.locator('#title')).to_contain_text('中央値')
+    page.reload()
+    expect(page.locator('#title')).to_contain_text('中央値')
+    expect(median).to_have_attribute('aria-current', 'true')
+    page.go_back()
+    expect(page.locator('#panel')).to_be_hidden()
+    assert page.url == TRIAL
+    page.go_forward()
+    expect(page.locator('#title')).to_contain_text('中央値')
+    page.locator('#close').click()
+    expect(page.locator('#panel')).to_be_hidden()
+
+
 EXPANDED_FIELDS = {
     'aggregation': [('weighted-mean', 'aggregation-grain')],
     'forecast-validation': [
@@ -315,10 +359,15 @@ with sync_playwright() as p:
         page.on('pageerror', lambda error: errors.append(str(error)))
         check_overview(page, width)
         if width in (320, 1363):
+            check_switch_lesson(page, width)
+        if width in (320, 1363):
             check_expanded_fields(page, width)
         assert not errors, errors
         print(f'{width}px: expand, collapse, switch, detail, close, reload, back and direct URLs', flush=True)
         page.close()
+    page = browser.new_page(viewport={'width': 1600, 'height': 900})
+    check_switch_lesson(page, 1600)
+    page.close()
     # A tall card used to cover covariance and standard error on short screens.
     page = browser.new_page(viewport={'width': 320, 'height': 568}, has_touch=True)
     page.goto(TRIAL)

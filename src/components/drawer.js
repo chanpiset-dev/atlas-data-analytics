@@ -189,6 +189,8 @@ export function mountDrawer(map, lab) {
         ? link || map.node(history.state?.overviewConcept || c.id)
         : document.activeElement === document.body ? link || map.node(c.id) : document.activeElement
     }
+    if (current && link?.matches('.overview-child') &&
+        opener?.dataset.overviewBranch === link.dataset.overviewBranch) opener = link
     const closing = !!current && !c
     current = c
     document.body.classList.toggle('open', !!c)

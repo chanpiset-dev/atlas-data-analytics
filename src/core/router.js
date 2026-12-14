@@ -69,18 +69,17 @@ export function startRouter(onRoute) {
       browse(a.dataset.map)
       return
     }
-    if (!byId.has(a.hash.slice(1).split('/')[0])) return
+    const id = a.hash.slice(1).split('/')[0]
+    if (!byId.has(id)) return
     e.preventDefault()
-    if (current) history.replaceState(history.state, '', a.hash)
-    else {
-      const overviewBranch = a.dataset.overviewBranch
-      const overview = overviewBranch ? {
-        overviewBranch,
-        overviewConcept: a.hash.slice(1).split('/')[0],
-        overviewTop: document.querySelector('#world').scrollTop,
-      } : {}
-      history.pushState({ atlas: true, ...overview }, '', a.hash)
-    }
+    const overviewBranch = a.dataset.overviewBranch
+    const overview = overviewBranch ? {
+      overviewBranch,
+      overviewConcept: id,
+      overviewTop: document.querySelector('#world').scrollTop,
+    } : {}
+    if (current) history.replaceState({ ...history.state, ...overview }, '', a.hash)
+    else history.pushState({ atlas: true, ...overview }, '', a.hash)
     route(a)
   })
   const id = location.hash.slice(1).split('/')[0]

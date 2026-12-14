@@ -67,7 +67,7 @@ export function mountOverviewBranches(workspace) {
   const reasons = workspace.querySelector('.overview-reasons')
   const detail = reasons.querySelector('.overview-detail-link')
   const world = workspace.closest('#world')
-  let expanded = null, picked = null, previousLayout
+  let expanded = null, picked = null, opened = null, previousLayout
 
   function highlightPaths() {
     connector.classList.toggle('has-selection', !!picked)
@@ -242,8 +242,9 @@ export function mountOverviewBranches(workspace) {
     if (star && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey) {
       const id = star.hash.slice(1)
       if (id !== picked) {
-        event.preventDefault()
-        choose(id, true)
+        // With a lesson open, let the router follow the star in the same drawer.
+        if (!opened) event.preventDefault()
+        choose(id, !opened)
         history.replaceState({ ...history.state, overviewSelection: id }, '')
       }
     }
@@ -271,6 +272,8 @@ export function mountOverviewBranches(workspace) {
   return {
     setBranch,
     select(id) {
+      opened = id ?? null
+      if (opened && workspace.querySelector(`#branch-${expanded} a[href="#${opened}"]`)) choose(opened)
       for (const link of workspace.querySelectorAll('.overview-child')) {
         if (id && link.hash === '#' + id) link.setAttribute('aria-current', 'true')
         else link.removeAttribute('aria-current')
