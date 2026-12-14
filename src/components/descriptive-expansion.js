@@ -16,6 +16,8 @@ import { samplingFields, samplingLabs } from './sampling.js'
 import { forecastValidationExamples } from '../experiments/forecast-validation.js'
 import { forecastValidationFields, forecastValidationLabs } from './forecast-validation.js'
 import { eq, prose, sub } from './formula.js'
+import { hasIntroPreview } from './intro-prototype.js'
+import { meanFields, meanResult, meanSizeField } from './mean-lab.js'
 
 const products = ['A', 'A', 'B', 'B']
 const weeks = ['第1週', '第2週', '第1週', '第2週']
@@ -211,7 +213,13 @@ function select(label, key, value, options) {
     .join('')}</select></label>`
 }
 
-function fields(s, id) {
+function fields(s, id, guideWeight) {
+  if (guideWeight) return `<div class="entry-first-weight">${input('重みC', 'weights', s.weights[2], 0, 9999, 2)}
+    <p>まずこの値を変えて、加重平均の動きを見ます。</p></div>
+    <details><summary>実績とほかの重みを編集</summary>
+      <div class="series-fields">${s.values.map((v, i) => input('商品' + 'ABC'[i] + '（個）', 'values', v, -9999, 9999, i)).join('')}</div>
+      <div class="series-fields">${s.weights.slice(0, 2).map((w, i) => input('重み' + 'AB'[i], 'weights', w, 0, 9999, i)).join('')}</div>
+    </details>`
   if (forecastValidationLabs[id]) return forecastValidationFields(s, id, input, select)
   if (samplingLabs[id]) return samplingFields(s, id, input, select)
   if (probabilityLabs[id]) return probabilityFields(s, id, input, select)
@@ -287,6 +295,7 @@ export function mountSummary() {
     mount()
   }
 
+  const compactMean = () => tab === 'lab' && id === 'central-limit-theorem' && hasIntroPreview(id)
   function render() {
     const result = root.querySelector('.summary-result')
     const valid = [...root.querySelectorAll('input')].every((input) => input.validity.valid)
@@ -298,7 +307,7 @@ export function mountSummary() {
     const sampleSlider = root.querySelector('.sample-slider output')
     if (sampleSlider) sampleSlider.value = String(state.size)
     const { readout, calculate } = experiments[id]
-    const data = calculate(state, id)
+    const data = compactMean() ? meanResult(state, true) : calculate(state, id)
     result.innerHTML = `${data.figure ?? ''}<div class="row"><b>${readout}</b><strong class="readout" role="status">${data.value}</strong></div>${data.value === '定義不可' ? prose(data.steps.at(-1)) : ''}${data.figure ? `<details><summary>数値で確認する</summary>${table(data)}</details>` : table(data)}`
     if (tab === 'worked')
       worked.innerHTML =
@@ -317,8 +326,13 @@ export function mountSummary() {
         Object.fromEntries(Object.entries(examples[id]).map(([k, v]) => [k, v.name])),
       )}
         <button class="reset">↺ 初期値</button></div>`
+    const result = '<div class="summary-result"></div>'
+    const guideWeight = tab === 'lab' && id === 'weighted-mean' && hasIntroPreview(id)
+    const body = compactMean()
+      ? meanSizeField(state) + result + meanFields(state, input, select, false)
+      : presets + fields(state, id, guideWeight) + result
     root.innerHTML = `<div class="box summary-lab">
-      ${presets}${fields(state, id)}<div class="summary-result"></div>
+      ${body}
       <button class="action" data-go="${tab === 'lab' ? 'worked' : 'lab'}">${tab === 'lab' ? '今の値で計算する →' : '実験に戻る →'}</button></div>`
     const reset = root.querySelector('.reset')
     if (reset) reset.onclick = () => {

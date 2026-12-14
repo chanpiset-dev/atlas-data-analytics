@@ -7,11 +7,13 @@ import { prose } from './formula.js'
 
 const previews = {
   'central-limit-theorem': {
+    application: '標本から全体の平均を見積もるとき、推定の精度を伝える区間に正規近似を使えるか判断するために用います。',
     summary: '同じ母集団から独立に標本を取り直し、毎回の平均を並べます。一定の条件のもとで、1回に取る数を増やすと、平均の分布は中心と幅をそろえたときに正規分布の釣鐘型に近づきます。',
     hint: '実験で標本サイズを動かし、母集団を同じに保ったまま、平均の分布が金色の曲線にどう近づくか見ます。',
     figure: meanComparison,
   },
   'weighted-mean': {
+    application: '複数のグループの平均をまとめるとき、取引1件や商品1個など、何を同じ重さで数えるかを決めて全体の値を求めます。',
     summary: '加重平均は、それぞれの値をどれだけ平均に効かせるか決められる平均です。大きい値の重みを増やすと、平均はその値に近づきます。',
     hint: '実験で商品Cの重みを3から1に下げ、実績を固定したまま平均が70個から50個に戻るのを見ます。',
     figure() {
@@ -24,6 +26,7 @@ const previews = {
     },
   },
   mae: {
+    application: '予測方法を比べるとき、1件あたりのずれが元の単位で平均どれくらいかを見て、どの方法を使うか判断します。',
     summary: 'MAEは、予測が実績から1件あたり平均でどれだけ外れたかを表します。過大予測も過小予測も、ずれの大きさとして足します。',
     hint: '実験で商品Aの予測を実績に近づけ、Aのずれと全商品のMAEがどう小さくなるか見ます。',
     figure() {
@@ -49,6 +52,10 @@ function comparisonTable(caption, columns, rows, takeaway) {
 const enabled = new URLSearchParams(globalThis.location?.search).get('intro') === '1'
 export function hasIntroPreview(id) {
   return enabled && Object.hasOwn(previews, id)
+}
+
+export function introApplication(id) {
+  return prose(previews[id].application)
 }
 
 export function introPreview(id) {

@@ -11,16 +11,20 @@ const modelNames = {
 }
 let recentKey, recentMeans
 
-export function meanFields(s, input, select) {
+export function meanSizeField(s) {
+  return `<label class="sample-slider">標本サイズ <output>${s.size}</output><input aria-label="標本サイズ" type="range"
+    min="1" max="${maxSize}" step="1" data-field="size" value="${s.size}"></label>`
+}
+
+export function meanFields(s, input, select, includeSize = true) {
   const custom = s.distribution === 'custom'
   return select('母集団分布', 'distribution', s.distribution, modelNames) +
     (custom ? `<details><summary>離散分布の値と重みを編集</summary>
       <div class="series-fields">${s.values.map((v, i) => input('値 ' + (i + 1), 'values', v, -10, 10, i)).join('')}</div>
       <div class="series-fields">${s.weights.map((v, i) => input('重み ' + (i + 1), 'weights', v, 0, 20, i)).join('')}</div>
     </details>` : '') +
-    `<label class="sample-slider">標本サイズ <output>${s.size}</output><input aria-label="標本サイズ" type="range"
-      min="1" max="${maxSize}" step="1" data-field="size" value="${s.size}"></label>
-      <div class="playback"><button type="button" data-play>再生</button>
+    (includeSize ? meanSizeField(s) : '') +
+    `<div class="playback"><button type="button" data-play>再生</button>
       <button type="button" data-pause disabled>一時停止</button><button type="button" data-restart>最初に戻す</button></div>`
 }
 
@@ -65,7 +69,7 @@ export function meanComparison() {
     trace(Array.from({ length: 81 }, (_, i) => [x(-4 + i / 10), y(normal(-4 + i / 10))]), 'reference'))
 }
 
-export function meanResult(s) {
+export function meanResult(s, compact = false) {
   const model = population(s.distribution, s)
   const caption = '区間 −1 < Z ≤ 1 の確率'
   if (!model || !model.sd) return {
@@ -93,7 +97,9 @@ export function meanResult(s) {
     xRange: [-4, 4], yRange: [0, ymax], xTicks: [-4, -2, 0, 2, 4],
     yTicks: [0, ymax / 2, ymax], xLabel: '標準化した標本平均 Z', yLabel: '密度',
     title: '標本を取り直して得た平均の分布',
-    note: '水色はシミュレーション（4,096標本）。金色は標準正規分布の密度。横軸を固定し、縦軸は棒の高さに合わせる。',
+    note: compact
+      ? '水色の棒は、抽出を4,096回繰り返して得た標準化済みの平均。金色は標準正規分布の密度。'
+      : '水色はシミュレーション（4,096標本）。金色は標準正規分布の密度。横軸を固定し、縦軸は棒の高さに合わせる。',
   }, (x, y) => density.map((d, i) =>
     block(x(-4 + i * 0.32), y(d), x(0.32) - x(0) - 0.5, y(0) - y(d), 'density-bar')).join('') +
     trace(Array.from({ length: 81 }, (_, i) => [x(-4 + i / 10), y(normal(-4 + i / 10))]), 'reference'))
@@ -103,6 +109,9 @@ export function meanResult(s) {
       `同じ母集団から独立に${s.size}個ずつ採り、4,096個の平均を作る。母平均${fmt(model.mean)}を引き、母標準偏差${fmt(model.sd)}を標本サイズの平方根で割った値で標準化する。`,
       `中央の区間に入った標本平均は${central}件。表示範囲外の${outside}件も全体の分母に含める。有限回の試行なので、結果は正規分布の値へ単調には近づかない。`,
     ],
-    figure: `<div class="clt-plots">${parentPlot(s.distribution, model)}${histogram}</div>`,
+    figure: compact
+      ? `<div class="entry-mean-plot">${histogram}</div>
+        <details><summary>母集団の分布を見る</summary>${parentPlot(s.distribution, model)}</details>`
+      : `<div class="clt-plots">${parentPlot(s.distribution, model)}${histogram}</div>`,
   }
 }

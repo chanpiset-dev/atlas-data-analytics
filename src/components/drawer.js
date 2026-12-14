@@ -198,7 +198,9 @@ export function mountDrawer(map, lab) {
     panel.style.setProperty('--c', positions[c.id]?.color || 'var(--mint)')
     $('#title').innerHTML = c.key + '<small>' + c.label + '</small>'
     $('#question').textContent = c.q
-    $('#desc').textContent = c.motive
+    $('#desc').textContent = hasIntroPreview(c.id) && c.id === 'central-limit-theorem'
+      ? 'まず標本サイズを動かし、水色の棒の形と金色の曲線を見比べます。'
+      : c.motive
     $('#name').textContent = c.label
     $('#links').innerHTML =
       '<small>関連する概念</small>' +

@@ -11,10 +11,47 @@ CASES = {
     'mae': ('平均0個', '6.7個', '商品Aの予測'),
 }
 
+APPLICATION = {
+    'central-limit-theorem': '推定の精度を伝える区間',
+    'weighted-mean': '何を同じ重さで数えるか',
+    'mae': 'どの方法を使うか判断',
+}
+
+
+def check_experiment(page, key):
+    if key == 'central-limit-theorem':
+        slider = page.get_by_role('slider', name='標本サイズ')
+        graph = page.locator('.entry-mean-plot svg')
+        expect(slider).to_be_in_viewport(ratio=1)
+        expect(graph).to_be_in_viewport(ratio=1)
+        control = slider.bounding_box()
+        assert 0 < graph.bounding_box()['y'] - control['y'] - control['height'] < 160
+        bar = graph.locator('rect.density-bar').nth(9)
+        old_height = bar.get_attribute('height')
+        slider.fill('64')
+        expect(page.locator('.sample-slider output')).to_have_text('64')
+        assert bar.get_attribute('height') != old_height
+    elif key == 'weighted-mean':
+        weight = page.get_by_role('spinbutton', name='重みC', exact=True)
+        expect(weight).to_be_in_viewport(ratio=1)
+        expect(page.get_by_role('spinbutton')).to_have_count(1)
+        value = page.locator('#series .readout')
+        expect(value).to_have_text('70個')
+        weight.fill('1')
+        expect(value).to_have_text('50個')
+        page.get_by_text('実績とほかの重みを編集').click()
+        expect(page.get_by_role('spinbutton')).to_have_count(6)
+    else:
+        forecast = page.locator('#move input')
+        expect(forecast).to_be_in_viewport(ratio=1)
+        forecast.fill('10')
+        expect(page.locator('#value')).to_have_text('3.33 個')
+
+
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
     for width in (320, 390, 1363):
-        page = browser.new_page(viewport={'width': width, 'height': 844})
+        page = browser.new_page(viewport={'width': width, 'height': 844}, has_touch=width < 500)
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
         tabs = page.locator('#tabs button')
@@ -39,16 +76,19 @@ with sync_playwright() as p:
             expect(application).to_be_in_viewport()
             assert page.locator('#scroll').evaluate('e => e.scrollWidth - e.clientWidth <= 2')
 
-            application.click()
+            application.tap() if width < 500 else application.click()
             expect(page.locator('#use')).to_be_visible()
+            expect(page.locator('#use > p').first).to_contain_text(APPLICATION[key])
             expect(page.locator('#tabs [data-tab=use]')).to_be_focused()
             page.reload()
             expect(page.locator('#use')).to_be_visible()
 
             page.locator('#tabs [data-tab=definition]').click()
-            intro.get_by_role('button', name='実験で確かめる').click()
+            experiment = intro.get_by_role('button', name='実験で確かめる')
+            experiment.tap() if width < 500 else experiment.click()
             expect(page.locator('#lab')).to_be_visible()
             expect(page.locator('#tabs [data-tab=lab]')).to_be_focused()
+            check_experiment(page, key)
             page.reload()
             expect(page.locator('#lab')).to_be_visible()
 

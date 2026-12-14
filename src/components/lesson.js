@@ -5,7 +5,7 @@ import { notation, average } from '../../content/concepts/descriptive/index.js'
 import { byId } from '../core/registry.js'
 import { modelTable, mountModels, costTable, mountCosts } from './application.js'
 import { proof, initProperties } from './properties.js'
-import { hasIntroPreview, introPreview } from './intro-prototype.js'
+import { hasIntroPreview, introPreview, introApplication } from './intro-prototype.js'
 export { proof }
 export function symbols(k) {
   const c = byId.get(k)
@@ -61,11 +61,12 @@ export function definition(k) {
 }
 export function practice(k) {
   const { goal, example, reading, limit, preset, comparison } = byId.get(k).application
+  const opening = hasIntroPreview(k) ? introApplication(k) : ''
   const [comparisonPoint, decision] = applicationDecisions[k]
   const use = sub('何を比べるか') + prose(comparisonPoint) + sub('判断にどう使うか') + prose(decision)
   if (byId.get(k).theme === 'descriptive' || byId.get(k).experiment === 'summary')
     return (
-      title(goal) +
+      title(goal) + opening +
       prose(example) +
       sub('どう読み取るか') +
       prose(reading) +
@@ -74,7 +75,7 @@ export function practice(k) {
       `<button class="action" data-series="${preset}">事例を試す →</button>`
     )
   return (
-    title(goal) +
+    title(goal) + opening +
     prose(example) +
     (k === 'error' ? timeline([71, 82, 77, 87, 91, 80], {
       split: 5, forecasts: [{ origin: 5, target: 6, actual: 80, prediction: 100 }],
