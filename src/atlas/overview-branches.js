@@ -1,5 +1,6 @@
-import { byId } from '../core/registry.js'
+import { byId, relations } from '../core/registry.js'
 import { orbit, spokes } from './constellation.js'
+import { layout } from './layout.js'
 
 const pilot = new Set(['aggregation', 'forecast-validation'])
 export const overviewBranchesEnabled = new URLSearchParams(globalThis.location?.search).get('branches') === '1'
@@ -8,11 +9,11 @@ export function isOverviewBranch(id) {
   return overviewBranchesEnabled && pilot.has(id)
 }
 
-// Arrange the larger field across two outward bands on PC and three tiers on phones.
+// Keep the time-based evaluation and distribution evaluation concepts in adjacent groups.
 function branchPositions(count, stacked, left) {
-  if (count === 2) return stacked ? [[28, 20], [72, 20]] : [[57, 32], [72, 66]]
-  if (stacked) return [[20, 13], [80, 13], [15, 43], [43, 43], [83, 43], [19, 74], [53, 74], [85, 74]]
-  const fan = [[66, 9], [83, 29], [83, 42], [83, 71], [66, 91], [18, 25], [18, 54], [18, 78]]
+  if (count === 2) return stacked ? [[28, 19], [72, 19]] : [[64, 26], [64, 58]]
+  if (stacked) return [[26, 9], [74, 9], [74, 29], [26, 29], [26, 53], [74, 53], [26, 73], [74, 73]]
+  const fan = [[25, 9], [66, 16], [75, 37], [28, 32], [25, 59], [72, 57], [29, 82], [73, 81]]
   return left ? fan.map(([x, y]) => [100 - x, y]) : fan
 }
 
@@ -20,9 +21,14 @@ export function overviewBranchPanels(fields, colors) {
   return fields.map(([id, field], i) => isOverviewBranch(id) ? `
     <section id="branch-${id}" class="overview-branch" data-branch-panel="${id}"
       aria-label="${field.label}の概念" style="--branch-color:${colors[i % colors.length]}" hidden>
-      ${field.ids.map(concept => `<a href="#${concept}" class="overview-child" data-overview-branch="${id}">
-        <span class="overview-child-star" aria-hidden="true">✦</span><b>${byId.get(concept).key}</b>
+      ${field.ids.map(concept => `<a href="#${concept}" class="overview-child" data-overview-branch="${id}" style="--concept-color:${layout[concept].color}">
+        <span class="overview-child-star" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="${layout[concept].path}"/></svg>
+        </span><b>${byId.get(concept).key}</b>
       </a>`).join('')}
+      <div class="overview-line-legend">
+        <span>分野に属する</span><span>概念の関係</span>
+      </div>
       <button class="overview-branch-close" type="button" data-close-branch="${id}"
         aria-label="${field.label}の枝を閉じる">枝を閉じる</button>
     </section>` : '').join('')
@@ -65,27 +71,38 @@ export function mountOverviewBranches(workspace) {
 
     const parentX = parent.left + parent.width / 2 - box.left
     const parentY = parent.top + parent.height / 2 - box.top
-    const paths = children.map(link => {
+    const stars = new Map(children.map(link => {
       const star = link.querySelector('.overview-child-star').getBoundingClientRect()
-      const x = star.left + star.width / 2 - box.left
-      const y = star.top + star.height / 2 - box.top
+      return [link.hash.slice(1), {
+        x: star.left + star.width / 2 - box.left,
+        y: star.top + star.height / 2 - box.top,
+        radius: star.width / 2,
+      }]
+    }))
+    const paths = [...stars.values()].map(({ x, y, radius }) => {
       const angle = Math.atan2(y - parentY, x - parentX)
       const startX = parentX + Math.cos(angle) * parent.width / 2
       const startY = parentY + Math.sin(angle) * parent.height / 2
       if (stacked) {
         const start = startY
-        const end = y - star.height / 2
+        const end = y - radius
         const spread = (end - start) * .45
         return `M${startX} ${start} C${startX} ${start + spread} ${x} ${end - spread} ${x} ${end}`
       }
       const side = left ? -1 : 1
       const start = startX
-      const end = x - side * star.width / 2
+      const end = x - side * radius
       const spread = (end - start) * .45
       return `M${start} ${startY} C${start + spread} ${startY} ${end - spread} ${y} ${end} ${y}`
     })
     connector.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`)
-    connector.innerHTML = paths.map(d => `<path d="${d}"/>`).join('')
+    const related = relations.filter(({ from, to }) => stars.has(from) && stars.has(to)).map(({ from, to }) => {
+      const a = stars.get(from), b = stars.get(to)
+      const angle = Math.atan2(b.y - a.y, b.x - a.x)
+      const dx = Math.cos(angle), dy = Math.sin(angle)
+      return `<path class="overview-relation" data-from="${from}" data-to="${to}" d="M${a.x + a.radius * dx} ${a.y + a.radius * dy} L${b.x - b.radius * dx} ${b.y - b.radius * dy}"/>`
+    })
+    connector.innerHTML = paths.map(d => `<path class="overview-membership" d="${d}"/>`).concat(related).join('')
   }
 
   function updateLayout() {

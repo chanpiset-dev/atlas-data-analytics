@@ -16,13 +16,24 @@ def press(locator, touch):
         locator.press('Enter')
 
 
-def check_star_links(page, branch, count):
+def check_star_links(page, branch, count, related):
     expect(branch.locator('a .overview-child-star')).to_have_count(count)
-    paths = page.locator('.overview-connector path')
+    paths = page.locator('.overview-membership')
     expect(paths).to_have_count(count)
     for path in paths.all():
         expect(path).to_have_attribute('d', re.compile(r'^M.* C'))
     assert len({path.get_attribute('d').split(' C')[0] for path in paths.all()}) == count
+
+
+    icons = branch.locator('.overview-child-star svg path').evaluate_all("(paths) => paths.map(path => path.getAttribute('d'))")
+    assert len(set(icons)) == count
+    colors = branch.locator('.overview-child-star').evaluate_all("(stars) => stars.map(star => getComputedStyle(star).color)")
+    assert len(set(colors)) > 1
+    expect(branch.get_by_text('概念の関係')).to_be_visible()
+    edges = page.locator('.overview-relation').evaluate_all(
+        "(paths) => paths.map(({ dataset }) => [dataset.from, dataset.to])"
+    )
+    assert set(map(tuple, edges)) == related
 
 
 def check_overview(page, width):
@@ -44,7 +55,7 @@ def check_overview(page, width):
     press(aggregation, touch)
     expect(aggregation).to_have_attribute('aria-expanded', 'true')
     expect(group.get_by_role('link')).to_have_count(2)
-    check_star_links(page, group, 2)
+    check_star_links(page, group, 2, {("weighted-mean", "aggregation-grain")})
     expect(page.locator('.overview-connector')).to_be_visible()
     expect(orbit).to_be_visible()
     assert page.url == TRIAL
@@ -60,7 +71,16 @@ def check_overview(page, width):
     expect(group).to_be_hidden()
     expect(time).to_be_visible()
     expect(time.get_by_role('link')).to_have_count(8)
-    check_star_links(page, time, 8)
+    check_star_links(page, time, 8, {
+        ("naive-forecast", "chronological-split"),
+        ("chronological-split", "rolling-origin"),
+        ("naive-forecast", "mase"),
+        ("rolling-origin", "mase"),
+        ("quantile-forecast", "pinball-loss"),
+        ("quantile-forecast", "interval-coverage"),
+        ("interval-coverage", "interval-score"),
+        ("pinball-loss", "interval-score"),
+    })
     assert page.locator('.overview-workspace').evaluate('e=>e.scrollWidth - e.clientWidth <= 2')
     for link in time.get_by_role('link').all():
         assert link.bounding_box()['height'] >= 44
