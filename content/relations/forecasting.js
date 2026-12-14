@@ -9,7 +9,7 @@ export const relations = [
     reverse: '個別の過不足に戻る',
     href: 'me/definition',
     question: '過不足の向きを残して平均すると？',
-    summary: '各商品の誤差を、符号を残して平均する。',
+    summary: 'MEは、各商品の予測誤差を符号付きのまま平均し、全体として予測がどちらにずれたかを見る。',
   },
   {
     from: 'error',
@@ -19,7 +19,7 @@ export const relations = [
     reverse: '誤差の向きを確かめる',
     href: 'mae/definition',
     question: '過不足が相殺されない平均は？',
-    summary: '各商品の誤差から向きを除いて平均する。',
+    summary: 'MAEは、各商品の予測誤差の絶対値を平均し、ずれの大きさを実績と同じ単位で表す。',
   },
   {
     from: 'error',
@@ -29,7 +29,7 @@ export const relations = [
     reverse: '大外れの向きを確認',
     href: 'rmse/definition',
     question: '大きなずれを重く見るには？',
-    summary: '誤差を二乗して平均し、平方根を取る。',
+    summary: 'RMSEは、各商品の予測誤差を二乗して平均し、平方根を取って実績と同じ単位に戻す。',
   },
   {
     from: 'me',
@@ -39,7 +39,7 @@ export const relations = [
     reverse: '相殺された量を見る',
     href: 'me/M3',
     question: 'なぜMEの絶対値はMAE以下？',
-    summary: '同じ対象なら、MEの絶対値はMAE以下。正負が混ざると差が出る。',
+    summary: '同じ予測誤差で比べると、正と負はMEでは打ち消し合い、MAEはずれの大きさを平均するので、MEの絶対値はMAE以下になる。',
   },
   {
     from: 'mae',
@@ -49,7 +49,7 @@ export const relations = [
     reverse: '等号の条件を確かめる',
     href: 'mae/A3',
     question: 'なぜRMSEはMAE以上になる？',
-    summary: '同じ対象ならMAEはRMSE以下。ずれの大きさがそろうと等しくなる。',
+    summary: '同じ予測誤差で比べると、ずれの大きさがすべて等しいときはMAEとRMSEが一致し、ばらつきがあるとRMSEが大きくなる。',
     primary: true,
   },
   {
@@ -60,7 +60,7 @@ export const relations = [
     reverse: '少量商品の影響を確認',
     href: 'mape/P1',
     question: '1個のずれはどの商品に響く？',
-    summary: '同じ1個のずれでも、少量品ほど率に強く影響する。',
+    summary: '全商品の実績が正なら、MAEはずれを個数で平均し、MAPEは商品ごとに実績で割った割合を平均するため、同じ1個のずれは実績が少ないほど大きな割合になる。',
   },
   {
     from: 'mae',
@@ -70,7 +70,7 @@ export const relations = [
     reverse: '平均実績から個数へ戻す',
     href: 'wape/W1',
     question: 'MAEを全体の割合に直すには？',
-    summary: '平均実績が正なら、MAEを平均実績で割り100倍するとWAPE。',
+    summary: '同じ商品を対象に平均実績が正なら、MAEを平均実績で割り100倍すると百分率表示のWAPEになる。',
   },
   {
     from: 'mape',
@@ -80,6 +80,6 @@ export const relations = [
     reverse: '各商品を等しく扱う',
     href: 'wape/W6',
     question: 'MAPEとWAPEはどちらが大きい？',
-    summary: '小口と大口のどちらで外すかによって大小が逆転する。',
+    summary: 'すべての実績が正なら、MAPEは各商品の誤差率を等しく平均し、WAPEは実績が大きい商品の誤差率をより重く見る。',
   },
 ]

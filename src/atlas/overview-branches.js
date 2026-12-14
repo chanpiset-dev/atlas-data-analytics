@@ -4,6 +4,11 @@ import { layout } from './layout.js'
 
 // Neighboring slots keep the shortest relationship lines readable in each field.
 const branchLayouts = {
+  forecasting: {
+    height: 345,
+    mobile: [[25, 10], [74, 10], [62, 33], [20, 34], [24, 61], [74, 61]],
+    desktop: [[24, 17], [57, 9], [53, 41], [25, 63], [80, 24], [83, 69]],
+  },
   aggregation: { height: 175, mobile: [[28, 19], [72, 19]], desktop: [[64, 26], [64, 58]] },
   descriptive: { height: 238, mobile: [[26, 14], [74, 14], [50, 56]], desktop: [[30, 15], [77, 38], [34, 67]] },
   distribution: {
@@ -16,6 +21,12 @@ const branchLayouts = {
     left: true,
     mobile: [[26, 30], [26, 9], [74, 9], [74, 30], [26, 52], [74, 52], [74, 74], [26, 74]],
     desktop: [[25, 30], [35, 12], [77, 10], [79, 32], [29, 53], [74, 56], [78, 82], [34, 80]],
+  },
+  sampling: {
+    height: 405,
+    left: true,
+    mobile: [[26, 12], [74, 32], [74, 8], [26, 35], [26, 59], [74, 58], [74, 80]],
+    desktop: [[27, 15], [53, 20], [80, 12], [20, 40], [37, 65], [68, 60], [80, 86]],
   },
   'forecast-validation': {
     height: 405,
@@ -98,13 +109,20 @@ export function mountOverviewBranches(workspace) {
       (from === id && stars.has(to)) || (to === id && stars.has(from))
     )
     reasons.querySelector('strong').textContent = byId.get(id).key
-    reasons.querySelector('ul').replaceChildren(...explanations.map(({ from, to, summary }) => {
+    const list = reasons.querySelector('ul')
+    const dense = explanations.length > 3
+    reasons.classList.toggle('overview-reasons-dense', dense)
+    reasons.querySelector('.overview-scroll-hint').textContent = `全${explanations.length}件・スクロールで続きを読む`
+    if (dense) list.setAttribute('tabindex', '0')
+    else list.removeAttribute('tabindex')
+    list.replaceChildren(...explanations.map(({ from, to, summary }) => {
       const line = document.createElement('li')
       const other = document.createElement('b')
       other.textContent = byId.get(from === id ? to : from).key
       line.append(other, `　${summary}`)
       return line
     }))
+    list.scrollTop = 0
     detail.href = '#' + id
     detail.dataset.overviewBranch = expanded
     detail.setAttribute('aria-label', `${byId.get(id).key}の詳細を開く`)

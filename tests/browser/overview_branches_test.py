@@ -42,7 +42,7 @@ def check_overview(page, width):
     expect(orbit).to_be_visible()
     expect(orbit.locator('.orbit-node')).to_have_count(7)
     toggles = orbit.locator('button[data-branch-toggle]')
-    expect(toggles).to_have_count(5)
+    expect(toggles).to_have_count(7)
     aggregation = orbit.locator('[data-branch-toggle=aggregation]')
     forecasting = orbit.locator('[data-branch-toggle=forecast-validation]')
     group = page.locator('#branch-aggregation')
@@ -175,6 +175,7 @@ def check_overview(page, width):
     expect(time).to_be_hidden()
     expect(reasons).to_be_hidden()
 
+    page.goto(BASE)
     press(orbit.locator('[data-map=forecasting]'), touch)
     expect(orbit).to_have_count(0)
     assert page.url.endswith('#map/forecasting')
@@ -192,6 +193,16 @@ def check_overview(page, width):
 
 
 EXPANDED_FIELDS = {
+    'forecasting': [
+        ('error', 'me'), ('error', 'mae'), ('error', 'rmse'), ('me', 'mae'),
+        ('mae', 'rmse'), ('mae', 'mape'), ('mae', 'wape'), ('mape', 'wape'),
+    ],
+    'sampling': [
+        ('joint-distribution', 'covariance'), ('covariance', 'pearson-correlation'),
+        ('joint-distribution', 'random-sample'), ('random-sample', 'sampling-distribution'),
+        ('sampling-distribution', 'standard-error'), ('covariance', 'standard-error'),
+        ('standard-error', 'central-limit-theorem'),
+    ],
     'descriptive': [
         ('mean', 'median'), ('mean', 'variance'), ('median', 'variance'),
     ],
@@ -247,6 +258,17 @@ def check_expanded_fields(page, width):
                 expect(label).to_be_in_viewport(ratio=1)
                 box = label.bounding_box()
                 assert box['y'] + box['height'] <= reasons.bounding_box()['y'], (field, concept, endpoint)
+            if touch and concept == 'mae':
+                expect(reasons.get_by_text('全5件・スクロールで続きを読む')).to_be_visible()
+                listing = reasons.locator('ul')
+                expect(listing).to_have_attribute('tabindex', '0')
+                listing.focus()
+                listing.press('End')
+                end = listing.locator('li').last
+                expect(end).to_be_in_viewport(ratio=.99)
+                assert end.bounding_box()['y'] + end.bounding_box()['height'] <= (
+                    listing.bounding_box()['y'] + listing.bounding_box()['height'] + 1
+                )
             assert page.url == TRIAL
         assert len(previous) == len(edges)
         detail = reasons.get_by_role('link')
@@ -262,6 +284,10 @@ def check_expanded_fields(page, width):
     expect(page.locator('#sky .node')).to_have_count(8)
     page.goto(TRIAL + '#conditional-probability/PC2')
     expect(page.locator('#proof #prop-PC2')).to_be_visible()
+    page.goto(TRIAL + '#map/sampling')
+    expect(page.locator('#sky .node')).to_have_count(7)
+    page.goto(TRIAL + '#central-limit-theorem/SC7')
+    expect(page.locator('#proof #prop-SC7')).to_be_visible()
 
 
 with sync_playwright() as p:

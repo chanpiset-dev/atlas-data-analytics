@@ -51,7 +51,7 @@ export function createUniverse(root, search) {
     ? `<div class="overview-workspace">${chart()}${overviewBranchPanels(fields, colors)}
       <svg class="overview-connector" aria-hidden="true" hidden></svg>
       <aside class="overview-reasons" aria-label="選んだ概念の関係" hidden>
-        <div role="status" id="overview-relation-reasons"><strong></strong><ul></ul></div>
+        <div role="status" id="overview-relation-reasons"><strong></strong><small class="overview-scroll-hint"></small><ul></ul></div>
         <a class="overview-detail-link">詳細を開く →</a>
       </aside></div>`
     : chart()

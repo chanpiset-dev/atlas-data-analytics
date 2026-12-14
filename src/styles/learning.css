@@ -293,3 +293,15 @@
   flex-wrap: wrap;
   padding: 9px 12px;
 }
+.overview-scroll-hint { display: none; }
+.branch-stacked .overview-reasons-dense .overview-scroll-hint {
+  display: inline;
+  margin-inline-start: 10px;
+  font-size: 11px;
+  color: #c5dcef;
+}
+.branch-stacked .overview-reasons-dense ul {
+  max-height: min(30vh, 210px);
+  overflow-y: auto;
+  padding-inline-end: 8px;
+}
