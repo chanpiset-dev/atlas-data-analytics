@@ -16,7 +16,7 @@ export function startRouter(onRoute) {
     const [id, section] = location.hash.slice(1).split('/')
     current = byId.get(id)
     const page = id === 'map' && Object.hasOwn(themes, section) ? section : 'home'
-    onRoute(current, section, link, current ? null : page)
+    onRoute(current, section, link, current ? null : page, history.state?.overviewBranch)
     if (!current && pending) {
       const dest = pending
       pending = null
@@ -72,7 +72,15 @@ export function startRouter(onRoute) {
     if (!byId.has(a.hash.slice(1).split('/')[0])) return
     e.preventDefault()
     if (current) history.replaceState(history.state, '', a.hash)
-    else history.pushState({ atlas: true }, '', a.hash)
+    else {
+      const overviewBranch = a.dataset.overviewBranch
+      const overview = overviewBranch ? {
+        overviewBranch,
+        overviewConcept: a.hash.slice(1).split('/')[0],
+        overviewTop: document.querySelector('#world').scrollTop,
+      } : {}
+      history.pushState({ atlas: true, ...overview }, '', a.hash)
+    }
     route(a)
   })
   const id = location.hash.slice(1).split('/')[0]

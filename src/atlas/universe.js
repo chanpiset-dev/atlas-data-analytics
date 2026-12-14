@@ -2,6 +2,7 @@ import { lessons, byId } from '../core/registry.js'
 import { themes } from './layout.js'
 import { searchResults } from './search.js'
 import { orbit, spokes } from './constellation.js'
+import { isOverviewBranch, mountOverviewBranches, overviewBranchPanels, overviewBranchesEnabled } from './overview-branches.js'
 
 const fieldMarks = ['↗', 'μ', 'Σ', 'Q', 'P', 'ρ', 't']
 const colors = ['#72dcc8', '#bfadff', '#f5c887', '#81c5f2', '#9bdd9c', '#f4a3c3', '#9faeff']
@@ -25,10 +26,15 @@ function chart() {
   return `<div class="orbit-map home-orbit">
     <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">${spokes(points)}</svg>
     <div class="orbit-root"><b>データ分析</b></div>
-    ${fields.map(([id, t], i) => `<a class="orbit-node" data-map="${id}" href="#map/${id}"
-       style="--x:${points[id].x}%;--y:${points[id].y}%;--c:${colors[i % colors.length]}"
-       title="${t.title}"><span class="orbit-star" aria-hidden="true">${fieldMarks[i] ?? "✦"}</span>
-       <b>${t.label}</b><small>${t.ids.length} 概念</small></a>`).join('')}
+    ${fields.map(([id, t], i) => {
+      const style = `--x:${points[id].x}%;--y:${points[id].y}%;--c:${colors[i % colors.length]}`
+      const label = `<span class="orbit-star" aria-hidden="true">${fieldMarks[i] ?? '✦'}</span>
+        <b>${t.label}</b><small>${t.ids.length} 概念</small>`
+      return isOverviewBranch(id)
+        ? `<button type="button" class="orbit-node" data-branch-toggle="${id}" style="${style}"
+          aria-expanded="false" aria-controls="branch-${id}">${label}</button>`
+        : `<a class="orbit-node" data-map="${id}" href="#map/${id}" style="${style}" title="${t.title}">${label}</a>`
+    }).join('')}
   </div>`
 }
 
@@ -41,9 +47,16 @@ function directory() {
 
 export function createUniverse(root, search) {
   root.dataset.theme = 'home'
+  const diagram = overviewBranchesEnabled
+    ? `<div class="overview-workspace">${chart()}${overviewBranchPanels(fields, colors)}
+      <svg class="overview-connector" aria-hidden="true" hidden><path/></svg></div>`
+    : chart()
   root.innerHTML = `<div class="overview-title"><h1>全分野</h1><small>${fields.length} 分野　/　${lessons.length} 概念</small></div>
-    ${chart()}<div id="directory" hidden>${directory()}</div><div class="list" id="list" hidden></div>`
+    ${diagram}<div id="directory" hidden>${directory()}</div><div class="list" id="list" hidden></div>`
   const find = (q) => root.querySelector(q)
+  const workspace = find('.overview-workspace')
+  const branches = workspace ? mountOverviewBranches(workspace) : null
+  const diagramRoot = workspace || find('.home-orbit')
   const list = find('#list')
   const view = document.querySelector('#view')
   let index = false
@@ -52,7 +65,7 @@ export function createUniverse(root, search) {
     list.hidden = !term
     list.innerHTML = term ? searchResults(term) : ''
     find('.overview-title').hidden = !!term
-    find('.home-orbit').hidden = index || !!term
+    diagramRoot.hidden = index || !!term
     find('#directory').hidden = !index || !!term
     for (const b of view.children)
       b.setAttribute('aria-pressed', !term && (b.dataset.view === 'list') === index)
@@ -66,5 +79,11 @@ export function createUniverse(root, search) {
     input()
   }
   input()
-  return { root, query: '', input, select() {}, node: (id) => root.querySelector(`a[href="#${id}"]`) }
+  return {
+    root, query: '', input,
+    setBranch: branches?.setBranch,
+    select(id) { branches?.select(id) },
+    node: (id) => root.querySelector(`[data-branch-panel]:not([hidden]) a[href="#${id}"]`) ||
+      root.querySelector(`a[href="#${id}"]`),
+  }
 }

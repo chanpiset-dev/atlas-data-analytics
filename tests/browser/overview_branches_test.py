@@ -1,0 +1,124 @@
+"""Exercise the opt-in overview branches and existing Atlas routes."""
+import os
+import re
+from pathlib import Path
+
+from playwright.sync_api import expect, sync_playwright
+
+BASE = Path(__file__).resolve().parents[2].joinpath('public/index.html').as_uri()
+TRIAL = BASE + '?branches=1&intro=1'
+
+
+def press(locator, touch):
+    if touch:
+        locator.tap()
+    else:
+        locator.press('Enter')
+
+
+def check_overview(page, width):
+    touch = width < 500
+    page.goto(TRIAL)
+    orbit = page.locator('.home-orbit')
+    expect(orbit).to_be_visible()
+    expect(orbit.locator('.orbit-node')).to_have_count(7)
+    toggles = orbit.locator('button[data-branch-toggle]')
+    expect(toggles).to_have_count(2)
+    aggregation = orbit.locator('[data-branch-toggle=aggregation]')
+    forecasting = orbit.locator('[data-branch-toggle=forecast-validation]')
+    group = page.locator('#branch-aggregation')
+    time = page.locator('#branch-forecast-validation')
+    expect(group).to_be_hidden()
+    expect(time).to_be_hidden()
+    expect(page.locator('.overview-connector')).to_be_hidden()
+
+    press(aggregation, touch)
+    expect(aggregation).to_have_attribute('aria-expanded', 'true')
+    expect(group.get_by_role('link')).to_have_count(2)
+    expect(page.locator('.overview-connector path')).to_have_attribute('d', re.compile(r'^M'))
+    expect(page.locator('.overview-connector')).to_be_visible()
+    expect(orbit).to_be_visible()
+    assert page.url == TRIAL
+    press(aggregation, touch)
+    expect(aggregation).to_have_attribute('aria-expanded', 'false')
+    expect(group).to_be_hidden()
+    expect(page.locator('.overview-connector')).to_be_hidden()
+
+    press(aggregation, touch)
+    press(forecasting, touch)
+    expect(aggregation).to_have_attribute('aria-expanded', 'false')
+    expect(forecasting).to_have_attribute('aria-expanded', 'true')
+    expect(group).to_be_hidden()
+    expect(time).to_be_visible()
+    expect(time.get_by_role('link')).to_have_count(8)
+    assert page.locator('.overview-workspace').evaluate('e=>e.scrollWidth - e.clientWidth <= 2')
+    for link in time.get_by_role('link').all():
+        assert link.bounding_box()['height'] >= 44
+    assert page.locator('.overview-workspace').evaluate(
+        "(e)=>e.classList.contains('branch-stacked')"
+    ) == (width < 900)
+
+    lesson = time.get_by_role('link', name='時系列分割')
+    press(lesson, touch)
+    expect(page.locator('#title')).to_contain_text('時系列分割')
+    assert page.url.endswith('#chronological-split/definition')
+    expect(time).to_be_visible()
+    expect(lesson).to_have_attribute('aria-current', 'true')
+    page.locator('#close').click()
+    expect(page.locator('#panel')).to_be_hidden()
+    assert page.url == TRIAL
+    expect(lesson).to_be_focused()
+    expect(time).to_be_visible()
+
+    if touch:
+        last = time.get_by_role('link', name='区間スコア', exact=True)
+        last.scroll_into_view_if_needed()
+        world = page.locator('#world')
+        before = world.evaluate('node => node.scrollTop')
+        press(last, touch)
+        expect(page.locator('#title')).to_contain_text('区間スコア')
+        page.locator('#close').click()
+        expect(last).to_be_focused()
+        assert abs(world.evaluate('node => node.scrollTop') - before) <= 2
+
+    press(lesson, touch)
+    page.reload()
+    expect(time).to_be_visible()
+    expect(page.locator('#panel')).to_be_visible()
+    page.go_back()
+    expect(page.locator('#panel')).to_be_hidden()
+    expect(lesson).to_be_focused()
+    expect(time).to_be_visible()
+
+    close_branch = time.get_by_role('button', name='時系列と分布予測の評価の枝を閉じる')
+    press(close_branch, touch)
+    expect(forecasting).to_be_focused()
+    expect(time).to_be_hidden()
+
+    press(orbit.locator('[data-map=forecasting]'), touch)
+    expect(orbit).to_have_count(0)
+    assert page.url.endswith('#map/forecasting')
+    expect(page.locator('#sky a.node')).to_have_count(6)
+
+    page.goto(TRIAL + '#map/forecast-validation')
+    expect(orbit).to_have_count(0)
+    expect(page.locator('#sky a.node')).to_have_count(8)
+    page.goto(TRIAL + '#chronological-split/use')
+    expect(page.locator('#use')).to_be_visible()
+    expect(orbit).to_have_count(0)
+    page.goto(TRIAL + '#chronological-split/FV2')
+    expect(page.locator('#proof #prop-FV2')).to_be_visible()
+    expect(orbit).to_have_count(0)
+
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
+    for width in (320, 390, 1024, 1363):
+        page = browser.new_page(viewport={'width': width, 'height': 900}, has_touch=width < 500)
+        errors = []
+        page.on('pageerror', lambda error: errors.append(str(error)))
+        check_overview(page, width)
+        assert not errors, errors
+        print(f'{width}px: expand, collapse, switch, detail, close, reload, back and direct URLs', flush=True)
+        page.close()
+    browser.close()

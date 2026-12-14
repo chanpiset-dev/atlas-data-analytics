@@ -145,7 +145,7 @@ export function mountDrawer(map, lab) {
       $('#edit input:invalid')?.focus()
     }
   })
-  return function show(c, target, link, page) {
+  return function show(c, target, link, page, overviewBranch) {
     summary.pause()
     const fromSeries = descriptive()
     const returning = link?.id === 'backMap' ? back : null
@@ -180,16 +180,17 @@ export function mountDrawer(map, lab) {
     // A new lesson replaces the source DOM. Keep the displayed data, retire its old return path.
     trial = null
     if (c && !current) {
-      savedTop = world.scrollTop
-      opener =
-        document.activeElement === document.body ? link || map.node(c.id) : document.activeElement
+      savedTop = overviewBranch ? history.state?.overviewTop ?? world.scrollTop : world.scrollTop
+      opener = overviewBranch
+        ? link || map.node(history.state?.overviewConcept || c.id)
+        : document.activeElement === document.body ? link || map.node(c.id) : document.activeElement
     }
     const closing = !!current && !c
     current = c
     document.body.classList.toggle('open', !!c)
     panel.hidden = !c
     layout()
-    map.select(c?.id, page, closing)
+    map.select(c?.id, page, closing, overviewBranch)
     if (!c) {
       if (!closing) return
       world.scrollTop = savedTop

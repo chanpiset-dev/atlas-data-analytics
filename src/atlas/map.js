@@ -1,5 +1,6 @@
 import { fieldOrbit, spokes } from './constellation.js'
 import { createUniverse } from './universe.js'
+import { isOverviewBranch } from './overview-branches.js'
 import { searchResults } from './search.js'
 import { lessons, relations, themeOf } from '../core/registry.js'
 import { mountLegend } from './legend.js'
@@ -176,7 +177,8 @@ export function mountMap() {
   }
   const [first, section] = location.hash.slice(1).split('/')
   switchTo(
-    first === 'map' && Object.hasOwn(themes, section)
+    isOverviewBranch(history.state?.overviewBranch) ? 'home'
+    : first === 'map' && Object.hasOwn(themes, section)
       ? section
       : lessons.some((c) => c.id === first)
         ? themeOf(first)
@@ -184,14 +186,16 @@ export function mountMap() {
   )
   return {
     node: (id) => pages.get(active).node(id),
-    select(id, page, closing) {
-      const next = id ? themeOf(id) : page
+    select(id, page, closing, overviewBranch) {
+      const inBranch = id && isOverviewBranch(overviewBranch)
+      const next = inBranch ? 'home' : id ? themeOf(id) : page
       const changed = active !== next
       if (changed) {
         if (closing || id) pages.get(active).select()
         switchTo(next)
       }
       const layer = pages.get(active)
+      if (next === 'home') layer.setBranch?.(inBranch ? overviewBranch : history.state?.overviewField)
       if (id || (!changed && closing)) layer.select(id)
       if (changed && !closing && !id) {
         const target = next === 'home' ? layer.last : $('#field')
