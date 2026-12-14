@@ -16,16 +16,19 @@ export function meanSizeField(s) {
     min="1" max="${maxSize}" step="1" data-field="size" value="${s.size}"></label>`
 }
 
-export function meanFields(s, input, select, includeSize = true) {
+export function meanPlayback() {
+  return `<div class="playback"><button type="button" data-play>再生</button>
+    <button type="button" data-pause disabled>一時停止</button><button type="button" data-restart>最初に戻す</button></div>`
+}
+
+export function meanFields(s, input, select, includePlaybackControls = true) {
   const custom = s.distribution === 'custom'
   return select('母集団分布', 'distribution', s.distribution, modelNames) +
     (custom ? `<details><summary>離散分布の値と重みを編集</summary>
       <div class="series-fields">${s.values.map((v, i) => input('値 ' + (i + 1), 'values', v, -10, 10, i)).join('')}</div>
       <div class="series-fields">${s.weights.map((v, i) => input('重み ' + (i + 1), 'weights', v, 0, 20, i)).join('')}</div>
     </details>` : '') +
-    (includeSize ? meanSizeField(s) : '') +
-    `<div class="playback"><button type="button" data-play>再生</button>
-      <button type="button" data-pause disabled>一時停止</button><button type="button" data-restart>最初に戻す</button></div>`
+    (includePlaybackControls ? meanSizeField(s) + meanPlayback() : '')
 }
 
 function parentPlot(kind, model) {

@@ -3,11 +3,11 @@ import { examples, labels } from '../experiments/scenarios.js'
 import { weightedAverage } from '../mathematics/descriptive-expansion.js'
 import { metrics } from '../mathematics/metrics.js'
 import { meanComparison } from './mean-lab.js'
-import { eq, prose, tex, title } from './formula.js'
+import { eq, prose, sub, tex, title } from './formula.js'
+import { cltApplication } from '../../content/concepts/sampling/central-limit-theorem/index.js'
 
 const previews = {
   'central-limit-theorem': {
-    application: '標本から全体の平均を見積もるとき、推定の精度を伝える区間に正規近似を使えるか判断するために用います。',
     summary: '同じ母集団から独立に標本を取り直し、毎回の平均を並べます。1回に取る数を増やすと、条件のもとで標準化した平均の分布は標準正規分布に近づきます。',
     hint: '実験で標本サイズを動かし、母集団を同じに保ったまま、平均の分布が金色の曲線にどう近づくか見ます。',
     figure: meanComparison,
@@ -55,6 +55,11 @@ export function hasIntroPreview(id) {
 }
 
 export function introApplication(id) {
+  if (id === 'central-limit-theorem') {
+    const { heading, introduction, exampleHeading, example, decision, limit } = cltApplication
+    return title(heading) + prose(introduction) + sub(exampleHeading) +
+      prose(example) + prose(decision) + prose(limit)
+  }
   return prose(previews[id].application)
 }
 
@@ -76,10 +81,11 @@ export function introComparison(id) {
 
 const workedExamples = {
   'central-limit-theorem': [
-    '標本平均が43分以下になる確率を見積もる',
-    '同じ条件で独立に選んだ64件の処理時間を考えます。1件の平均は40分、標準偏差は12分とします。',
+    '倉庫の処理時間を監視する',
+    '倉庫では、受付から梱包完了までの平均時間が普段より長くなったら、作業の滞りを調べます。普段の平均は40分、1件ごとの標準偏差は12分とします。ある日、同じ運用条件で無作為に抽出した64件の平均が43分でした。個々の時間は独立とみなし、普段どおりでも、平均がここまで長くなる割合を見積もります。',
     tex`\frac{12}{\sqrt{64}}=1.5,\qquad \frac{43-40}{1.5}=2`,
-    tex`平均の標準誤差は1.5分なので、43分は中心より標準誤差2つ分上です。正規近似が妥当なら、標準正規分布で2以下となる確率 @\Phi(2)\approx97.7\%@ で見積もれます。有限の標本サイズでの近似値です。`,
+    tex`64件の平均の標準誤差は1.5分です。43分は普段の平均より標準誤差2つ分上です。正規近似が妥当なら、平均が43分以上になる確率は @1-\Phi(2)\approx2.3\%@ です。ここで @\Phi(2)@ は標準正規分布で2以下となる確率です。`,
+    tex`同じ3分の差でも、16件で調べる場合は標準誤差が3分なので、差は標準誤差1つ分です。正規近似が妥当なら、上回る確率は約16%です。16件で近似が十分かは、処理時間の分布に依存します。`,
   ],
   'weighted-mean': [
     '2グループの平均納期をまとめる',
@@ -96,6 +102,6 @@ const workedExamples = {
 }
 
 export function introWorked(id) {
-  const [heading, given, calculation, result] = workedExamples[id]
-  return title(heading) + prose(given) + eq(calculation) + prose(result)
+  const [heading, given, calculation, ...explanation] = workedExamples[id]
+  return title(heading) + prose(given) + eq(calculation) + explanation.map(prose).join('')
 }

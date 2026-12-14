@@ -17,7 +17,7 @@ import { forecastValidationExamples } from '../experiments/forecast-validation.j
 import { forecastValidationFields, forecastValidationLabs } from './forecast-validation.js'
 import { eq, prose, sub } from './formula.js'
 import { hasIntroPreview } from './intro-prototype.js'
-import { meanFields, meanResult, meanSizeField } from './mean-lab.js'
+import { meanFields, meanPlayback, meanResult, meanSizeField } from './mean-lab.js'
 
 const products = ['A', 'A', 'B', 'B']
 const weeks = ['第1週', '第2週', '第1週', '第2週']
@@ -329,7 +329,7 @@ export function mountSummary() {
     const result = '<div class="summary-result"></div>'
     const guideWeight = tab === 'lab' && id === 'weighted-mean' && hasIntroPreview(id)
     const body = compactMean()
-      ? meanSizeField(state) + result + meanFields(state, input, select, false)
+      ? meanSizeField(state) + meanPlayback() + result + meanFields(state, input, select, false)
       : presets + fields(state, id, guideWeight) + result
     const workedLabel = hasIntroPreview(id) ? '別の具体例で計算する →' : '今の値で計算する →'
     root.innerHTML = `<div class="box summary-lab">

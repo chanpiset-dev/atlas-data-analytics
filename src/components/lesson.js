@@ -65,6 +65,7 @@ export function definition(k) {
   )
 }
 export function practice(k) {
+  if (k === 'central-limit-theorem' && hasIntroPreview(k)) return introApplication(k)
   const { goal, example, reading, limit, preset, comparison } = byId.get(k).application
   const opening = hasIntroPreview(k) ? introApplication(k) : ''
   const [comparisonPoint, decision] = applicationDecisions[k]

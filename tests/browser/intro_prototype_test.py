@@ -12,12 +12,12 @@ CASES = {
 }
 
 WORKED_RESULT = {
-    'central-limit-theorem': '97.7',
+    'central-limit-theorem': '2.3',
     'weighted-mean': '5.5日',
     'mae': 'MAEは3個',
 }
 APPLICATION = {
-    'central-limit-theorem': '推定の精度を伝える区間',
+    'central-limit-theorem': '判断に必要な精度から調査件数',
     'weighted-mean': '何を同じ重さで数えるか',
     'mae': 'どの方法を使うか判断',
 }
@@ -33,12 +33,26 @@ def check_experiment(page, key):
         expect(slider).to_be_in_viewport(ratio=1)
         expect(graph).to_be_in_viewport(ratio=1)
         control = slider.bounding_box()
-        assert 0 < graph.bounding_box()['y'] - control['y'] - control['height'] < 160
+        play = page.get_by_role('button', name='再生', exact=True)
+        pause = page.get_by_role('button', name='一時停止', exact=True)
+        reset = page.get_by_role('button', name='最初に戻す', exact=True)
+        for button in (play, pause, reset):
+            expect(button).to_be_in_viewport(ratio=1)
+            assert control['y'] < button.bounding_box()['y'] < graph.bounding_box()['y']
         bar = graph.locator('rect.density-bar').nth(9)
         old_height = bar.get_attribute('height')
         slider.fill('64')
         expect(page.locator('.sample-slider output')).to_have_text('64')
         assert bar.get_attribute('height') != old_height
+        play.click()
+        page.wait_for_function("Number(document.querySelector('.sample-slider input').value) > 64")
+        pause.click()
+        paused_at = slider.input_value()
+        page.wait_for_timeout(300)
+        expect(slider).to_have_value(paused_at)
+        reset.click()
+        expect(slider).to_have_value('1')
+        expect(pause).to_be_disabled()
     elif key == 'weighted-mean':
         weight = page.get_by_role('spinbutton', name='重みC', exact=True)
         expect(weight).to_be_in_viewport(ratio=1)
@@ -101,6 +115,10 @@ with sync_playwright() as p:
             application.tap() if width < 500 else application.click()
             expect(page.locator('#use')).to_be_visible()
             expect(page.locator('#use > p').first).to_contain_text(APPLICATION[key])
+            if key == 'central-limit-theorem':
+                expect(page.locator('#use h3')).to_have_text('調査に必要な件数を決める')
+                expect(page.locator('#use')).to_contain_text('0.2〜2.6分')
+                expect(page.locator('#use')).to_contain_text('1分をまたぐ')
             expect(page.locator('#tabs [data-tab=use]')).to_be_focused()
             page.reload()
             expect(page.locator('#use')).to_be_visible()
@@ -113,6 +131,8 @@ with sync_playwright() as p:
             check_experiment(page, key)
             tabs.nth(2).click()
             expect(page.locator('#worked')).to_contain_text(WORKED_RESULT[key])
+            if key == 'central-limit-theorem':
+                expect(page.locator('#worked h3')).to_have_text('倉庫の処理時間を監視する')
             expect(page.locator('#series')).to_be_hidden()
             expect(page.locator('#experiment')).to_be_hidden()
             expect(page.locator('#worked :is(input, select, .learning-figure)')).to_have_count(0)
