@@ -97,6 +97,28 @@ def check_overview(page, width):
         "(e)=>e.classList.contains('branch-stacked')"
     ) == (width < 900)
 
+    if touch:
+        for concept, partners, summaries in [
+            ('mase', ['naive-forecast', 'rolling-origin'], [
+                '学習期間で測ったナイーブ予測のずれの大きさの平均',
+                'それぞれの起点までに得られたデータで計算する',
+            ]),
+            ('quantile-forecast', ['pinball-loss', 'interval-coverage'], [
+                '上下の分位予測で作った区間に、実績が入った割合を見る。',
+            ]),
+        ]:
+            press(time.locator(f'a[href="#{concept}"]'), touch)
+            for summary in summaries:
+                expect(reasons).to_contain_text(summary)
+            expect(page.locator('#panel')).to_be_hidden()
+            expect(reasons.get_by_role('link')).to_be_in_viewport(ratio=1)
+            card_top = reasons.bounding_box()['y']
+            for star in [concept, *partners]:
+                label = time.locator(f'a[href="#{star}"] b')
+                expect(label).to_be_in_viewport(ratio=1)
+                rect = label.bounding_box()
+                assert rect['y'] + rect['height'] <= card_top, (width, concept, star)
+
     lesson = time.get_by_role('link', name='時系列分割')
     press(lesson, touch)
     expect(reasons.locator('li')).to_have_count(2)
@@ -172,7 +194,7 @@ def check_overview(page, width):
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
     for width in (320, 390, 1024, 1363):
-        page = browser.new_page(viewport={'width': width, 'height': 700 if width == 320 else 900}, has_touch=width < 500)
+        page = browser.new_page(viewport={'width': width, 'height': {320: 700, 390: 844}.get(width, 900)}, has_touch=width < 500)
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
         check_overview(page, width)

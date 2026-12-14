@@ -42,6 +42,7 @@ export function mountOverviewBranches(workspace) {
   const buttons = nodes.filter(node => node.matches('[data-branch-toggle]'))
   const reasons = workspace.querySelector('.overview-reasons')
   const detail = reasons.querySelector('.overview-detail-link')
+  const world = workspace.closest('#world')
   let expanded = null, picked = null, previousLayout
 
   function highlightPaths() {
@@ -52,11 +53,25 @@ export function mountOverviewBranches(workspace) {
     }
   }
 
-  function choose(id) {
+  function revealStars(selected, related) {
+    const top = world.getBoundingClientRect().top + 8
+    const bottom = reasons.getBoundingClientRect().top - 8
+    const bounds = [selected, ...related].map(star => star.getBoundingClientRect())
+    const first = Math.min(...bounds.map(rect => rect.top))
+    const last = Math.max(...bounds.map(rect => rect.bottom))
+    if (last - first > bottom - top) {
+      selected.scrollIntoView({ block: 'center' })
+      return
+    }
+    world.scrollTop += Math.max(last - bottom, Math.min(0, first - top))
+  }
+
+  function choose(id, reveal = false) {
     if (id === picked) return
     picked = id
     const panel = expanded && workspace.querySelector(`#branch-${expanded}`)
-    const selected = panel && [...panel.querySelectorAll('.overview-child')].find(star => star.hash === '#' + id)
+    const stars = new Map(panel ? [...panel.querySelectorAll('.overview-child')].map(star => [star.hash.slice(1), star]) : [])
+    const selected = stars.get(id)
     for (const star of workspace.querySelectorAll('.overview-child')) {
       star.toggleAttribute('data-selected', star === selected)
       if (star === selected) star.setAttribute('aria-describedby', 'overview-relation-reasons')
@@ -66,9 +81,8 @@ export function mountOverviewBranches(workspace) {
     highlightPaths()
     if (!selected) return
 
-    const neighbors = new Set([...panel.querySelectorAll('.overview-child')].map(star => star.hash.slice(1)))
     const explanations = relations.filter(({ from, to }) =>
-      (from === id && neighbors.has(to)) || (to === id && neighbors.has(from))
+      (from === id && stars.has(to)) || (to === id && stars.has(from))
     )
     reasons.querySelector('strong').textContent = byId.get(id).key
     reasons.querySelector('ul').replaceChildren(...explanations.map(({ from, to, summary }) => {
@@ -81,6 +95,9 @@ export function mountOverviewBranches(workspace) {
     detail.href = '#' + id
     detail.dataset.overviewBranch = expanded
     detail.setAttribute('aria-label', `${byId.get(id).key}の詳細を開く`)
+    if (reveal) {
+      revealStars(selected, explanations.map(({ from, to }) => stars.get(from === id ? to : from)))
+    }
   }
 
   function arrangeOrbit(stacked, left) {
@@ -188,11 +205,8 @@ export function mountOverviewBranches(workspace) {
       const id = star.hash.slice(1)
       if (id !== picked) {
         event.preventDefault()
-        choose(id)
+        choose(id, true)
         history.replaceState({ ...history.state, overviewSelection: id }, '')
-        if (star.getBoundingClientRect().bottom > reasons.getBoundingClientRect().top - 8) {
-          star.scrollIntoView({ block: 'center' })
-        }
       }
     }
     const toggle = event.target.closest('[data-branch-toggle]')
