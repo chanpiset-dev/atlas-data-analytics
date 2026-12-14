@@ -42,7 +42,7 @@ def check_overview(page, width):
     expect(orbit).to_be_visible()
     expect(orbit.locator('.orbit-node')).to_have_count(7)
     toggles = orbit.locator('button[data-branch-toggle]')
-    expect(toggles).to_have_count(2)
+    expect(toggles).to_have_count(5)
     aggregation = orbit.locator('[data-branch-toggle=aggregation]')
     forecasting = orbit.locator('[data-branch-toggle=forecast-validation]')
     group = page.locator('#branch-aggregation')
@@ -191,6 +191,79 @@ def check_overview(page, width):
     expect(orbit).to_have_count(0)
 
 
+EXPANDED_FIELDS = {
+    'descriptive': [
+        ('mean', 'median'), ('mean', 'variance'), ('median', 'variance'),
+    ],
+    'distribution': [
+        ('empirical-distribution', 'quantile'), ('quantile', 'iqr'),
+        ('iqr', 'standard-deviation'), ('standard-deviation', 'standard-score'),
+    ],
+    'probability': [
+        ('event-probability', 'conditional-probability'), ('conditional-probability', 'event-independence'),
+        ('conditional-probability', 'bayes-theorem'), ('event-probability', 'random-variable'),
+        ('random-variable', 'discrete-distribution'), ('discrete-distribution', 'expectation'),
+        ('expectation', 'distribution-variance'),
+    ],
+}
+
+
+def check_expanded_fields(page, width):
+    touch = width == 320
+    page.goto(TRIAL)
+    reasons = page.locator('.overview-reasons')
+    for field, edges in EXPANDED_FIELDS.items():
+        toggle = page.locator(f'[data-branch-toggle="{field}"]')
+        branch = page.locator(f'#branch-{field}')
+        press(toggle, touch)
+        expect(toggle).to_have_attribute('aria-expanded', 'true')
+        expect(page.locator('.overview-branch:visible')).to_have_count(1)
+        expect(reasons).to_be_hidden()
+        names = dict(branch.locator('.overview-child').evaluate_all(
+            "(stars) => stars.map(star => [star.hash.slice(1), star.querySelector('b').textContent])"
+        ))
+        check_star_links(page, branch, len({end for edge in edges for end in edge}), set(edges))
+        previous = {}
+        for concept, name in names.items():
+            star = branch.locator(f'.overview-child[href="#{concept}"]')
+            # Bottom stars can be behind the open explanation until the diagram scrolls.
+            star.evaluate("(node) => node.scrollIntoView({block:'center'})")
+            press(star, touch)
+            expect(reasons.locator('strong')).to_have_text(name)
+            expect(reasons).to_be_in_viewport(ratio=1)
+            expect(page.locator('#panel')).to_be_hidden()
+            partners = [b if a == concept else a for a, b in edges if concept in (a, b)]
+            actual = reasons.locator('li').evaluate_all(
+                "(items) => items.map(li => [li.querySelector('b').textContent, li.lastChild.textContent.trim()])"
+            )
+            assert {label for label, _ in actual} == {names[p] for p in partners}, (field, concept, actual)
+            for label, text in actual:
+                assert text.endswith('。') and text.count('。') == 1
+                key = frozenset([name, label])
+                assert previous.setdefault(key, text) == text
+            expect(page.locator('.overview-relation.is-related')).to_have_count(len(partners))
+            for endpoint in [concept, *partners]:
+                label = branch.locator(f'.overview-child[href="#{endpoint}"] b')
+                expect(label).to_be_in_viewport(ratio=1)
+                box = label.bounding_box()
+                assert box['y'] + box['height'] <= reasons.bounding_box()['y'], (field, concept, endpoint)
+            assert page.url == TRIAL
+        assert len(previous) == len(edges)
+        detail = reasons.get_by_role('link')
+        press(detail, touch)
+        expect(page.locator('#panel')).to_be_visible()
+        page.locator('#close').click()
+        expect(page.locator('#panel')).to_be_hidden()
+        expect(reasons).to_be_visible()
+        expect(detail).to_be_focused()
+        print(f'{width}px {field}: {len(names)} stars, {2 * len(edges)} directions, labels and return', flush=True)
+
+    page.goto(BASE + '#map/probability')
+    expect(page.locator('#sky .node')).to_have_count(8)
+    page.goto(TRIAL + '#conditional-probability/PC2')
+    expect(page.locator('#proof #prop-PC2')).to_be_visible()
+
+
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
     for width in (320, 390, 1024, 1363):
@@ -198,6 +271,8 @@ with sync_playwright() as p:
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
         check_overview(page, width)
+        if width in (320, 1363):
+            check_expanded_fields(page, width)
         assert not errors, errors
         print(f'{width}px: expand, collapse, switch, detail, close, reload, back and direct URLs', flush=True)
         page.close()

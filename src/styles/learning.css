@@ -170,8 +170,7 @@
   height: clamp(435px, 70vh, 740px);
 }
 .overview-workspace:not(.branch-stacked) > .overview-branch { grid-area: fan; }
-.branch-stacked .overview-branch { height: 405px; }
-.branch-stacked #branch-aggregation { height: 175px; }
+.branch-stacked .overview-branch { height: var(--branch-height); }
 .overview-child {
   position: absolute;
   left: var(--x);
@@ -222,7 +221,7 @@
   color: var(--branch-color);
   font-size: 13px;
 }
-.overview-workspace:not(.branch-stacked) #branch-forecast-validation .overview-branch-close { right: auto; left: 4px; }
+.overview-workspace.branch-left .overview-branch-close { right: auto; left: 4px; }
 
 .overview-line-legend {
   position: absolute;
@@ -241,7 +240,7 @@
   border-block-start: 2px solid var(--branch-color);
 }
 .overview-line-legend > span:nth-child(2)::before { border-block-start: 2px dashed #c5dcef; }
-.overview-workspace:not(.branch-stacked) #branch-forecast-validation .overview-line-legend { left: auto; right: 8px; }
+.overview-workspace.branch-left .overview-line-legend { left: auto; right: 8px; }
 
 .overview-connector.has-selection path { opacity: .17; }
 .overview-connector.has-selection .overview-membership.is-related { opacity: .65; }

@@ -2,25 +2,38 @@ import { byId, relations } from '../core/registry.js'
 import { orbit, spokes } from './constellation.js'
 import { layout } from './layout.js'
 
-const pilot = new Set(['aggregation', 'forecast-validation'])
+// Neighboring slots keep the shortest relationship lines readable in each field.
+const branchLayouts = {
+  aggregation: { height: 175, mobile: [[28, 19], [72, 19]], desktop: [[64, 26], [64, 58]] },
+  descriptive: { height: 238, mobile: [[26, 14], [74, 14], [50, 56]], desktop: [[30, 15], [77, 38], [34, 67]] },
+  distribution: {
+    height: 325,
+    mobile: [[26, 11], [74, 11], [74, 38], [26, 38], [26, 68]],
+    desktop: [[28, 13], [74, 17], [78, 46], [29, 45], [35, 77]],
+  },
+  probability: {
+    height: 405,
+    left: true,
+    mobile: [[26, 30], [26, 9], [74, 9], [74, 30], [26, 52], [74, 52], [74, 74], [26, 74]],
+    desktop: [[25, 30], [35, 12], [77, 10], [79, 32], [29, 53], [74, 56], [78, 82], [34, 80]],
+  },
+  'forecast-validation': {
+    height: 405,
+    left: true,
+    mobile: [[26, 9], [74, 9], [74, 29], [26, 29], [26, 53], [74, 53], [26, 73], [74, 73]],
+    desktop: [[25, 9], [66, 16], [75, 37], [28, 32], [25, 59], [72, 57], [29, 82], [73, 81]],
+  },
+}
 export const overviewBranchesEnabled = new URLSearchParams(globalThis.location?.search).get('branches') === '1'
 
 export function isOverviewBranch(id) {
-  return overviewBranchesEnabled && pilot.has(id)
-}
-
-// Keep the time-based evaluation and distribution evaluation concepts in adjacent groups.
-function branchPositions(count, stacked, left) {
-  if (count === 2) return stacked ? [[28, 19], [72, 19]] : [[64, 26], [64, 58]]
-  if (stacked) return [[26, 9], [74, 9], [74, 29], [26, 29], [26, 53], [74, 53], [26, 73], [74, 73]]
-  const fan = [[25, 9], [66, 16], [75, 37], [28, 32], [25, 59], [72, 57], [29, 82], [73, 81]]
-  return left ? fan.map(([x, y]) => [100 - x, y]) : fan
+  return overviewBranchesEnabled && Object.hasOwn(branchLayouts, id)
 }
 
 export function overviewBranchPanels(fields, colors) {
   return fields.map(([id, field], i) => isOverviewBranch(id) ? `
     <section id="branch-${id}" class="overview-branch" data-branch-panel="${id}"
-      aria-label="${field.label}の概念" style="--branch-color:${colors[i % colors.length]}" hidden>
+      aria-label="${field.label}の概念" style="--branch-color:${colors[i % colors.length]};--branch-height:${branchLayouts[id].height}px" hidden>
       ${field.ids.map(concept => `<a href="#${concept}" class="overview-child" data-overview-branch="${id}" style="--concept-color:${layout[concept].color}">
         <span class="overview-child-star" aria-hidden="true">
           <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="${layout[concept].path}"/></svg>
@@ -124,10 +137,10 @@ export function mountOverviewBranches(workspace) {
     if (!expanded || !box.width || !box.height) return
     const parent = workspace.querySelector(`[data-branch-toggle="${expanded}"] .orbit-star`).getBoundingClientRect()
     const children = [...workspace.querySelectorAll(`#branch-${expanded} .overview-child`)]
-    const positions = branchPositions(children.length, stacked, left)
+    const positions = branchLayouts[expanded][stacked ? 'mobile' : 'desktop']
     for (const [i, link] of children.entries()) {
       const [x, y] = positions[i]
-      link.style.setProperty('--x', x + '%')
+      link.style.setProperty('--x', (left ? 100 - x : x) + '%')
       link.style.setProperty('--y', y + '%')
     }
 
@@ -170,7 +183,7 @@ export function mountOverviewBranches(workspace) {
 
   function updateLayout() {
     const stacked = workspace.clientWidth < 840
-    const left = !stacked && expanded === 'forecast-validation'
+    const left = !stacked && branchLayouts[expanded]?.left === true
     workspace.classList.toggle('branch-stacked', stacked)
     workspace.classList.toggle('branch-left', left)
     arrangeOrbit(stacked, left)

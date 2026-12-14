@@ -6,7 +6,7 @@ export const descriptiveRelations = [
     forward: '順位で中心を測る',
     reverse: '合計から中心を測る',
     question: '最大値を増やすと、どちらが動く？',
-    summary: '3件以上で最大の1件だけを増やすと、平均は増え、中央値は変わらない。',
+    summary: '3件以上のデータで最大値を一つだけ大きくすると、合計を使う算術平均は上がる一方、中央の順位で決まる中央値は変わらない。',
     href: 'median/D1',
   },
   {
@@ -16,7 +16,7 @@ export const descriptiveRelations = [
     forward: '平均との差を二乗する',
     reverse: '偏差の基準を確認する',
     question: '平均との差をそのまま足すと？',
-    summary: '平均との差の合計は0。差を二乗して平均すれば、散らばりを測れる。',
+    summary: '分散は、各データが算術平均からどれだけ離れているかを、平均との差の二乗の平均で表す。',
     href: 'variance/definition',
   },
   {
@@ -26,7 +26,7 @@ export const descriptiveRelations = [
     forward: '中心の外側を見る',
     reverse: '順位の中心を見る',
     question: '中央値が同じなら、散らばりも同じ？',
-    summary: '10、10、10と0、10、20の中央値はともに10。分散が0なのは前者だけ。',
+    summary: '中央値が同じデータでも値の散らばりは違いうるので、分散でその違いを比べられる。',
     href: 'variance/V1',
   },
 ]
