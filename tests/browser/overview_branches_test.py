@@ -62,7 +62,7 @@ def check_overview(page, width):
     expect(reasons).to_be_hidden()
     weighted = group.get_by_role('link', name='加重平均', exact=True)
     press(weighted, touch)
-    expect(reasons).to_contain_text('店舗単位と販売1個単位では平均単価が異なる。')
+    expect(reasons).to_contain_text('各店舗を販売個数で重み付けする。')
     expect(page.locator('.overview-relation.is-related')).to_have_count(1)
     expect(page.locator('.overview-membership.is-related')).to_have_attribute('data-to', 'weighted-mean')
     expect(page.locator('#panel')).to_be_hidden()
@@ -122,7 +122,7 @@ def check_overview(page, width):
     lesson = time.get_by_role('link', name='時系列分割')
     press(lesson, touch)
     expect(reasons.locator('li')).to_have_count(2)
-    expect(reasons).to_contain_text('起点を動かし、各起点から同じ期間先を評価する。')
+    expect(reasons).to_contain_text('時系列分割の境目をずらして分割を繰り返し')
     expect(lesson).to_have_attribute('data-selected', '')
     assert lesson.bounding_box()['y'] + lesson.bounding_box()['height'] <= reasons.bounding_box()['y']
     related = page.locator('.overview-relation.is-related')
@@ -145,7 +145,7 @@ def check_overview(page, width):
     if touch:
         last = time.get_by_role('link', name='区間スコア', exact=True)
         press(last, touch)
-        expect(reasons).to_contain_text('区間スコアは幅と区間外への罰則の両方を加える。')
+        expect(reasons).to_contain_text('区間スコアで区間の幅や実績の外れ具合を比べられる。')
         last.scroll_into_view_if_needed()
         world = page.locator('#world')
         before = world.evaluate('node => node.scrollTop')
