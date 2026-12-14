@@ -1,6 +1,6 @@
 import { fmt } from '../core/format.js'
 import { population, simulateMeans, repetitions, maxSize } from '../mathematics/mean-simulation.js'
-import { block, dot, line, plot, trace } from '../visualizations/learning.js'
+import { block, dot, line, plot, plotLegend, trace } from '../visualizations/learning.js'
 
 const normal = (z) => Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI)
 const modelNames = {
@@ -48,25 +48,34 @@ function binIndex(z) {
   return z >= -4 && z < 4 ? Math.min(24, Math.floor((z + 4) / 0.32)) : -1
 }
 
+const meanLegend = [['density-bar', '標本平均のヒストグラム'], ['reference', '標準正規分布の密度']]
+
+function meanHistogram(density, { title, ymax, note, legend }) {
+  return plot({
+    xRange: [-4, 4], yRange: [0, ymax], xTicks: [-4, -2, 0, 2, 4],
+    yTicks: [0, ymax / 2, ymax], xLabel: '標準化した標本平均', yLabel: '確率密度',
+    title, note, legend,
+  }, (x, y) => density.map((d, i) =>
+    block(x(-4 + i * 0.32), y(d), x(0.32) - x(0) - 0.5, y(0) - y(d), 'density-bar')).join('') +
+    trace(Array.from({ length: 81 }, (_, i) => [x(-4 + i / 10), y(normal(-4 + i / 10))]), 'reference'))
+}
+
 export function meanComparison() {
   const sizes = [1, 64]
   const means = simulateMeans(population('exponential'), repetitions, sizes.at(-1))
-  const densities = sizes.map((n) => {
+  const charts = sizes.map((n) => {
     const bins = Array(25).fill(0)
     for (const z of means[n - 1]) {
       const i = binIndex(z)
       if (i >= 0) bins[i]++
     }
-    return bins.map((count, i) => [-4 + (i + 0.5) * 0.32, count / (repetitions * 0.32)])
+    const density = bins.map(count => count / (repetitions * 0.32))
+    return meanHistogram(density, { title: '1回に' + n + '個取る', ymax: 1 })
   })
-  return plot({
-    xRange: [-4, 4], yRange: [0, 1], xTicks: [-4, -2, 0, 2, 4], yTicks: [0, 0.5, 1],
-    xLabel: '標準化した標本平均', yLabel: '密度',
-    title: '同じ母集団から1個ずつ取る場合と、64個ずつ取る場合',
-    note: '紫の破線は1個、緑の実線は64個、金色は標準正規分布。指数分布から抽出を繰り返し、毎回の平均を標準化して比べています。',
-  }, (x, y) => densities.map((points, i) =>
-    trace(points.map(([z, d]) => [x(z), y(d)]), i ? 'actual' : 'entry-small-sample')).join('') +
-    trace(Array.from({ length: 81 }, (_, i) => [x(-4 + i / 10), y(normal(-4 + i / 10))]), 'reference'))
+  return `<div class="entry-mean-comparison">
+    <p>同じ指数分布から標本を繰り返し取り、毎回の平均を標準化します。</p>
+    ${plotLegend(meanLegend)}<div class="clt-plots">${charts.join('')}</div>
+  </div>`
 }
 
 export function meanResult(s, compact = false) {
@@ -93,16 +102,12 @@ export function meanResult(s, compact = false) {
   const pct = fmt(100 * central / repetitions) + '%'
   const density = bins.map((n) => n / (repetitions * 0.32))
   const ymax = Math.max(1, Math.ceil(Math.max(...density) * 2) / 2)
-  const histogram = plot({
-    xRange: [-4, 4], yRange: [0, ymax], xTicks: [-4, -2, 0, 2, 4],
-    yTicks: [0, ymax / 2, ymax], xLabel: '標準化した標本平均 Z', yLabel: '密度',
+  const histogram = meanHistogram(density, {
     title: '標本を取り直して得た平均の分布',
-    note: compact
-      ? '水色の棒は、抽出を4,096回繰り返して得た標準化済みの平均。金色は標準正規分布の密度。'
-      : '水色はシミュレーション（4,096標本）。金色は標準正規分布の密度。横軸を固定し、縦軸は棒の高さに合わせる。',
-  }, (x, y) => density.map((d, i) =>
-    block(x(-4 + i * 0.32), y(d), x(0.32) - x(0) - 0.5, y(0) - y(d), 'density-bar')).join('') +
-    trace(Array.from({ length: 81 }, (_, i) => [x(-4 + i / 10), y(normal(-4 + i / 10))]), 'reference'))
+    ymax,
+    note: compact ? '' : '抽出を4,096回反復。横軸を固定し、縦軸は棒の高さに合わせます。',
+    legend: meanLegend,
+  })
   return {
     value: pct, caption, rows: [['分布', '区間内の割合'], ['シミュレーション', pct], ['標準正規分布', '約68.27%']],
     steps: [

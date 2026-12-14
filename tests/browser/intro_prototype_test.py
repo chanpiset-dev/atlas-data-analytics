@@ -22,6 +22,9 @@ def check_experiment(page, key):
     if key == 'central-limit-theorem':
         slider = page.get_by_role('slider', name='標本サイズ')
         graph = page.locator('.entry-mean-plot svg')
+        legend = page.locator('.entry-mean-plot .plot-legend')
+        expect(legend).to_contain_text('標準正規分布の密度')
+        assert legend.bounding_box()['y'] < graph.bounding_box()['y']
         expect(slider).to_be_in_viewport(ratio=1)
         expect(graph).to_be_in_viewport(ratio=1)
         control = slider.bounding_box()
@@ -68,10 +71,20 @@ with sync_playwright() as p:
             expect(tabs.nth(1)).to_have_attribute('data-tab', 'lab')
             assert tabs.nth(0).bounding_box()['x'] < tabs.nth(1).bounding_box()['x']
             expect(page.locator('#lab')).to_be_hidden()
-            expect(intro.get_by_role('figure')).to_be_visible()
+            comparison = page.locator('.entry-comparison')
+            expect(comparison).not_to_have_attribute('open', '')
+            expect(comparison.get_by_role('figure').first).to_be_hidden()
+            comparison.locator('summary').click()
+            expect(comparison.get_by_role('figure').first).to_be_visible()
+            if key == 'central-limit-theorem':
+                expect(comparison.locator('rect.density-bar')).to_have_count(50)
+                expect(comparison.locator('polyline.reference')).to_have_count(2)
+                expect(comparison.locator('.plot-legend')).to_contain_text('標本平均のヒストグラム')
+            assert all(term in (intro.inner_text() + comparison.inner_text()) for term in anchors)
+            comparison.locator('summary').click()
+            page.locator('#scroll').evaluate('e => e.scrollTop = 0')
             expect(page.locator('#definition .eq').last).to_be_visible()
             assert intro.locator('input,select').count() == 0
-            assert all(term in intro.inner_text() for term in anchors)
             application = intro.get_by_role('button', name='応用を見る')
             expect(application).to_be_in_viewport()
             assert page.locator('#scroll').evaluate('e => e.scrollWidth - e.clientWidth <= 2')

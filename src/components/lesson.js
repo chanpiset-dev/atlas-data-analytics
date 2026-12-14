@@ -5,7 +5,7 @@ import { notation, average } from '../../content/concepts/descriptive/index.js'
 import { byId } from '../core/registry.js'
 import { modelTable, mountModels, costTable, mountCosts } from './application.js'
 import { proof, initProperties } from './properties.js'
-import { hasIntroPreview, introPreview, introApplication } from './intro-prototype.js'
+import { hasIntroPreview, introPreview, introApplication, introComparison } from './intro-prototype.js'
 export { proof }
 export function symbols(k) {
   const c = byId.get(k)
@@ -46,17 +46,17 @@ export function symbols(k) {
 }
 export function definition(k) {
   const definition = byId.get(k).definition
-  const opening = hasIntroPreview(k)
-    ? introPreview(k) + sub(k === 'central-limit-theorem' ? '定理の主張' : '正式な定義') + prose(definition.text)
+  const preview = hasIntroPreview(k)
+  const opening = preview
+    ? introPreview(k)
     : title(byId.get(k).q) + prose(definition.text)
   return (
     opening +
     sub('記号と前提') +
     symbols(k) +
     (k === 'error' ? '' : '<div class="card">' + eq(definition.formula) + '</div>') +
-    sub('読み方') +
-    prose(definition.reading) +
-    '<button class="action" data-go="worked">今のデータで計算する →</button>'
+    (preview ? introComparison(k) : sub('読み方') + prose(definition.reading)) +
+    `<button class="action" data-go="worked">${preview ? '具体例で計算を見る' : '今のデータで計算する'} →</button>`
   )
 }
 export function practice(k) {

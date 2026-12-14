@@ -13,10 +13,15 @@ export const block = (x, y, w, h, style) =>
 const label = (x, y, value, anchor = 'middle') =>
   `<text x="${x}" y="${y}" text-anchor="${anchor}">${value}</text>`
 
-export function plot({ xRange, yRange, xTicks, yTicks, xLabel, yLabel, title, note }, draw) {
+export function plotLegend(items) {
+  return `<ul class="plot-legend" aria-label="凡例">${items.map(([style, text]) =>
+    `<li><span class="legend-mark ${style}" aria-hidden="true"></span>${text}</li>`).join('')}</ul>`
+}
+
+export function plot({ xRange, yRange, xTicks, yTicks, xLabel, yLabel, title, note, legend }, draw) {
   const x = (value) => left + (value - xRange[0]) / (xRange[1] - xRange[0]) * (right - left)
   const y = (value) => bottom - (value - yRange[0]) / (yRange[1] - yRange[0]) * (bottom - top)
-  return `<figure class="learning-figure"><figcaption><b>${title}</b>${note ? `<span>${note}</span>` : ''}</figcaption>
+  return `<figure class="learning-figure"><figcaption><b>${title}</b>${note ? `<span>${note}</span>` : ''}${legend ? plotLegend(legend) : ''}</figcaption>
     <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${title}。横軸 ${xLabel}、縦軸 ${yLabel}">
       ${yTicks.map((v) => line(left, y(v), right, y(v), 'grid') + label(left - 7, y(v) + 4, fmt(v), 'end')).join('')}
       ${draw(x, y)}

@@ -8,7 +8,7 @@ import { prose } from './formula.js'
 const previews = {
   'central-limit-theorem': {
     application: '標本から全体の平均を見積もるとき、推定の精度を伝える区間に正規近似を使えるか判断するために用います。',
-    summary: '同じ母集団から独立に標本を取り直し、毎回の平均を並べます。一定の条件のもとで、1回に取る数を増やすと、平均の分布は中心と幅をそろえたときに正規分布の釣鐘型に近づきます。',
+    summary: '同じ母集団から独立に標本を取り直し、毎回の平均を並べます。1回に取る数を増やすと、条件のもとで標準化した平均の分布は標準正規分布に近づきます。',
     hint: '実験で標本サイズを動かし、母集団を同じに保ったまま、平均の分布が金色の曲線にどう近づくか見ます。',
     figure: meanComparison,
   },
@@ -59,12 +59,17 @@ export function introApplication(id) {
 }
 
 export function introPreview(id) {
-  const { summary, hint, figure } = previews[id]
+  const { summary } = previews[id]
   return `<section class="entry-intro" aria-label="概念の導入">
-    ${prose(summary)}${figure()}${prose(hint)}
+    ${prose(summary)}
     <div class="entry-actions">
       <button class="action" data-go="lab">実験で確かめる →</button>
       <button class="action" data-go="use">応用を見る →</button>
     </div>
   </section>`
+}
+
+export function introComparison(id) {
+  const { figure, hint } = previews[id]
+  return `<details class="entry-comparison"><summary>比較例を見る</summary>${figure()}${prose(hint)}</details>`
 }

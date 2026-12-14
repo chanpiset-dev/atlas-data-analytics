@@ -78,7 +78,7 @@
 .summary-lab > details { margin-block: 8px; }
 .summary-lab > details summary { min-height: 44px; align-content: center; cursor: pointer; color: #bfd0e7; }
 @media (max-width: 470px) {
-  .clt-plots > figure:last-child { order: -1; }
+  .summary-result .clt-plots > figure:last-child { order: -1; }
 }
 
 .entry-intro { display: grid; gap: 10px; margin-block: 4px 18px; }
@@ -94,7 +94,6 @@
 .entry-example strong { color: var(--c); }
 .entry-actions { display: flex; flex-wrap: wrap; gap: 6px 12px; }
 .entry-actions button { min-height: 44px; }
-.learning-figure .entry-small-sample { fill: none; stroke: #b9acf4; stroke-width: 2; stroke-dasharray: 5 4; }
 
 .entry-mean-plot .learning-figure { margin-top: 4px; }
 .entry-first-weight {
@@ -110,3 +109,11 @@
 .entry-first-weight label { display: grid; gap: 4px; border: 0; padding: 0; }
 .entry-first-weight input { width: 100%; min-height: 44px; font-size: 16px; text-align: center; }
 .entry-first-weight p { margin: 0; }
+
+.entry-comparison { margin-block: 14px; }
+.entry-comparison > summary { min-height: 44px; align-content: center; cursor: pointer; }
+.plot-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; list-style: none; margin: 3px 0; padding: 0; font-size: 13px; }
+.plot-legend li { display: flex; align-items: center; gap: 6px; }
+.plot-legend .legend-mark { display: inline-block; width: 18px; flex: none; }
+.legend-mark.density-bar { height: 10px; background: #78d9ca; }
+.legend-mark.reference { border-top: 2px solid #ffd190; }
