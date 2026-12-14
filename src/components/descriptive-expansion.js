@@ -9,7 +9,7 @@ import {
   weightedAverage,
 } from '../mathematics/descriptive-expansion.js'
 import { expansionExamples } from '../experiments/descriptive-expansion.js'
-import { probabilityExamples } from '../experiments/probability.js'
+import { cells, probabilityExamples } from '../experiments/probability.js'
 import { probabilityFields, probabilityLabs } from './probability.js'
 import { samplingExamples } from '../experiments/sampling.js'
 import { samplingFields, samplingLabs } from './sampling.js'
@@ -213,13 +213,19 @@ function select(label, key, value, options) {
     .join('')}</select></label>`
 }
 
-function fields(s, id, guideWeight) {
-  if (guideWeight) return `<div class="entry-first-weight">${input('重みC', 'weights', s.weights[2], 0, 9999, 2)}
+function fields(s, id, guided) {
+  if (guided && id === 'weighted-mean') return `<div class="entry-first-weight">${input('重みC', 'weights', s.weights[2], 0, 9999, 2)}
     <p>まずこの値を変えて、加重平均の動きを見ます。</p></div>
     <details><summary>実績とほかの重みを編集</summary>
       <div class="series-fields">${s.values.map((v, i) => input('商品' + 'ABC'[i] + '（個）', 'values', v, -9999, 9999, i)).join('')}</div>
       <div class="series-fields">${s.weights.slice(0, 2).map((w, i) => input('重み' + 'AB'[i], 'weights', w, 0, 9999, i)).join('')}</div>
     </details>`
+  if (guided && id === 'conditional-probability') {
+    return `<div class="entry-first-weight">${input('遅延のみの重み', 'weights', s.weights[1], 0, 9999, 1)}
+      <p>まずこの重みを変え、遅延の中で欠品が占める割合を見ます。表のAは遅延、Bは欠品です。</p></div>
+      <details><summary>ほかの区分を編集</summary><div class="series-fields">${[0, 2, 3].map(i =>
+        input(cells[i], 'weights', s.weights[i], 0, 9999, i)).join('')}</div></details>`
+  }
   if (forecastValidationLabs[id]) return forecastValidationFields(s, id, input, select)
   if (samplingLabs[id]) return samplingFields(s, id, input, select)
   if (probabilityLabs[id]) return probabilityFields(s, id, input, select)
@@ -289,10 +295,12 @@ export function mountSummary() {
     }
   }
   function example(next) {
+    const presetsOpen = root.querySelector('[data-entry-presets]')?.open
     pause()
     key = next
     state = { grain: 'cell', ...structuredClone(examples[id][key]) }
     mount()
+    if (presetsOpen) root.querySelector('[data-entry-presets]').open = true
   }
 
   const compactMean = () => tab === 'lab' && id === 'central-limit-theorem' && hasIntroPreview(id)
@@ -308,7 +316,9 @@ export function mountSummary() {
     if (sampleSlider) sampleSlider.value = String(state.size)
     const { readout, calculate } = experiments[id]
     const data = compactMean() ? meanResult(state, true) : calculate(state, id)
-    result.innerHTML = `${data.figure ?? ''}<div class="row"><b>${readout}</b><strong class="readout" role="status">${data.value}</strong></div>${data.value === '定義不可' ? prose(data.steps.at(-1)) : ''}${data.figure ? `<details><summary>数値で確認する</summary>${table(data)}</details>` : table(data)}`
+    const showTable = !data.figure || (id === 'chronological-split' && tab === 'lab' && hasIntroPreview(id))
+    const breakdown = showTable ? table(data) : `<details><summary>数値で確認する</summary>${table(data)}</details>`
+    result.innerHTML = `${data.figure ?? ''}<div class="row"><b>${readout}</b><strong class="readout" role="status">${data.value}</strong></div>${data.value === '定義不可' ? prose(data.steps.at(-1)) : ''}${breakdown}`
     if (tab === 'worked')
       worked.innerHTML =
         sub('今のデータで計算する') +
@@ -327,10 +337,13 @@ export function mountSummary() {
       )}
         <button class="reset">↺ 初期値</button></div>`
     const result = '<div class="summary-result"></div>'
-    const guideWeight = tab === 'lab' && id === 'weighted-mean' && hasIntroPreview(id)
+    const guided = tab === 'lab' && hasIntroPreview(id)
+    const startWithControl = guided && ['conditional-probability', 'chronological-split'].includes(id)
     const body = compactMean()
       ? meanSizeField(state) + meanPlayback() + result + meanFields(state, input, select, false)
-      : presets + fields(state, id, guideWeight) + result
+      : startWithControl
+        ? fields(state, id, guided) + result + `<details data-entry-presets><summary>例を切り替える</summary>${presets}</details>`
+        : presets + fields(state, id, guided) + result
     const workedLabel = hasIntroPreview(id) ? '別の具体例で計算する →' : '今の値で計算する →'
     root.innerHTML = `<div class="box summary-lab">
       ${body}

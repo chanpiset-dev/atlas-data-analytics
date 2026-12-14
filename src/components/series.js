@@ -4,6 +4,7 @@ import { sample, sets, allocate, rowName } from '../experiments/series.js'
 import { seriesPlot } from '../visualizations/series.js'
 import { workedSeries } from './series-worked.js'
 import { fmt } from '../core/format.js'
+import { hasIntroPreview } from './intro-prototype.js'
 
 export function mountSeries() {
   const root = document.querySelector('#series'),
@@ -24,7 +25,9 @@ export function mountSeries() {
       : k === 'mean'
         ? '値を一つ動かし、平均と中央値の動きを比べましょう。'
         : k === 'median'
-          ? '値を動かして、中央に来る値を確かめましょう。'
+          ? hasIntroPreview(k) && s.key === 'days'
+            ? '最後の納品日数を25日から55日に延ばし、中央値が変わるか見ます。'
+            : '値を動かして、中央に来る値を確かめましょう。'
           : '値を一つ動かして、平均からの距離とその二乗を比べましょう。'
     const valid = s.values.every(Number.isInteger)
     const m = valid ? describe(s.values) : null
@@ -96,11 +99,13 @@ export function mountSeries() {
     highlight(s.selected)
   }
   function mount() {
+    const guided = k === 'median' && hasIntroPreview(k) && tab === 'lab'
     root.innerHTML = `<div class="box">
  <small>${s.name}${s.key === 'copy' ? 'のコピー' : '（例）'} · ${s.unit}</small>
  <div class="row"><b>${{ mean: '算術平均', median: '中央値', variance: '分散' }[k]}</b><strong class="readout" role="status"></strong></div>
  <figure></figure>
  <label class="tune"><span></span><input type="range"><output></output></label>
+ ${guided ? '<details><summary>ほかの値や例を編集</summary>' : ''}
  <div class="series-fields">${s.values.map((v, i) => `<label data-row="${i}">${rowName(s, i)}<input type="number" required min="${s.unit === '日' || (s.field && s.field !== 'e') ? 0 : -9999}" max="9999" value="${v ?? ''}"></label>`).join('')}</div>
  <div class="presets"><select aria-label="データの例">${s.key === 'copy' ? '<option value="copy">予測評価から</option>' : ''}${Object.entries(
    sets,
@@ -108,10 +113,11 @@ export function mountSeries() {
    .map(([id, d]) => `<option value="${id}">${d.name}</option>`)
    .join('')}</select>
  <button class="reset">↺ 初期値</button></div>
+ ${guided ? '</details>' : ''}
  <p class="interpret" role="status"></p>
  <div class="median-trial" hidden><label>共通予測<input type="range" value="50"><output></output></label><p role="status"></p></div>
  <button class="action add-ten" hidden></button>
- <button class="action" data-go="${tab === 'lab' ? 'worked' : 'lab'}">${tab === 'lab' ? '今の値で計算する' : '実験に戻る'} →</button></div>`
+ <button class="action" data-go="${tab === 'lab' ? 'worked' : 'lab'}">${tab === 'lab' ? (guided ? '別の具体例で計算する' : '今の値で計算する') : '実験に戻る'} →</button></div>`
     const fields = [...root.querySelectorAll('.series-fields input')]
     const select = find('select')
     select.value = s.key
@@ -148,7 +154,9 @@ export function mountSeries() {
     }
     find('figure').onclick = (e) => {
       const row = e.target.closest('[data-row]')
-      if (row) fields[row.dataset.row].focus({ preventScroll: true })
+      if (!row) return
+      if (guided) find('details').open = true
+      fields[row.dataset.row].focus({ preventScroll: true })
     }
     render()
   }
@@ -181,7 +189,10 @@ export function mountSeries() {
       tab = section
       root.hidden = !['lab', 'worked'].includes(tab)
       if (source) start(source)
-      else if (!s) start(sample(k === 'variance' ? 'spread' : 'sales'))
+      else if (!s) {
+        const preset = hasIntroPreview(k) && k === 'median' ? 'days' : k === 'variance' ? 'spread' : 'sales'
+        start(sample(preset))
+      }
       else if (!root.hidden) mount()
     },
     example(key) {

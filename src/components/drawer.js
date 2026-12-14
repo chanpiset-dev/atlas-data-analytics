@@ -49,7 +49,7 @@ export function mountDrawer(map, lab) {
     $('#series').hidden = true
     if (descriptive()) {
       if (name === 'worked') $('#worked').innerHTML = ''
-      series.show(current.id, name, source, enter)
+      series.show(current.id, fixedWorked ? 'definition' : name, source, enter)
     } else if (hasSummary()) {
       if (name === 'worked') $('#worked').innerHTML = ''
       summary.show(current.id, fixedWorked ? 'definition' : name, !!enter)

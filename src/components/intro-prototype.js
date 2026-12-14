@@ -7,6 +7,10 @@ import { eq, prose, sub, tex, title } from './formula.js'
 import { cltApplication } from '../../content/concepts/sampling/central-limit-theorem/index.js'
 import weightedMean, { weightedMeanApplication } from '../../content/concepts/aggregation/weighted-mean/index.js'
 import mae, { maeApplication } from '../../content/concepts/forecasting/mae/index.js'
+import median, { medianApplication } from '../../content/concepts/descriptive/median/index.js'
+import conditional, { conditionalApplication } from '../../content/concepts/probability/conditional-probability/index.js'
+import split, { splitApplication } from '../../content/concepts/forecast-validation/chronological-split/index.js'
+
 
 const previews = {
   'central-limit-theorem': {
@@ -39,6 +43,30 @@ const previews = {
         [['実績−予測（個）', ...m.e.map(signed)], ['ずれの大きさ（個）', ...m.abs]],
         `符号付きの誤差は平均0個。大きさの平均は <strong>約${m.mae.toFixed(1)}個</strong>。`)
     },
+  },
+  median: {
+    application: medianApplication,
+    summary: '中央値は、値を小さい順に並べたときの中央です。偶数件なら中央の2値を平均します。',
+    hint: '実験で一番長い納品日数を25日から55日へ動かし、中央値が変わるか見ます。',
+    figure: () => comparisonTable('最も長い1件だけが延びる', ['並べた位置', '最初', '中央', '最後'],
+      [['最長25日', 2, 3, 25], ['最長55日', 2, 3, 55]], 'どちらも中央値は3日。'),
+    worked: medianWorked,
+  },
+  'conditional-probability': {
+    application: conditionalApplication,
+    summary: '条件付き確率は、条件に合う結果だけに絞ったとき、知りたい事象がどれくらい起こるかを表します。',
+    hint: '実験で欠品しなかった遅延の重みを20から40に増やし、遅延の中での欠品割合を見ます。',
+    figure: () => comparisonTable('同じ10件でも、分母で意味が変わる', ['対象', '分子', '分母'],
+      [['全入荷で遅延と欠品', 10, 100], ['遅延の中で欠品', 10, 30]], '遅延が判明した後に見る割合は約33%です。'),
+    worked: conditionalWorked,
+  },
+  'chronological-split': {
+    application: splitApplication,
+    summary: '時系列分割では、ある時点までのデータで予測方法を作り（訓練）、その後の期間で評価します。予測の入力には、作った時点で使えた情報を用います。',
+    hint: '実験で予測起点を第6週末から第4週末に戻し、第7週の販促計画を使えるか見ます。',
+    figure: () => comparisonTable('第6週末に第7週を予測する', ['情報', '使える時点', '予測に使用'],
+      [['第7週の販促計画', '第5週末', 'できる'], ['第7週の販売実績', '第7週末', 'できない']], '対象は同じ第7週でも、使える時点が違います。'),
+    worked: splitWorked,
   },
 }
 
@@ -146,5 +174,33 @@ z_{16}(43)&=\frac{43-40}{3}=1\\
 export function introWorked(id) {
   if (id === 'central-limit-theorem') return cltWorked()
   if (id === 'weighted-mean') return weightedMeanWorked()
-  return maeWorked()
+  if (id === 'mae') return maeWorked()
+  return previews[id].worked()
+}
+
+function medianWorked() {
+  return title('納品日数の中央を求める') +
+    prose('ある月の4件は、記録順に11日、3日、2日、4日で納品されました。並べ替えて通常の納期を考える手がかりを求めます。') +
+    prose(tex`小さい方から @i@ 番目を @x_{(i)}@ とします。件数は @n=4=2k@ なので @k=2@ です。偶数件の中央値 @m@ は、中央の2値の平均です。`) +
+    eq(median.definition.formula) +
+    prose(tex`日数を小さい順に並べると @2,3,4,11@ 日です。中央は @x_{(2)}=3@ 日と @x_{(3)}=4@ 日になります。`) +
+    eq(tex`m=\frac{x_{(2)}+x_{(3)}}2=\frac{3+4}2=3.5\ \text{日}`) +
+    prose('中央値は3.5日です。この例では中央の2件の間にある値です。最も長い11日だけがさらに延びても、中央の2件が同じなら中央値は変わりません。')
+}
+
+function conditionalWorked() {
+  return title('遅延の連絡が来た入荷を調べる') +
+    prose(tex`過去の入荷200件のうち40件が遅延し、そのうち12件で欠品しました。遅延を @A@、欠品を @B@ として、遅延の連絡を受けた入荷のうち欠品した割合を求めます。`) +
+    eq(conditional.definition.formula) +
+    prose(tex`この記録の観測割合で見積もります。条件に当たる @A@ は40件、両方に当たる @A\cap B@ は12件です。全200件に対する割合を上の式に代入します。`) +
+    eq(tex`P(B\mid A)=\frac{12/200}{40/200}=\frac{12}{40}=30\%`) +
+    prose('遅延した入荷10件あたり約3件で欠品がありました。全200件のうち遅延と欠品がともに起きた割合は6%で、こちらは対象が全入荷です。')
+}
+
+function splitWorked() {
+  return title('予測に使える情報を仕分ける') +
+    prose(tex`週次販売を12週分そろえ、第8週末に第9週の販売を予測する手順を再現します。最後の週を @N=12@、予測を作る起点を @T=8@ とします。`) +
+    eq(split.definition.formula) +
+    prose(tex`したがって訓練 @\mathcal T@ は第1〜8週、評価 @\mathcal E@ は第9〜12週です。第9週の販促計画が第7週末に既に確定していれば、時点は @7\le8@ なので第9週の予測に使えます。`) +
+    prose(tex`第9週の販売実績が確定するのは第9週末です。@9>8@ なので第8週末の入力には使えず、予測を出したあと第9週の評価に使います。情報の対象週と利用できる時点を両方記録すると、同じ判定を繰り返せます。`)
 }

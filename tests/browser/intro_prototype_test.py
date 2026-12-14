@@ -1,4 +1,4 @@
-"""Compare the three opt-in introductory screens with the standard Atlas entry."""
+"""Compare the opt-in introductory screens with the standard Atlas entry."""
 import os
 from pathlib import Path
 
@@ -9,17 +9,26 @@ CASES = {
     'central-limit-theorem': ('標本サイズ', '標準化した標本平均', '分布'),
     'weighted-mean': ('70個', '50個', '商品Cの重み'),
     'mae': ('平均0個', '6.7個', '商品Aの予測'),
+    'median': ('中央値', '55日', '3日'),
+    'conditional-probability': ('条件付き確率', '分母', '約33%'),
+    'chronological-split': ('訓練', '第5週末', '第7週末'),
 }
 
 WORKED_RESULT = {
     'central-limit-theorem': '2.3',
     'weighted-mean': '5.5日',
     'mae': 'MAEは3個',
+    'median': '中央値は3.5日',
+    'conditional-probability': '10件あたり約3件',
+    'chronological-split': '評価に使います',
 }
 APPLICATION = {
     'central-limit-theorem': '判断に必要な精度から調査件数',
     'weighted-mean': '何を一票とするか',
     'mae': '1件あたりのずれを販売個数',
+    'median': '通常の納品日数を伝える',
+    'conditional-probability': '条件に合う対象だけ',
+    'chronological-split': '予測する時点でそろっていた情報',
 }
 
 
@@ -63,11 +72,41 @@ def check_experiment(page, key):
         expect(value).to_have_text('50個')
         page.get_by_text('実績とほかの重みを編集').click()
         expect(page.get_by_role('spinbutton')).to_have_count(6)
-    else:
+    elif key == 'mae':
         forecast = page.locator('#move input')
         expect(forecast).to_be_in_viewport(ratio=1)
         forecast.fill('10')
         expect(page.locator('#value')).to_have_text('3.33 個')
+
+    elif key == 'median':
+        slider = page.locator('#series .tune input')
+        expect(slider).to_be_in_viewport(ratio=1)
+        expect(slider).to_have_value('25')
+        expect(page.locator('#series .readout')).to_have_text('3 日')
+        slider.fill('55')
+        expect(page.locator('#series .tune output')).to_have_text('55日')
+        expect(page.locator('#series .readout')).to_have_text('3 日')
+        expect(page.get_by_role('spinbutton')).to_have_count(0)
+    elif key == 'conditional-probability':
+        weight = page.get_by_role('spinbutton', name='遅延のみの重み', exact=True)
+        expect(weight).to_be_in_viewport(ratio=1)
+        expect(page.get_by_role('spinbutton')).to_have_count(1)
+        expect(page.locator('#series .readout')).to_have_text('33.33%')
+        weight.fill('40')
+        expect(page.locator('#series .readout')).to_have_text('20%')
+        page.get_by_text('例を切り替える').click()
+        page.locator('#series .reset').click()
+        expect(page.locator('#series .reset')).to_be_focused()
+        expect(page.locator('#series .readout')).to_have_text('33.33%')
+    else:
+        origin = page.locator('#series select[data-field=origin]')
+        expect(origin).to_be_in_viewport(ratio=1)
+        expect(page.locator('#series .readout')).to_have_text('訓練6週・評価3週')
+        expect(page.locator('#series tr').filter(has_text='第7週の販促計画')).to_contain_text('可能')
+        origin.select_option('4')
+        expect(page.locator('#series .readout')).to_have_text('訓練4週・評価5週')
+        expect(page.locator('#series tr').filter(has_text='第7週の販促計画')).to_contain_text('不可')
+        expect(page.locator('#series tr').filter(has_text='第7週の確定販売数')).to_contain_text('不可')
 
 
 with sync_playwright() as p:
@@ -99,7 +138,7 @@ with sync_playwright() as p:
                 expect(comparison.locator('rect.density-bar')).to_have_count(50)
                 expect(comparison.locator('polyline.reference')).to_have_count(2)
                 expect(comparison.locator('.plot-legend')).to_contain_text('標本平均のヒストグラム')
-            assert all(term in (intro.inner_text() + comparison.inner_text()) for term in anchors)
+            assert all(term in (intro.inner_text() + comparison.inner_text()) for term in anchors), key
             comparison.locator('summary').click()
             page.locator('#scroll').evaluate('e => e.scrollTop = 0')
             expect(page.locator('#definition .eq').last).to_be_visible()
@@ -114,7 +153,7 @@ with sync_playwright() as p:
 
             application.tap() if width < 500 else application.click()
             expect(page.locator('#use')).to_be_visible()
-            expect(page.locator('#use > p').first).to_contain_text(APPLICATION[key])
+            expect(page.locator('#use').get_by_text(APPLICATION[key], exact=False).first).to_be_visible()
             if key == 'central-limit-theorem':
                 expect(page.locator('#use h3')).to_have_text('調査に必要な件数を決める')
                 expect(page.locator('#use')).to_contain_text('0.2〜2.6分')
@@ -125,7 +164,7 @@ with sync_playwright() as p:
                 expect(page.locator('#use h3')).to_have_text('全体の納期を見積もる')
                 expect(page.locator('#use')).to_contain_text('全体平均は5.5日')
                 expect(page.locator('#use')).to_contain_text('B社から')
-            else:
+            elif key == 'mae':
                 expect(page.locator('#use h3')).to_have_text('予測方法を選ぶ')
                 expect(page.locator('#use')).to_contain_text('現行のMAEは具体例で求めた3個')
                 expect(page.locator('#use')).to_contain_text('新方式を候補にし')
@@ -161,7 +200,7 @@ with sync_playwright() as p:
                 assert r'\sum_{i=1}^n w_ix_i' in formulas[0]
                 assert r'2\times4+6\times6' in formulas[1] and '5.5' in formulas[1]
                 expect(page.locator('#worked')).to_contain_text('納品1件を一票')
-            else:
+            elif key == 'mae':
                 formulas = page.locator('#worked .eq annotation').all_text_contents()
                 assert r'\sum_{i=1}^n |e_i|' in formulas[0]
                 assert '24-30=-6' in formulas[1]
@@ -179,11 +218,11 @@ with sync_playwright() as p:
             page.reload()
             expect(page.locator('#lab')).to_be_visible()
 
-        page.evaluate("location.hash = '#median'")
+        page.evaluate("location.hash = '#variance'")
         expect(tabs.first).to_have_attribute('data-tab', 'lab')
         expect(page.locator('#lab')).to_be_visible()
         expect(page.locator('.entry-intro')).to_have_count(0)
         assert not errors, (width, errors)
-        print(f'{width}px: 3 comparisons, both paths, reload, unrelated lesson, layout', flush=True)
+        print(f'{width}px: 6 comparisons, both paths, reload, unrelated lesson, layout', flush=True)
         page.close()
     browser.close()
