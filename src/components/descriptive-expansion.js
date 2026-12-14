@@ -331,9 +331,10 @@ export function mountSummary() {
     const body = compactMean()
       ? meanSizeField(state) + result + meanFields(state, input, select, false)
       : presets + fields(state, id, guideWeight) + result
+    const workedLabel = hasIntroPreview(id) ? '別の具体例で計算する →' : '今の値で計算する →'
     root.innerHTML = `<div class="box summary-lab">
       ${body}
-      <button class="action" data-go="${tab === 'lab' ? 'worked' : 'lab'}">${tab === 'lab' ? '今の値で計算する →' : '実験に戻る →'}</button></div>`
+      <button class="action" data-go="${tab === 'lab' ? 'worked' : 'lab'}">${tab === 'lab' ? workedLabel : '実験に戻る →'}</button></div>`
     const reset = root.querySelector('.reset')
     if (reset) reset.onclick = () => {
       example(key)

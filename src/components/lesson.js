@@ -55,6 +55,11 @@ export function definition(k) {
     sub('記号と前提') +
     symbols(k) +
     (k === 'error' ? '' : '<div class="card">' + eq(definition.formula) + '</div>') +
+    (definition.equivalent
+      ? sub('「分布に収束する」の意味') +
+        prose(tex`矢印の @d@ は分布収束を表します。どの実数 @z@ についても、@Z_n@ が @z@ 以下に入る確率は、標準正規分布で同じ値以下に入る確率 @\Phi(z)@ に近づきます。`) +
+        eq(definition.equivalent)
+      : '') +
     (preview ? introComparison(k) : sub('読み方') + prose(definition.reading)) +
     `<button class="action" data-go="worked">${preview ? '具体例で計算を見る' : '今のデータで計算する'} →</button>`
   )

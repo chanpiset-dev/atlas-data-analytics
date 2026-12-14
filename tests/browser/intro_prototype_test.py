@@ -11,6 +11,11 @@ CASES = {
     'mae': ('平均0個', '6.7個', '商品Aの予測'),
 }
 
+WORKED_RESULT = {
+    'central-limit-theorem': '97.7',
+    'weighted-mean': '5.5日',
+    'mae': 'MAEは3個',
+}
 APPLICATION = {
     'central-limit-theorem': '推定の精度を伝える区間',
     'weighted-mean': '何を同じ重さで数えるか',
@@ -84,6 +89,10 @@ with sync_playwright() as p:
             comparison.locator('summary').click()
             page.locator('#scroll').evaluate('e => e.scrollTop = 0')
             expect(page.locator('#definition .eq').last).to_be_visible()
+            if key == 'central-limit-theorem':
+                formulas = page.locator('#definition .eq annotation').all_text_contents()
+                assert r'\xrightarrow' in formulas[0]
+                assert r'\Phi(z)' in formulas[1]
             assert intro.locator('input,select').count() == 0
             application = intro.get_by_role('button', name='応用を見る')
             expect(application).to_be_in_viewport()
@@ -102,6 +111,13 @@ with sync_playwright() as p:
             expect(page.locator('#lab')).to_be_visible()
             expect(page.locator('#tabs [data-tab=lab]')).to_be_focused()
             check_experiment(page, key)
+            tabs.nth(2).click()
+            expect(page.locator('#worked')).to_contain_text(WORKED_RESULT[key])
+            expect(page.locator('#series')).to_be_hidden()
+            expect(page.locator('#experiment')).to_be_hidden()
+            expect(page.locator('#worked :is(input, select, .learning-figure)')).to_have_count(0)
+            tabs.nth(1).click()
+            expect(page.locator('#lab')).to_be_visible()
             page.reload()
             expect(page.locator('#lab')).to_be_visible()
 

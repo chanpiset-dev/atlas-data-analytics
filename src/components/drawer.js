@@ -7,7 +7,7 @@ import { byId, themeOf, neighbors } from '../core/registry.js'
 import { setSection } from '../core/router.js'
 import { revealProperty, trialSettings, miniValues } from './properties.js'
 import { teach } from './lesson.js'
-import { hasIntroPreview } from './intro-prototype.js'
+import { hasIntroPreview, introWorked } from './intro-prototype.js'
 import { layout as positions } from '../atlas/layout.js'
 const $ = (s) => document.querySelector(s)
 export function mountDrawer(map, lab) {
@@ -36,11 +36,13 @@ export function mountDrawer(map, lab) {
   function showTab(name, source, enter) {
     summary.pause()
     activeTab = name
+    const preview = hasIntroPreview(current.id)
+    const fixedWorked = preview && name === 'worked' && !trial
     for (const b of document.querySelectorAll('[data-tab]')) {
       b.setAttribute('aria-pressed', String(b.dataset.tab === name))
       $('#' + b.dataset.tab).hidden = b.dataset.tab !== name
     }
-    $('#experiment').hidden = descriptive() || hasSummary() || !['lab', 'worked'].includes(name)
+    $('#experiment').hidden = fixedWorked || descriptive() || hasSummary() || !['lab', 'worked'].includes(name)
     $('#returnLab').hidden = !trial || !['lab', 'worked'].includes(name)
     $('#returnBottom').hidden = !trial || name !== 'lab'
     $('#scroll').scrollTop = 0
@@ -50,9 +52,10 @@ export function mountDrawer(map, lab) {
       series.show(current.id, name, source, enter)
     } else if (hasSummary()) {
       if (name === 'worked') $('#worked').innerHTML = ''
-      summary.show(current.id, name, !!enter)
-    } else lab.show(current.id, name)
-    setSection(name === 'proof' ? current.lead : name, hasIntroPreview(current.id))
+      summary.show(current.id, fixedWorked ? 'definition' : name, !!enter)
+    } else if (!fixedWorked) lab.show(current.id, name)
+    if (fixedWorked) $('#worked').innerHTML = introWorked(current.id)
+    setSection(name === 'proof' ? current.lead : name, preview)
   }
   panel.addEventListener('click', (e) => {
     const b = e.target.closest('button')

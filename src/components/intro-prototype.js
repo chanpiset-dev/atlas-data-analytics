@@ -3,7 +3,7 @@ import { examples, labels } from '../experiments/scenarios.js'
 import { weightedAverage } from '../mathematics/descriptive-expansion.js'
 import { metrics } from '../mathematics/metrics.js'
 import { meanComparison } from './mean-lab.js'
-import { prose } from './formula.js'
+import { eq, prose, tex, title } from './formula.js'
 
 const previews = {
   'central-limit-theorem': {
@@ -72,4 +72,30 @@ export function introPreview(id) {
 export function introComparison(id) {
   const { figure, hint } = previews[id]
   return `<details class="entry-comparison"><summary>比較例を見る</summary>${figure()}${prose(hint)}</details>`
+}
+
+const workedExamples = {
+  'central-limit-theorem': [
+    '標本平均が43分以下になる確率を見積もる',
+    '同じ条件で独立に選んだ64件の処理時間を考えます。1件の平均は40分、標準偏差は12分とします。',
+    tex`\frac{12}{\sqrt{64}}=1.5,\qquad \frac{43-40}{1.5}=2`,
+    tex`平均の標準誤差は1.5分なので、43分は中心より標準誤差2つ分上です。正規近似が妥当なら、標準正規分布で2以下となる確率 @\Phi(2)\approx97.7\%@ で見積もれます。有限の標本サイズでの近似値です。`,
+  ],
+  'weighted-mean': [
+    '2グループの平均納期をまとめる',
+    '2件の平均納期が4日、別の6件の平均納期が6日でした。納品1件を同じ重さで数えると、重みは各グループの件数です。',
+    tex`\frac{2\times4+6\times6}{2+6}=5.5`,
+    '全8件の平均納期は5.5日です。納品件数の多いグループの平均に近くなります。',
+  ],
+  mae: [
+    '3件の予測からMAEを計算する',
+    '実績から予測を引いた結果が、順に−6個、+3個、0個だったとします。各誤差の絶対値を足し、予測した3件で割ります。',
+    tex`\frac{|-6|+|3|+|0|}{3}=\frac{9}{3}=3`,
+    'MAEは3個です。的中した1件も分母に含めるため、全3件についての平均になります。',
+  ],
+}
+
+export function introWorked(id) {
+  const [heading, given, calculation, result] = workedExamples[id]
+  return title(heading) + prose(given) + eq(calculation) + prose(result)
 }

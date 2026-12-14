@@ -1,3 +1,5 @@
+import { meanConvergence } from '../concepts/sampling/central-limit-theorem/index.js'
+
 const t = String.raw
 export const samplingProperties = [
   {
@@ -121,9 +123,9 @@ export const samplingProperties = [
     level: '上',
     title: '独立同分布の標本平均に対する中心極限定理',
     claim:
-      '独立同分布で正かつ有限の分散を持つ標本の平均を、母平均と標準誤差で標準化する。標本サイズを無限に大きくすると、その分布関数は各実数で標準正規分布の分布関数へ収束する。',
-    statementSymbols: t`@X_1,X_2,\ldots@ は平均 @\mu@、分散 @0<\sigma^2<\infty@ の独立同分布の観測。最初の @n@ 件の算術平均を @\bar X_n@ とする。@\Phi(z)@ は標準正規分布で @z@ 以下となる確率。`,
-    formula: t`\lim_{n\to\infty}P\!\left(\frac{\bar X_n-\mu}{\sigma/\sqrt n}\le z\right)=\Phi(z)\quad(z\in\mathbb R)`,
+      '独立同分布で正かつ有限の分散を持つ標本の平均を、母平均と標準誤差で標準化する。標本サイズを無限に大きくすると、その分布は標準正規分布に収束する。',
+    statementSymbols: t`@X_1,X_2,\ldots@ は平均 @\mu@、分散 @0<\sigma^2<\infty@ の独立同分布の観測。最初の @n@ 件の算術平均を @\bar X_n@ とする。@\mathcal N(0,1)@ は標準正規分布。矢印の @d@ は分布収束を表す。`,
+    formula: meanConvergence,
     example: '指数分布を選び、標本サイズを増やす。個々の観測が右に偏ったままでも、標準化した平均の分布は左右対称な形に近づく。',
     series: 'small',
     from: 'SC6',
