@@ -16,6 +16,15 @@ def press(locator, touch):
         locator.press('Enter')
 
 
+def check_star_links(page, branch, count):
+    expect(branch.locator('a .overview-child-star')).to_have_count(count)
+    paths = page.locator('.overview-connector path')
+    expect(paths).to_have_count(count)
+    for path in paths.all():
+        expect(path).to_have_attribute('d', re.compile(r'^M.* C'))
+    assert len({path.get_attribute('d').split(' C')[0] for path in paths.all()}) == count
+
+
 def check_overview(page, width):
     touch = width < 500
     page.goto(TRIAL)
@@ -35,7 +44,7 @@ def check_overview(page, width):
     press(aggregation, touch)
     expect(aggregation).to_have_attribute('aria-expanded', 'true')
     expect(group.get_by_role('link')).to_have_count(2)
-    expect(page.locator('.overview-connector path')).to_have_attribute('d', re.compile(r'^M'))
+    check_star_links(page, group, 2)
     expect(page.locator('.overview-connector')).to_be_visible()
     expect(orbit).to_be_visible()
     assert page.url == TRIAL
@@ -51,6 +60,7 @@ def check_overview(page, width):
     expect(group).to_be_hidden()
     expect(time).to_be_visible()
     expect(time.get_by_role('link')).to_have_count(8)
+    check_star_links(page, time, 8)
     assert page.locator('.overview-workspace').evaluate('e=>e.scrollWidth - e.clientWidth <= 2')
     for link in time.get_by_role('link').all():
         assert link.bounding_box()['height'] >= 44

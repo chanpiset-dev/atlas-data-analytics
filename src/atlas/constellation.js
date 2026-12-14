@@ -1,6 +1,6 @@
-export function orbit(items, horizontal = 34, vertical = 39) {
+export function orbit(items, horizontal = 34, vertical = 39, rotation = 0) {
   return Object.fromEntries(items.map((id, index) => {
-    const angle = 2 * Math.PI * (index / items.length - 0.25)
+    const angle = 2 * Math.PI * (index / items.length - 0.25) + rotation
     return [id, { x: 50 + horizontal * Math.cos(angle), y: 50 + vertical * Math.sin(angle) }]
   }))
 }

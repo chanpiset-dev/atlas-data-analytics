@@ -122,22 +122,26 @@
   position: relative;
   display: grid;
   align-items: center;
-  gap: 20px;
   width: min(100%, 1240px);
   margin-inline: auto;
   padding-inline: 6px;
 }
 .overview-workspace.branch-expanded:not(.branch-stacked) {
-  grid-template-columns: minmax(0, 1fr) minmax(245px, 32%);
+  grid-template-columns: minmax(0, 56fr) minmax(0, 44fr);
+  grid-template-areas: "orbit fan";
+}
+.overview-workspace.branch-expanded.branch-left {
+  grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
+  grid-template-areas: "fan orbit";
 }
 .overview-workspace > .orbit-map { min-width: 0; }
+.overview-workspace.branch-expanded:not(.branch-stacked) > .orbit-map { grid-area: orbit; }
+.overview-workspace .home-orbit > .orbit-root { width: clamp(96px, 16vw, 142px); }
 .overview-workspace .orbit-node[aria-expanded="true"] .orbit-star {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 30%, transparent), 0 0 20px var(--c);
 }
-.overview-workspace .orbit-node[data-branch-toggle] {
-  padding: 0;
-  background: none;
-}
+.overview-workspace .orbit-node[data-branch-toggle] { padding: 0; background: none; }
+.overview-workspace.branch-expanded.branch-stacked > .home-orbit { height: 385px; }
 .overview-connector {
   position: absolute;
   inset: 0;
@@ -148,52 +152,66 @@
 .overview-connector path {
   fill: none;
   stroke: var(--active-branch);
-  stroke-width: 1.5;
-  opacity: .72;
-  stroke-linejoin: round;
+  stroke-width: 1.7;
+  opacity: .75;
   vector-effect: non-scaling-stroke;
 }
 .overview-branch {
   position: relative;
   z-index: 1;
   min-width: 0;
-  padding: 12px 15px;
-  border: 1px solid color-mix(in srgb, var(--branch-color) 48%, #30455f);
-  border-radius: 14px;
-  background: #101d30;
-  color: #edf5ff;
+  height: clamp(435px, 70vh, 740px);
 }
-.overview-branch-heading { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
-.overview-branch-heading h2 { margin: 0; font-size: 17px; color: var(--branch-color); }
-.overview-branch-heading button { min-width: 44px; min-height: 44px; border-radius: 8px; }
-.overview-branch ul {
-  position: relative;
-  display: grid;
-  gap: 5px;
-  margin: 0 0 5px 7px;
-  padding: 0 0 0 15px;
-  list-style: none;
-}
-.overview-branch ul::before, .overview-branch li::before {
-  content: "";
+.overview-workspace:not(.branch-stacked) > .overview-branch { grid-area: fan; }
+.branch-stacked .overview-branch { height: 333px; }
+.branch-stacked #branch-aggregation { height: 156px; }
+.overview-child {
   position: absolute;
-  background: var(--branch-color);
-  opacity: .6;
-}
-.overview-branch ul::before { width: 1px; top: 0; bottom: 22px; left: 0; }
-.overview-branch li { position: relative; }
-.overview-branch li::before { width: 15px; height: 1px; top: 22px; left: -15px; }
-.overview-branch a {
-  position: relative;
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-50%, -22px);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 3px;
+  width: min(128px, 30%);
   min-height: 44px;
-  align-content: center;
-  padding: 5px 9px;
-  border: 1px solid #33485f;
-  border-radius: 8px;
-  background: #162741;
+  border-radius: 6px;
+  color: #edf5ff;
+  text-align: center;
+  font-size: clamp(12px, 1.1vw, 15px);
+  line-height: 1.25;
+}
+.overview-child-star {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--branch-color);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--branch-color) 14%, #101c31);
+  color: var(--branch-color);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--branch-color) 32%, transparent);
+}
+.overview-child b {
+  max-width: 100%;
+  padding: 2px 3px;
+  border-radius: 4px;
+  background: #0f1a2d;
   overflow-wrap: anywhere;
 }
-.overview-branch a:is(:hover, [aria-current="true"]) { border-color: var(--branch-color); background: #243956; }
-.branch-stacked .overview-branch { margin-inline: 6px; }
-.overview-workspace .home-orbit > .orbit-root { width: clamp(96px, 16vw, 142px); }
+.overview-child:is(:hover,:focus-visible,[aria-current="true"]) { background: none; }
+.overview-child:is(:hover,:focus-visible,[aria-current="true"]) .overview-child-star {
+  background: color-mix(in srgb, var(--branch-color) 36%, #101c31);
+}
+.overview-branch-close {
+  position: absolute;
+  right: 4px;
+  bottom: 0;
+  min-height: 44px;
+  padding-inline: 8px;
+  border-radius: 6px;
+  color: var(--branch-color);
+  font-size: 13px;
+}
+.overview-workspace:not(.branch-stacked) #branch-forecast-validation .overview-branch-close { right: auto; left: 4px; }

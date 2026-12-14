@@ -31,9 +31,9 @@ function chart() {
       const label = `<span class="orbit-star" aria-hidden="true">${fieldMarks[i] ?? '✦'}</span>
         <b>${t.label}</b><small>${t.ids.length} 概念</small>`
       return isOverviewBranch(id)
-        ? `<button type="button" class="orbit-node" data-branch-toggle="${id}" style="${style}"
+        ? `<button type="button" class="orbit-node" data-orbit-field="${id}" data-branch-toggle="${id}" style="${style}"
           aria-expanded="false" aria-controls="branch-${id}">${label}</button>`
-        : `<a class="orbit-node" data-map="${id}" href="#map/${id}" style="${style}" title="${t.title}">${label}</a>`
+        : `<a class="orbit-node" data-orbit-field="${id}" data-map="${id}" href="#map/${id}" style="${style}" title="${t.title}">${label}</a>`
     }).join('')}
   </div>`
 }
@@ -49,7 +49,7 @@ export function createUniverse(root, search) {
   root.dataset.theme = 'home'
   const diagram = overviewBranchesEnabled
     ? `<div class="overview-workspace">${chart()}${overviewBranchPanels(fields, colors)}
-      <svg class="overview-connector" aria-hidden="true" hidden><path/></svg></div>`
+      <svg class="overview-connector" aria-hidden="true" hidden></svg></div>`
     : chart()
   root.innerHTML = `<div class="overview-title"><h1>全分野</h1><small>${fields.length} 分野　/　${lessons.length} 概念</small></div>
     ${diagram}<div id="directory" hidden>${directory()}</div><div class="list" id="list" hidden></div>`
