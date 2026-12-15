@@ -119,6 +119,17 @@ def check_overview(page, width):
                 rect = label.bounding_box()
                 assert rect['y'] + rect['height'] <= card_top, (width, concept, star)
 
+        # The selected quantile star and card can paint over an inert map.
+        reasons.get_by_role('link').click()
+        expect(page.locator('#title')).to_contain_text('分位予測')
+        # Hiding the background must not change any full-screen lesson pixels.
+        page.evaluate('document.fonts.ready')
+        lesson_view = page.screenshot(animations='disabled')
+        hidden_map = page.screenshot(animations='disabled', style='#world { visibility: hidden }')
+        assert lesson_view == hidden_map, f'{width}px: map overlaps the lesson'
+        press(page.locator('#close'), touch)
+        expect(reasons).to_be_visible()
+
     lesson = time.get_by_role('link', name='時系列分割')
     press(lesson, touch)
     expect(reasons.locator('li')).to_have_count(2)

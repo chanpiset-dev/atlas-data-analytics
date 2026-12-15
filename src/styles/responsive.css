@@ -3,6 +3,8 @@
     --drawer: 100%;
   }
   .open #world {
+    /* Keep raised stars and the relation card below the full-screen lesson. */
+    isolation: isolate;
     width: 100%;
   }
   #panel {
